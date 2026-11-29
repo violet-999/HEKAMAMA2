@@ -9,7 +9,7 @@ import Assistant from './components/Assistant'
 import Learn from './components/Learn'
 import WhatsApp from './components/WhatsApp'
 import ChatbotButton from './components/ChatbotButton'
-const NAV: [Tab, string, string][] = [['home', 'Home', '🏡'], ['ai', 'Assistant', '💬'], ['trk', 'Tracker', '📅'], ['learn', 'Learn', '📖'], ['me', 'Profile', '👤']]
+const NAV: [Tab, string, string][] = [['home', 'Ahabanza', '🏡'], ['ai', 'Umufasha', '💬'], ['trk', 'Gukurikirana', '📅'], ['learn', 'Kwiga', '📖'], ['me', 'Umwirondoro', '👤']]
 export default function App() {
   const [session, setSession] = useState<Session | null>(null), [ready, setReady] = useState(false)
   const [tab, setTab] = useState<Tab>('home'), [sub, setSub] = useState<'cycle' | 'bp'>('cycle')
@@ -25,18 +25,18 @@ export default function App() {
       {tab === 'home' && <Home go={setTab} />}
       {tab === 'ai' && <Assistant />}
       {tab === 'trk' && (<>
-        <div className="tabs">{([['cycle', 'Cycle'], ['bp', 'Blood pressure']] as const).map(([k, l]) => <button key={k} className={sub === k ? 'on' : ''} onClick={() => setSub(k)}>{l}</button>)}</div>
+        <div className="tabs">{([['cycle', 'Imihango'], ['bp', 'Umuvuduko w’amaraso']] as const).map(([k, l]) => <button key={k} className={sub === k ? 'on' : ''} onClick={() => setSub(k)}>{l}</button>)}</div>
         {sub === 'cycle' ? <CycleTracker /> : <BloodPressure />}
       </>)}
       {tab === 'learn' && <Learn />}
       {tab === 'me' && (
-        <div className="card"><h2>Profile</h2><p className="mu">{session.user.email}</p>
-          <p className="mu">Prototype with test data. Not a medical service. Emergency: SAMU 912 / 114 (verify locally).</p>
-          <button className="btn" onClick={() => supabase.auth.signOut()}>Sign out</button></div>
+        <div className="card"><h2>Umwirondoro</h2><p className="mu">{session.user.email}</p>
+          <p className="mu">Igerageza rifite amakuru y’ibihimbano. Si serivisi y’ubuvuzi. Mu byihutirwa: SAMU 912 / 114 (banza ubyemeze aho uri).</p>
+          <button className="btn" onClick={() => supabase.auth.signOut()}>Sohoka</button></div>
       )}
       <WhatsApp />
       <ChatbotButton go={setTab} />
-      <nav className="nav" aria-label="Main"><div>{NAV.map(([k, l, i]) => <button key={k} className={tab === k ? 'on' : ''} onClick={() => setTab(k)}><i>{i}</i>{l}</button>)}</div></nav>
+      <nav className="nav" aria-label="Ibyingenzi"><div>{NAV.map(([k, l, i]) => <button key={k} className={tab === k ? 'on' : ''} onClick={() => setTab(k)}><i>{i}</i>{l}</button>)}</div></nav>
     </main>
   )
 }

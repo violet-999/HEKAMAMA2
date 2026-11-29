@@ -18,3 +18,7 @@ export function stats(rows: Cycle[]) {
     fertile: next && [iso(next - 19), iso(next - 13)] as [string, string],
   }
 }
+
+const MO = ['Mutarama', 'Gashyantare', 'Werurwe', 'Mata', 'Gicurasi', 'Kamena', 'Nyakanga', 'Kanama', 'Nzeri', 'Ukwakira', 'Ugushyingo', 'Ukuboza']
+/** Formats YYYY-MM-DD as a Kinyarwanda date, e.g. 5 Mata 2026 */
+export const fdRw = (s: string) => { const [y, m, d] = s.split('-'); return `${+d} ${MO[+m - 1]} ${y}` }

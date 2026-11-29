@@ -21,5 +21,5 @@ details{border-top:1px solid var(--ln);padding:8px 0}summary{cursor:pointer;font
 .wa,.cb{transition:transform .2s,box-shadow .2s,background .2s}
 .wa:hover,.wa:focus-visible,.cb:hover,.cb:focus-visible{transform:translateY(-4px) scale(1.06);box-shadow:0 12px 26px rgba(0,0,0,.38)}.wa:hover,.wa:focus-visible{background:#1ebe5b}
 .wa::after,.cb::after{position:absolute;white-space:nowrap;background:var(--tx);color:var(--bg);font:700 12px/1 system-ui,sans-serif;padding:7px 10px;border-radius:8px;opacity:0;pointer-events:none;transition:opacity .2s}
-.wa::after{content:"Chat with a doctor on WhatsApp";right:0;bottom:68px}.cb::after{content:"Ask HekaMama (coming soon)";left:0;bottom:68px}
+.wa::after{content:"Vugana na muganga kuri WhatsApp";right:0;bottom:68px}.cb::after{content:"Baza HekaMama (uraza vuba)";left:0;bottom:68px}
 .wa:hover::after,.wa:focus-visible::after,.cb:hover::after,.cb:focus-visible::after{opacity:1}
