@@ -1,41 +1,55 @@
-/* Bottom navigation (Tighter spacing for 7 tabs) */
-.bnav {
-  position: fixed;
-  bottom: 0;
-  left: 0;
-  right: 0;
-  display: flex;
-  justify-content: space-between;
-  background: var(--surface);
-  border-top: 1px solid var(--border);
-  padding: 6px 2px calc(6px + env(safe-area-inset-bottom));
-  z-index: 100;
+/* ─────────────────────────────────────────────────────────
+   RESPONSIVE DATA TABLE (For Home.tsx Loan Terms)
+   ───────────────────────────────────────────────────────── */
+
+.table-responsive {
+  width: 100%;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
 }
 
-.bnav button {
-  flex: 1;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 4px;
-  background: none;
-  border: 0;
-  padding: 4px 0;
+.data-table {
+  width: 100%;
+  border-collapse: collapse;
+  text-align: left;
+  font-size: 13px;
+}
+
+.data-table th {
+  background: var(--surface2);
   color: var(--muted);
-  cursor: pointer;
-  font: inherit;
-  transition: color 0.2s ease;
+  font-weight: 600;
+  padding: 12px 16px;
+  text-transform: uppercase;
+  font-size: 11px;
+  letter-spacing: 0.5px;
+  border-bottom: 1px solid var(--border);
 }
 
-.bnav button.on {
-  color: var(--accent);
+.data-table td {
+  padding: 14px 16px;
+  border-bottom: 1px solid var(--border);
+  vertical-align: top;
+  line-height: 1.4;
 }
 
-/* Force text to be small and non-wrapping */
-.bnav span {
-  font-size: 9.5px; 
-  line-height: 1;
-  white-space: nowrap;
-  font-weight: 500;
+/* First column (Term) */
+.data-table td:first-child {
+  font-weight: 600;
+  width: 40%;
+  color: var(--fg);
+}
+
+/* Second column (Value) */
+.data-table td:last-child {
+  color: var(--muted);
+  width: 60%;
+}
+
+.data-table tr:last-child td {
+  border-bottom: none;
+}
+
+.data-table tbody tr:nth-child(even) {
+  background: var(--surface2);
 }

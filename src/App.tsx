@@ -1,4 +1,5 @@
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
+import { supabase } from './lib/supabase'
 import Home, { Tab } from './components/Home'
 import Assistant from './components/Assistant'
 import CycleTracker from './components/CycleTracker'
@@ -9,11 +10,44 @@ import Profile from './components/Profile'
 import BottomNav from './components/BottomNav'
 import ChatbotButton from './components/ChatbotButton'
 import WhatsApp from './components/WhatsApp'
+import Auth from './components/Auth'
 import './theme.css'
 
 export default function App() {
   const [tab, setTab] = useState<Tab>('home')
+  const [session, setSession] = useState<any>(null)
+  const [loading, setLoading] = useState(true)
 
+  useEffect(() => {
+    // 1. Check current login status
+    supabase.auth.getSession().then(({ data: { session } }) => {
+      setSession(session)
+      setLoading(false)
+    })
+
+    // 2. Listen for login/logout events
+    const { data: { subscription } } = supabase.auth.onAuthStateChange((_event, session) => {
+      setSession(session)
+    })
+
+    return () => subscription.unsubscribe()
+  }, [])
+
+  // Show a loading spinner while checking the session
+  if (loading) {
+    return <div style={{ padding: 40, textAlign: 'center' }}>Turacyakira...</div>
+  }
+
+  // IF NOT LOGGED IN, SHOW AUTH PAGE ONLY
+  if (!session) {
+    return (
+      <div className="app-shell" style={{ maxWidth: 600, margin: '0 auto', padding: '16px' }}>
+        <Auth />
+      </div>
+    )
+  }
+
+  // IF LOGGED IN, SHOW THE FULL APP
   return (
     <div className="app-shell" style={{ maxWidth: 600, margin: '0 auto', padding: '16px' }}>
       {tab === 'home'  && <Home go={setTab} />}

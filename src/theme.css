@@ -1,16 +1,20 @@
+/* ─────────────────────────────────────────────────────────
+   1. THEME VARIABLES (LIGHT & DARK MODE)
+   ───────────────────────────────────────────────────────── */
 :root { color-scheme: light; }
 :root[data-theme="dark"] { color-scheme: dark; }
 
 :root {
   --bg:       #f6f6f8;
   --surface:  #ffffff;
-  --surface2: #f8f8f8;
+  --surface2: #f3f4f6;
   --fg:       #111111;
   --muted:    #6b7280;
   --border:   #e5e7eb;
   --accent:   #d946a0;
   --accent-fg:#ffffff;
 }
+
 :root[data-theme="dark"] {
   --bg:       #0f1115;
   --surface:  #1a1f2a;
@@ -22,60 +26,175 @@
   --accent-fg:#0f1115;
 }
 
+/* ─────────────────────────────────────────────────────────
+   2. BASE STYLES
+   ───────────────────────────────────────────────────────── */
 body {
   background: var(--bg);
   color: var(--fg);
-  transition: background .2s ease, color .2s ease;
+  transition: background 0.2s ease, color 0.2s ease;
   font-family: system-ui, -apple-system, sans-serif;
   margin: 0;
 }
 
-/* Basic App Layout */
 .app-shell { padding-bottom: 76px; }
 .row { display: flex; justify-content: space-between; align-items: center; }
 .mu { color: var(--muted); font-size: 14px; }
+
 .card {
-  background: var(--surface); border: 1px solid var(--border);
-  border-radius: 12px; padding: 16px; margin-bottom: 16px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 16px;
+  margin-bottom: 16px;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.02);
 }
-input {
-  width: 100%; padding: 12px; border-radius: 8px; border: 1px solid var(--border);
-  background: var(--surface2); color: var(--fg); margin-bottom: 12px; box-sizing: border-box;
+
+input, select {
+  width: 100%;
+  padding: 12px;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+  background: var(--surface2);
+  color: var(--fg);
+  margin-bottom: 12px;
+  box-sizing: border-box;
 }
+
 .btn {
-  background: var(--accent); color: var(--accent-fg); border: none; padding: 12px 16px;
-  border-radius: 8px; font-weight: bold; cursor: pointer; width: 100%;
+  background: var(--accent);
+  color: var(--accent-fg);
+  border: none;
+  padding: 12px 16px;
+  border-radius: 8px;
+  font-weight: bold;
+  cursor: pointer;
+  width: 100%;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 8px;
 }
 
-/* Dark Mode Overrides */
-:root[data-theme="dark"] .card, :root[data-theme="dark"] .hero.poster {
-  background: var(--surface) !important; color: var(--fg) !important; border-color: var(--border) !important;
-}
-:root[data-theme="dark"] input { background: var(--surface2) !important; color: var(--fg) !important; border-color: var(--border) !important; }
-:root[data-theme="dark"] .mu { color: var(--muted) !important; }
-:root[data-theme="dark"] .pill.green  { background: #064e3b !important; color: #a7f3d0 !important; }
-:root[data-theme="dark"] .pill.yellow { background: #78350f !important; color: #fde68a !important; }
-:root[data-theme="dark"] .pill.orange { background: #7c2d12 !important; color: #fed7aa !important; }
-:root[data-theme="dark"] .pill.red    { background: #7f1d1d !important; color: #fecaca !important; }
+.btn:disabled { opacity: 0.6; cursor: not-allowed; }
 
-/* Poster Tweaks */
-.poster-eyebrow { display: inline-block; font-size: 12px; letter-spacing: .05em; text-transform: uppercase; opacity: .85; margin-bottom: 4px; }
-.theme-toggle { width: 40px; height: 40px; border-radius: 50%; border: 1px solid var(--border); background: var(--surface); color: var(--fg); font-size: 18px; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; transition: transform .15s ease; }
+/* ─────────────────────────────────────────────────────────
+   3. CHAT BUBBLES (For Assistant & Mini-Chat)
+   ───────────────────────────────────────────────────────── */
+.msg-wrapper {
+  display: flex;
+  width: 100%;
+  margin-bottom: 8px;
+}
+.msg-wrapper.user { justify-content: flex-end; }
+.msg-wrapper.assistant { justify-content: flex-start; }
+
+.msg-bubble {
+  max-width: 85%;
+  padding: 10px 14px;
+  border-radius: 16px;
+  line-height: 1.4;
+  font-size: 14px;
+  word-wrap: break-word;
+}
+.msg-wrapper.user .msg-bubble {
+  background: var(--accent);
+  color: white;
+  border-bottom-right-radius: 4px;
+}
+.msg-wrapper.assistant .msg-bubble {
+  background: var(--surface2);
+  color: var(--fg);
+  border: 1px solid var(--border);
+  border-bottom-left-radius: 4px;
+}
+
+/* ─────────────────────────────────────────────────────────
+   4. RESPONSIVE DATA TABLE (For Home Loan Terms)
+   ───────────────────────────────────────────────────────── */
+.table-responsive {
+  width: 100%;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+}
+
+.data-table {
+  width: 100%;
+  border-collapse: collapse;
+  text-align: left;
+  font-size: 13px;
+}
+
+.data-table th {
+  background: var(--surface2);
+  color: var(--muted);
+  font-weight: 600;
+  padding: 12px 16px;
+  text-transform: uppercase;
+  font-size: 11px;
+  letter-spacing: 0.5px;
+  border-bottom: 1px solid var(--border);
+}
+
+.data-table td {
+  padding: 14px 16px;
+  border-bottom: 1px solid var(--border);
+  vertical-align: top;
+  line-height: 1.4;
+}
+
+.data-table td:first-child {
+  font-weight: 600;
+  width: 40%;
+  color: var(--fg);
+}
+
+.data-table td:last-child {
+  color: var(--muted);
+  width: 60%;
+}
+
+.data-table tr:last-child td { border-bottom: none; }
+.data-table tbody tr:nth-child(even) { background: var(--surface2); }
+
+/* ─────────────────────────────────────────────────────────
+   5. FLOATING BUTTONS & BOTTOM NAVIGATION
+   ───────────────────────────────────────────────────────── */
+.theme-toggle {
+  width: 40px; height: 40px; border-radius: 50%;
+  border: 1px solid var(--border); background: var(--surface);
+  color: var(--fg); font-size: 18px; cursor: pointer;
+  display: inline-flex; align-items: center; justify-content: center;
+  transition: transform 0.15s ease;
+}
 .theme-toggle:hover { transform: scale(1.06); }
 
-/* Bottom Navigation (7 tabs) */
 .bnav {
-  position: fixed; bottom: 0; left: 0; right: 0; display: flex; justify-content: space-between;
-  background: var(--surface); border-top: 1px solid var(--border);
+  position: fixed; bottom: 0; left: 0; right: 0; display: flex;
+  justify-content: space-between; background: var(--surface);
+  border-top: 1px solid var(--border);
   padding: 6px 2px calc(6px + env(safe-area-inset-bottom)); z-index: 100;
 }
 .bnav button {
-  flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center;
-  gap: 4px; background: none; border: 0; padding: 4px 0; color: var(--muted); cursor: pointer; font: inherit;
+  flex: 1; display: flex; flex-direction: column; align-items: center;
+  justify-content: center; gap: 4px; background: none; border: 0;
+  padding: 4px 0; color: var(--muted); cursor: pointer; font: inherit;
 }
 .bnav button.on { color: var(--accent); }
 .bnav span { font-size: 9.5px; line-height: 1; white-space: nowrap; font-weight: 500; }
 
-/* Floating Actions */
-.cb { position: fixed; bottom: 80px; right: 20px; width: 56px; height: 56px; border-radius: 50%; background: var(--accent); color: white; display: flex; align-items: center; justify-content: center; border: none; box-shadow: 0 4px 12px rgba(0,0,0,0.2); cursor: pointer; z-index: 90; }
-.wa { position: fixed; bottom: 150px; right: 20px; width: 56px; height: 56px; border-radius: 50%; background: #25D366; color: white; display: flex; flex-direction: column; align-items: center; justify-content: center; text-decoration: none; font-size: 8px; font-weight: bold; line-height: 1; box-shadow: 0 4px 12px rgba(0,0,0,0.2); z-index: 90; text-align: center; }
+.cb {
+  position: fixed; bottom: 80px; left: 20px; width: 56px; height: 56px;
+  border-radius: 50%; background: var(--accent); color: white;
+  display: flex; align-items: center; justify-content: center;
+  border: none; box-shadow: 0 4px 12px rgba(0,0,0,0.2); cursor: pointer; z-index: 90;
+}
+
+.wa {
+  position: fixed; bottom: 150px; right: 20px; width: 56px; height: 56px;
+  border-radius: 50%; background: #25D366; color: white;
+  display: flex; flex-direction: column; align-items: center;
+  justify-content: center; text-decoration: none; font-size: 8px;
+  font-weight: bold; line-height: 1; box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+  z-index: 90; text-align: center;
+}
