@@ -1,6 +1,7 @@
-export type Level = 'red' | 'amber' | 'green'
-export function classifyBP(s: number, d: number): { level: Level; text: string } {
-  if (s >= 160 || d >= 110) return { level: 'red', text: 'Severe range: seek care now' }
-  if (s >= 140 || d >= 90) return { level: 'amber', text: 'High: contact your clinic today' }
-  return { level: 'green', text: 'In the usual range' }
+export function classifyBP(systolic: number, diastolic: number) {
+  if (systolic >= 180 || diastolic >= 120) return { level: 'red', text: 'Byihutirwa cyane' }
+  if (systolic >= 140 || diastolic >= 90) return { level: 'orange', text: 'Umuvuduko mwinshi' }
+  if (systolic >= 120 || diastolic >= 80) return { level: 'yellow', text: 'Witegereze' }
+  if (systolic < 90 || diastolic < 60) return { level: 'yellow', text: 'Umuvuduko muke' }
+  return { level: 'green', text: 'Ni mwiza' }
 }
