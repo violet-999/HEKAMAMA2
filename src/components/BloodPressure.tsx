@@ -37,7 +37,7 @@ export default function BloodPressure() {
   return (
     <>
       <form className="card" onSubmit={add}>
-        <h2>Umuvuduko w’amaraso</h2>
+        <h2>Mubyeyi andika Umuvuduko w’amaraso wapimiwe na Muganga </h2>
         <input type="number" required placeholder="Hejuru (systolic)" value={sy} onChange={e => setSy(e.target.value)} />
         <input type="number" required placeholder="Hasi (diastolic)" value={di} onChange={e => setDi(e.target.value)} />
         <button className="btn">Bika igipimo</button>

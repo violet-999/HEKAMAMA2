@@ -10,6 +10,14 @@ const ROLES = [
   { value: 'moto', label: 'Umushoferi wa Moto (Moto Driver)' },
 ]
 
+const DISTRICTS = [
+  'Gasabo', 'Kicukiro', 'Nyarugenge', // Kigali
+  'Burera', 'Gakenke', 'Gicumbi', 'Musanze', 'Rulindo', // North
+  'Gisagara', 'Huye', 'Kamonyi', 'Muhanga', 'Nyamagabe', 'Nyanza', 'Nyaruguru', 'Ruhango', // South
+  'Bugesera', 'Gatsibo', 'Kayonza', 'Kirehe', 'Ngoma', 'Nyagatare', 'Rwamagana', // East
+  'Karongi', 'Ngororero', 'Nyabihu', 'Nyamasheke', 'Rubavu', 'Rusizi', 'Rutsiro' // West
+]
+
 const ERR_MAP: [RegExp, string][] = [
   [/invalid login credentials/i, 'Imeyili cyangwa ijambobanga ntibyemewe.'],
   [/email not confirmed/i, 'Wemeze imeyili yawe mbere yo kwinjira.'],
@@ -27,6 +35,7 @@ export default function Auth() {
   const [pw, setPw] = useState('')
   const [name, setName] = useState('')
   const [role, setRole] = useState('mother')
+  const [district, setDistrict] = useState('Gasabo')
   const [up, setUp] = useState(false)
   const [msg, setMsg] = useState('')
   const [ok, setOk] = useState('')
@@ -34,19 +43,14 @@ export default function Auth() {
 
   async function submit(e: React.FormEvent) {
     e.preventDefault()
-    setMsg('')
-    setOk('')
-    setBusy(true)
+    setMsg(''); setOk(''); setBusy(true)
 
     const r = up
       ? await supabase.auth.signUp({
           email,
           password: pw,
           options: {
-            data: {
-              display_name: name,
-              role: role, // This is saved in the database securely!
-            },
+            data: { display_name: name, role: role, district: district },
           },
         })
       : await supabase.auth.signInWithPassword({ email, password: pw })
@@ -54,14 +58,12 @@ export default function Auth() {
     setBusy(false)
 
     if (r.error) {
-      setMsg(friendly(r.error.message))
-      return
+      setMsg(friendly(r.error.message)); return
     }
 
-    // If they signed up, but there is no active session, it means Supabase sent a verification email
     if (up && !r.data.session) {
-      setOk('Konti yawe yafunguwe! Twakohereje imeyili. Jya mu bubiko bwa imeyili yawe ukande ku mukono wo kwemeza konti yawe mbere yo kwinjira.')
-      setUp(false) // Switch back to login screen so they can log in after verifying
+      setOk('Konti yawe yafunguwe! Twakohereje imeyili. Jya mu bubiko bwa imeyili yawe ukande ku mukono wo kwemeza konti yawe.')
+      setUp(false)
     } else if (up) {
       setOk('Konti yawe yafunguwe. Urakiyinjira…')
     }
@@ -77,32 +79,28 @@ export default function Auth() {
           <input placeholder="Izina" value={name} onChange={e => setName(e.target.value)} required />
 
           <label style={{ display: 'block', marginBottom: 8, fontSize: 14 }}>Uri nde? (Hitamo uruhare rwawe)</label>
-          <select 
-            value={role} 
-            onChange={e => setRole(e.target.value)}
-            style={{ width: '100%', padding: 12, borderRadius: 8, border: '1px solid var(--border)', background: 'var(--surface2)', color: 'var(--fg)', marginBottom: 12 }}
-          >
+          <select value={role} onChange={e => setRole(e.target.value)} style={{ width: '100%', padding: 12, borderRadius: 8, border: '1px solid var(--border)', background: 'var(--surface2)', color: 'var(--fg)', marginBottom: 12 }}>
             {ROLES.map(r => <option key={r.value} value={r.value}>{r.label}</option>)}
+          </select>
+
+          <label style={{ display: 'block', marginBottom: 8, fontSize: 14 }}>Akarere utuyemo</label>
+          <select value={district} onChange={e => setDistrict(e.target.value)} style={{ width: '100%', padding: 12, borderRadius: 8, border: '1px solid var(--border)', background: 'var(--surface2)', color: 'var(--fg)', marginBottom: 12 }}>
+            {DISTRICTS.map(d => <option key={d} value={d}>{d}</option>)}
           </select>
         </>
       )}
 
       <label style={{ display: 'block', marginBottom: 8, fontSize: 14 }}>Imeyili</label>
-      <input type="email" required autoComplete="email" placeholder="Imeyili" value={email} onChange={e => setEmail(e.target.value)} />
+      <input type="email" required placeholder="Imeyili" value={email} onChange={e => setEmail(e.target.value)} />
 
       <label style={{ display: 'block', marginBottom: 8, fontSize: 14 }}>Ijambobanga</label>
-      <input type="password" required minLength={8} autoComplete={up ? 'new-password' : 'current-password'} placeholder="Ijambobanga (nibura inyuguti 8)" value={pw} onChange={e => setPw(e.target.value)} />
+      <input type="password" required minLength={8} placeholder="Ijambobanga (nibura inyuguti 8)" value={pw} onChange={e => setPw(e.target.value)} />
 
       <button className="btn" disabled={busy} style={{ marginTop: 8 }}>
         {busy ? 'Turacyakora…' : up ? 'Iyandikishe' : 'Injira'}
       </button>
 
-      <button
-        type="button"
-        className="btn s"
-        style={{ background: 'transparent', color: 'var(--accent)', marginTop: 8, width: '100%' }}
-        onClick={() => { setUp(!up); setMsg(''); setOk('') }}
-      >
+      <button type="button" className="btn" style={{ background: 'transparent', color: 'var(--accent)', marginTop: 8, width: '100%' }} onClick={() => { setUp(!up); setMsg(''); setOk('') }}>
         {up ? 'Mfite konti! Injira' : 'Nta konti mfite. Fungura konti'}
       </button>
 

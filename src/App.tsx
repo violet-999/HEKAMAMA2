@@ -20,22 +20,24 @@ export default function App() {
 
   useEffect(() => {
     // 1. Check current login status
-    supabase.auth.getSession().then(({ data: { session } }) => {
-      setSession(session)
+    supabase.auth.getSession().then(({ data }) => {
+      setSession(data.session)
       setLoading(false)
     })
 
     // 2. Listen for login/logout events
-    const { data: { subscription } } = supabase.auth.onAuthStateChange((_event, session) => {
+    const { data: authListener } = supabase.auth.onAuthStateChange((_event, session) => {
       setSession(session)
     })
 
-    return () => subscription.unsubscribe()
+    return () => {
+      authListener.subscription.unsubscribe()
+    }
   }, [])
 
   // Show a loading spinner while checking the session
   if (loading) {
-    return <div style={{ padding: 40, textAlign: 'center' }}>Turacyakira...</div>
+    return <div style={{ padding: 40, textAlign: 'center', color: 'var(--fg)' }}>Turacyakira...</div>
   }
 
   // IF NOT LOGGED IN, SHOW AUTH PAGE ONLY
@@ -50,6 +52,8 @@ export default function App() {
   // IF LOGGED IN, SHOW THE FULL APP
   return (
     <div className="app-shell" style={{ maxWidth: 600, margin: '0 auto', padding: '16px' }}>
+      
+      {/* Main Pages */}
       {tab === 'home'  && <Home go={setTab} />}
       {tab === 'ai'    && <Assistant />}
       {tab === 'trk'   && <CycleTracker />}
@@ -58,9 +62,11 @@ export default function App() {
       {tab === 'svc'   && <HomeService />}
       {tab === 'me'    && <Profile />}
 
-      <ChatbotButton go={setTab} />
+      {/* Floating Elements & Navigation */}
+      <ChatbotButton go={setTab} tab={tab} />
       <WhatsApp />
       <BottomNav tab={tab} go={setTab} />
+      
     </div>
   )
 }

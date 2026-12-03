@@ -6,19 +6,13 @@ import { Ico } from './Icons'
 
 type M = { role: 'user' | 'assistant'; content: string; urgency?: string }
 
-const INTRO: M = {
-  role: 'assistant',
-  content: 'Muraho! Ndi Impuguke Heritier, umufasha wawe w\'ubuzima. Nshobora kugufasha ku bijyanye n\'inda, imirire, imihango, n\'ubundi buzima bwawe. Mbaza ikibazo cyawe mu Kinyarwanda.',
-}
-
 export default function Assistant() {
-  const [msgs, setMsgs] = useState<M[]>([INTRO])
+  const [msgs, setMsgs] = useState<M[]>([]) // Starts empty
   const [q, setQ] = useState('')
   const [loading, setLoading] = useState(true)
   const [typing, setTyping] = useState(false)
   const bottomRef = useRef<HTMLDivElement>(null)
 
-  // Load chat history from Supabase
   useEffect(() => {
     (async () => {
       const { data, error } = await supabase
@@ -28,13 +22,12 @@ export default function Assistant() {
         .limit(50)
       
       if (!error && data?.length) {
-        setMsgs([INTRO, ...(data as M[])])
+        setMsgs(data as M[])
       }
       setLoading(false)
     })()
   }, [])
 
-  // Auto-scroll to bottom when messages change
   useEffect(() => {
     bottomRef.current?.scrollIntoView({ behavior: 'smooth' })
   }, [msgs, typing])
@@ -49,14 +42,12 @@ export default function Assistant() {
     setQ('')
     setTyping(true)
 
-    // Process with local knowledge base
     setTimeout(async () => {
       const result = processMessage(userText)
       const aiMsg: M = { role: 'assistant', content: result.text, urgency: result.urgency }
       setMsgs(m => [...m, aiMsg])
       setTyping(false)
 
-      // Save to Supabase if logged in
       const userId = await requireUserId()
       if (userId) {
         await supabase.from('chat_messages').insert([
@@ -64,12 +55,11 @@ export default function Assistant() {
           { user_id: userId, role: 'assistant', content: aiMsg.content, urgency: aiMsg.urgency },
         ])
       }
-    }, 800) // Simulated network delay for realism
+    }, 800)
   }
 
   return (
     <div className="card" style={{ display: 'flex', flexDirection: 'column', height: 'calc(100vh - 120px)', padding: 0, overflow: 'hidden' }}>
-      {/* Header */}
       <div style={{ padding: '16px 20px', borderBottom: '1px solid var(--border)', background: 'var(--surface)', zIndex: 10 }}>
         <h2 style={{ margin: 0, display: 'flex', alignItems: 'center', gap: 8 }}>
           <span style={{ background: 'var(--accent)', color: 'white', padding: 6, borderRadius: '50%', display: 'flex' }}>
@@ -80,9 +70,11 @@ export default function Assistant() {
         <p className="mu" style={{ margin: '4px 0 0 0', fontSize: 12 }}>Impuguke Heritier · Online</p>
       </div>
 
-      {/* Messages Area */}
       <div style={{ flex: 1, overflowY: 'auto', padding: '20px', display: 'flex', flexDirection: 'column', gap: 16 }}>
         {loading && <p className="mu" style={{ textAlign: 'center' }}>Turashakisha ibiganiro byawe…</p>}
+        {!loading && msgs.length === 0 && (
+          <p className="mu" style={{ textAlign: 'center', marginTop: 40 }}>Muraho! Ndi Impuguke Heritier. Andika ikibazo cyawe hano hasi.</p>
+        )}
         
         {msgs.map((m, i) => (
           <div key={i} className={`msg-wrapper ${m.role}`}>
@@ -107,7 +99,6 @@ export default function Assistant() {
         <div ref={bottomRef} />
       </div>
 
-      {/* Input Area */}
       <form onSubmit={send} style={{ display: 'flex', gap: 8, padding: 16, borderTop: '1px solid var(--border)', background: 'var(--surface)' }}>
         <input
           value={q}

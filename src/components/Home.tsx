@@ -1,6 +1,8 @@
+import { useEffect, useState } from 'react'
 import { Ico, Logo } from './Icons'
 import ThemeToggle from './ThemeToggle'
 import { todayTip } from '../lib/education'
+import { supabase } from '../lib/supabase'
 
 export type Tab = 'home' | 'ai' | 'trk' | 'bp' | 'learn' | 'svc' | 'me'
 
@@ -14,6 +16,36 @@ const SVC: [string, string, string, Tab][] = [
 
 export default function Home({ go }: { go: (t: Tab) => void }) {
   const tip = todayTip()
+  const [role, setRole] = useState<string>('')
+  const [cycleDay, setCycleDay] = useState<number>(0)
+
+  useEffect(() => {
+    supabase.auth.getUser().then(({ data }) => {
+      const userRole = data.user?.user_metadata?.role || 'girl'
+      setRole(userRole)
+
+      // If girl, fetch last cycle to calculate progression
+      if (userRole === 'girl') {
+        supabase.from('cycle_logs')
+          .select('start_date')
+          .order('start_date', { ascending: false })
+          .limit(1)
+          .then(({ data: logs }) => {
+            if (logs && logs.length > 0) {
+              const start = new Date(logs[0].start_date)
+              const now = new Date()
+              const diffDays = Math.floor((now.getTime() - start.getTime()) / (1000 * 3600 * 24))
+              setCycleDay(diffDays > 28 ? 1 : diffDays + 1) // Reset if passed 28 days
+            }
+          })
+      }
+    })
+  }, [])
+
+  // SVG Circle Math
+  const radius = 40
+  const circumference = 2 * Math.PI * radius
+  const strokeDashoffset = circumference - (cycleDay / 28) * circumference
 
   return (
     <>
@@ -33,7 +65,38 @@ export default function Home({ go }: { go: (t: Tab) => void }) {
         <input placeholder="Baza cyangwa ushake ingingo y’ubuzima…" style={{ border: 0, background: 'transparent', margin: 0, paddingLeft: 10 }} aria-label="Shakisha" onKeyDown={e => e.key === 'Enter' && go('ai')} />
       </label>
 
-      {/* ─── Inyigisho y'umunsi (Restored) ─── */}
+      {/* ─── Role-Specific Trackers ─── */}
+      {role === 'mother' && (
+        <div className="card" style={{ background: 'var(--surface)', borderLeft: '4px solid var(--accent)' }}>
+          <h3 style={{ margin: '0 0 8px 0' }}>Inda yawe (Trimester)</h3>
+          <div style={{ display: 'flex', gap: 8 }}>
+            <div style={{ flex: 1, background: 'var(--surface2)', padding: 12, borderRadius: 8, textAlign: 'center', fontWeight: 'bold' }}>1</div>
+            <div style={{ flex: 1, background: 'var(--accent)', color: 'white', padding: 12, borderRadius: 8, textAlign: 'center', fontWeight: 'bold' }}>2</div>
+            <div style={{ flex: 1, background: 'var(--surface2)', padding: 12, borderRadius: 8, textAlign: 'center', fontWeight: 'bold' }}>3</div>
+          </div>
+          <p className="mu" style={{ fontSize: 12, marginTop: 8 }}>Ibi ni ibigereranyo. Koresha ikarita yawe yo kwipimisha inda kumenya igihe nyacyo.</p>
+        </div>
+      )}
+
+      {role === 'girl' && (
+        <div className="card" style={{ display: 'flex', alignItems: 'center', gap: 16 }}>
+          <div style={{ position: 'relative', width: 90, height: 90 }}>
+            <svg width="90" height="90" style={{ transform: 'rotate(-90deg)' }}>
+              <circle cx="45" cy="45" r={radius} stroke="var(--surface2)" strokeWidth="8" fill="none" />
+              <circle cx="45" cy="45" r={radius} stroke="var(--accent)" strokeWidth="8" fill="none" strokeDasharray={circumference} strokeDashoffset={strokeDashoffset} strokeLinecap="round" style={{ transition: 'stroke-dashoffset 1s ease' }} />
+            </svg>
+            <div style={{ position: 'absolute', top: 0, left: 0, width: '100%', height: '100%', display: 'flex', alignItems: 'center', justifyContent: 'center', fontWeight: 'bold', fontSize: 18 }}>
+              {cycleDay}/28
+            </div>
+          </div>
+          <div>
+            <h3 style={{ margin: '0 0 4px 0' }}>Uruzinduko rwawe</h3>
+            <p className="mu" style={{ fontSize: 13, margin: 0 }}>Urimo umunsi wa {cycleDay} w'uruzinduko rwawe.</p>
+          </div>
+        </div>
+      )}
+
+      {/* ─── Inyigisho y'umunsi ─── */}
       <section className="hero poster card" style={{ background: 'var(--accent)', color: 'white', borderRadius: 16, padding: 24, marginBottom: 20 }} aria-label="Inyigisho y’uyu munsi">
         <div className="em" style={{ marginBottom: 12 }}><Logo size={48} white /></div>
         <small className="poster-eyebrow" style={{ textTransform: 'uppercase', letterSpacing: 1, fontSize: 12, opacity: 0.9 }}>Inyigisho y’uyu munsi</small>
@@ -49,43 +112,6 @@ export default function Home({ go }: { go: (t: Tab) => void }) {
             <b style={{ fontSize: 13 }}>{t}</b><small className="mu" style={{ fontSize: 10, textAlign: 'center' }}>{s}</small>
           </button>
         ))}
-      </div>
-
-      {/* ─── New Loan/Savings Table Section ─── */}
-      <div className="row" style={{ marginTop: 24, marginBottom: 12 }}><h3>Ibikorwa by'Ubwizigame</h3></div>
-      <div className="card" style={{ padding: 0, overflow: 'hidden' }}>
-        <div className="table-responsive">
-          <table className="data-table">
-            <thead>
-              <tr>
-                <th>ICYICIRO</th>
-                <th>AMABWIRIZA</th>
-              </tr>
-            </thead>
-            <tbody>
-              <tr>
-                <td>Inguzanyo ntarengwa</td>
-                <td>Kugeza ku ncuro 2 z'ubwizigame bwawe bwose</td>
-              </tr>
-              <tr>
-                <td>Inyungu (Interest)</td>
-                <td>5–10% ku gihe cyo kwishyura</td>
-              </tr>
-              <tr>
-                <td>Igihe cyo kwishyura</td>
-                <td>Mu gihe cy'amezi 3 y'ubwizigame</td>
-              </tr>
-              <tr>
-                <td>Ibihano byo gutinda</td>
-                <td>Inyungu yikubye kabiri cyangwa gatatu</td>
-              </tr>
-              <tr>
-                <td>Kutishyura (Default)</td>
-                <td>Bikurwa mu bwizigame bwawe; byoherezwa ku Buyobozi</td>
-              </tr>
-            </tbody>
-          </table>
-        </div>
       </div>
     </>
   )
