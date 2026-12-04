@@ -198,3 +198,13 @@ input, select {
   font-weight: bold; line-height: 1; box-shadow: 0 4px 12px rgba(0,0,0,0.2);
   z-index: 90; text-align: center;
 }
+/* Hide scrollbar for a cleaner look on mobile */
+::-webkit-scrollbar {
+  display: none;
+}
+
+/* Smooth scrolling */
+* {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}

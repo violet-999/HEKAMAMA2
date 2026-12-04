@@ -2,9 +2,12 @@ import { useEffect, useState } from 'react'
 import { supabase } from '../lib/supabase'
 import { Ico } from './Icons'
 
-export default function Profile() {
+export default function Profile({ go }: { go: (t: any) => void }) {
   const [user, setUser] = useState<any>(null)
   const [loading, setLoading] = useState(true)
+
+  // 🔴 CHANGE THIS TO YOUR EXACT LOGIN EMAIL
+  const ADMIN_EMAIL = 'imheritier9@gmail.com' 
 
   useEffect(() => {
     supabase.auth.getUser().then(({ data }) => {
@@ -18,6 +21,7 @@ export default function Profile() {
 
   const name = user.user_metadata?.display_name || 'Umukoresha'
   const role = user.user_metadata?.role || 'mother'
+  const district = user.user_metadata?.district || 'Rwanda'
 
   // Role-based configurations
   const roleData: Record<string, { title: string, desc: string, icon: string, color: string }> = {
@@ -33,6 +37,7 @@ export default function Profile() {
 
   return (
     <>
+      {/* Profile Header */}
       <div className="card" style={{ textAlign: 'center', padding: '32px 16px' }}>
         <div style={{ width: 80, height: 80, borderRadius: '50%', background: myRole.color, color: 'white', display: 'flex', alignItems: 'center', justifyContent: 'center', margin: '0 auto 16px' }}>
           <Ico name={myRole.icon} size={40} />
@@ -42,13 +47,27 @@ export default function Profile() {
           {myRole.title}
         </span>
         <p className="mu" style={{ marginTop: 12 }}>{myRole.desc}</p>
-        <p className="mu" style={{ fontSize: 12, opacity: 0.7 }}>{user.email}</p>
+        <p className="mu" style={{ fontSize: 12, opacity: 0.7 }}>{user.email} · {district}</p>
       </div>
 
+      {/* Admin Panel Access (Only shows for you) */}
+      {user.email === ADMIN_EMAIL && (
+        <div className="card" style={{ border: '2px solid var(--accent)', background: 'var(--surface2)' }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: 12, marginBottom: 12 }}>
+            <Ico name="user" size={24} style={{ color: 'var(--accent)' }} />
+            <h3 style={{ margin: 0, color: 'var(--accent)' }}>Admin Access</h3>
+          </div>
+          <p className="mu" style={{ fontSize: 13 }}>Gucunga abaganga, abaforomo n'abajyanama b'ubuzima.</p>
+          <button className="btn" onClick={() => go('admin')} style={{ marginTop: 8 }}>
+            Fungura Admin Dashboard
+          </button>
+        </div>
+      )}
+
+      {/* Role-Specific Actions */}
       <div className="card">
         <h3>Ibikorwa Byawe (Actions)</h3>
         
-        {/* MOTHER / GIRL ACTIONS */}
         {(role === 'mother' || role === 'girl') && (
           <>
             <div className="row" style={{ padding: '12px 0', borderBottom: '1px solid var(--border)' }}>
@@ -60,14 +79,12 @@ export default function Profile() {
           </>
         )}
 
-        {/* HUSBAND ACTIONS */}
         {role === 'husband' && (
           <div className="row" style={{ padding: '12px 0', borderBottom: '1px solid var(--border)' }}>
             <span>Kwiga uko wafasha umugore utwite</span> <Ico name="book" size={20} />
           </div>
         )}
 
-        {/* NURSE / MIDWIFE ACTIONS */}
         {(role === 'nurse' || role === 'midwife') && (
           <>
             <div className="row" style={{ padding: '12px 0', borderBottom: '1px solid var(--border)' }}>
@@ -79,14 +96,10 @@ export default function Profile() {
           </>
         )}
 
-        {/* MOTO DRIVER ACTIONS */}
         {role === 'moto' && (
           <>
             <div className="row" style={{ padding: '12px 0', borderBottom: '1px solid var(--border)' }}>
               <span>Ibikorwa bitegereje (0)</span> <Ico name="moto" size={20} />
-            </div>
-            <div className="row" style={{ padding: '12px 0', borderBottom: '1px solid var(--border)' }}>
-              <span>Amateka y'ubutwari bwawe</span> <Ico name="book" size={20} />
             </div>
           </>
         )}
@@ -94,7 +107,7 @@ export default function Profile() {
 
       <button 
         className="btn" 
-        style={{ background: 'var(--surface2)', color: 'red', border: '1px solid var(--border)' }} 
+        style={{ background: 'var(--surface2)', color: 'red', border: '1px solid var(--border)', marginTop: 16 }} 
         onClick={() => supabase.auth.signOut()}
       >
         Sohoka (Sign Out)

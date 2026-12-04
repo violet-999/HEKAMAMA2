@@ -11,6 +11,7 @@ import BottomNav from './components/BottomNav'
 import ChatbotButton from './components/ChatbotButton'
 import WhatsApp from './components/WhatsApp'
 import Auth from './components/Auth'
+import AdminDashboard from './components/AdminDashboard'
 import './theme.css'
 
 export default function App() {
@@ -35,7 +36,6 @@ export default function App() {
     }
   }, [])
 
-  // Show a loading spinner while checking the session
   if (loading) {
     return <div style={{ padding: 40, textAlign: 'center', color: 'var(--fg)' }}>Turacyakira...</div>
   }
@@ -60,13 +60,13 @@ export default function App() {
       {tab === 'bp'    && <BloodPressure />}
       {tab === 'learn' && <Learn />}
       {tab === 'svc'   && <HomeService />}
-      {tab === 'me'    && <Profile />}
+      {tab === 'me'    && <Profile go={setTab} />}
+      {tab === 'admin' && <AdminDashboard />}
 
       {/* Floating Elements & Navigation */}
       <ChatbotButton go={setTab} tab={tab} />
       <WhatsApp />
-      <BottomNav tab={tab} go={setTab} />
-      
+      {tab !== 'admin' && <BottomNav tab={tab} go={setTab} />}
     </div>
   )
 }
