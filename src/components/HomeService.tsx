@@ -50,7 +50,7 @@ export default function HomeService() {
       // 2. Trigger WhatsApp to Admin
       supabase.functions.invoke('notify-new-order-whatsapp', { body: { requestId: order.id } })
 
-      setMsg('Icyifuzo cyawe cyoherejwe! Tugiye kuguhamagara.')
+      setMsg('Icyifuzo cyawe cyoherejwe! Mwihangane mugihe mutegereje ubasura.')
       setTimeout(() => { setView('list'); setMsg('') }, 3000)
     } catch (err: any) {
       setMsg(err.message)
@@ -79,12 +79,12 @@ export default function HomeService() {
           <label>Aho utuye (Aderesi)</label>
           <input required value={location} onChange={e => setLocation(e.target.value)} placeholder="Kigali, Gasabo..." />
           
-          <label>Uko ikibazo kiremereye (Severity)</label>
+          <label>Uko niyumva (Severity)</label>
           <select value={severity} onChange={e => setSeverity(e.target.value)}>
-            <option value="Low">Bike (Routine checkup)</option>
-            <option value="Medium">Biringaniye (Feeling unwell)</option>
-            <option value="High">Bikomeye (Severe pain)</option>
-            <option value="Emergency">Byihutirwa (Emergency)</option>
+            <option value="Low">Ntabubabare Mfite (Routine checkup)</option>
+            <option value="Medium">Ndababara Biringaniye (Feeling unwell)</option>
+            <option value="High">Ndababara Bikomeye (Severe pain)</option>
+            <option value="Emergency">Nkeneye ubufasha Byihutirwa (Emergency)</option>
           </select>
 
           <button className="btn" disabled={loading} style={{ marginTop: 16 }}>
@@ -99,7 +99,7 @@ export default function HomeService() {
   return (
     <>
       <div className="card">
-        <h2>Serivisi zo mu Rugo</h2>
+        <h2>Hitamo gusurwa numuganga murugo iwawe!</h2>
         <p className="mu">Jyana ibumoso cyangwa iburyo uhitemo umuganga cyangwa umuforomo wifuza kuza iwawe.</p>
       </div>
 
