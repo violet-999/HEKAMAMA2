@@ -1,38 +1,125 @@
-import { ANC_KNOWLEDGE, CHAT_KNOWLEDGE } from './knowledgeBase'
+import kbData from './kb.json'
 
-export function processMessage(query: string): { text: string; urgency: string } {
+type KbEntry = {
+  id: string
+  category: string
+  urgency: string
+  questions: string[]
+  answer: string
+  escalate: boolean
+}
+
+type TriageRule = {
+  id: string
+  level: string
+  patterns: string[]
+  response_rw: string
+}
+
+// 1. DICTIONARY OF RELATED WORDS (Synonym Expansion)
+// This helps the AI understand different ways people speak.
+const SYNONYMS: Record<string, string[]> = {
+  "inda": ["gutwita", "utwite", "twite", "pregnancy","ndatwite","aratwite"],
+  "amaraso": ["kuva amaraso", "gukuka", "bleeding","kuva amaraso menshi","gukuka cyane","kuva"],
+  "kuruka": ["isereri", "guhitwa", "vomiting", "nauseous","kunnya","ibikezikezi"],
+  "ububabare": ["kuribwa", "kubabara", "guhinda", "pain"],
+  "umwana": ["uruhinja", "baby", "newborn"],
+  "konsa": ["konka", "amashereka", "ibere", "breastfeeding"],
+  "imihango": ["ukwezi", "uruzinduko", "period", "menstruation", "cycle","imihango yanjye"],
+  "umuriro": ["gushyuha", "fever", "malariya"],
+  "umutwe": ["headache", "kubabara umutwe"],
+  "amazi": ["water", "amazi yacitse","amavangingo","amazi y'inda"],
+  "ibinini": ["imiti", "medicine", "pills", "fer","umuti"],
+  "kubyara": ["babyara", "kubagwa", "birth", "csection","kwibaruka","kubona umwana"],
+  "agahinda": ["kurira", "depression", "stress", "sad","stress","guhangayika","guhangayika cyane"],
+  "umufasha": ["umugabo", "umugore", "partner", "spouse","umukunzi","umugore wanjye","umugabo wanjye"],
+  "ubuzima": ["health", "wellness", "medical"],
+}
+
+const HAPPY_KEYWORDS = ["nishimye", "byiza cyane", "natoye", "nabonye akazi", "inkuru nziza", "ndaseka", "natsinze", "umunsi mwiza","hhhh","hahaha","hehehe","ndanezerewe","ndishimye","byiza","urakoze","ndabishimiye"]
+const HAPPY_RESPONSES = [
+  "Hahaha! Ndabyishimiye cyane! 🥳 Nkumbwira ibindi byabaye.",
+  "Yeeee! Ndaseka cyane n'ibyishimo! Urakoze kubinsangiza. 🎉",
+  "Ndishimye cyane kumva ko hari ibintu byiza bikubaho! 😊"
+]
+
+const CATEGORY_IMAGES: Record<string, string> = {
+  "Inda": "/images/pregnancy.jpg",
+  "Nyuma yo kubyara": "/images/postpartum.jpg",
+  "Konsa": "/images/breastfeeding.jpg",
+  "Umwana uvuka": "/images/newborn.jpg",
+  "Abakobwa n’imihango": "/images/period.jpg",
+  "Umufasha n’umuryango": "/images/partner.jpg",
+}
+
+// 2. HELPER FUNCTION: Expand query with related words
+function expandQuery(query: string): string[] {
+  const words = query.toLowerCase().replace(/[^\w\sàâçéèêëîïôûùüÿñæœ]/gi, '').split(/\s+/)
+  let expanded = [...words]
+
+  words.forEach(word => {
+    // If the word matches a key in our dictionary, add its synonyms
+    Object.keys(SYNONYMS).forEach(key => {
+      if (word.includes(key) || key.includes(word)) {
+        expanded = [...expanded, ...SYNONYMS[key]]
+      }
+    })
+  })
+
+  return Array.from(new Set(expanded)) // Remove duplicates
+}
+
+export function processMessage(query: string): { text: string; urgency: string; image?: string } {
   const q = query.toLowerCase().trim()
 
-  // 1. Check for Greetings
-  if (CHAT_KNOWLEDGE.greetings.some(g => q.includes(g))) {
-    const res = CHAT_KNOWLEDGE.greeting_responses[Math.floor(Math.random() * CHAT_KNOWLEDGE.greeting_responses.length)]
+  // --- A. CASUAL CHAT & LAUGHING ---
+  if (HAPPY_KEYWORDS.some(k => q.includes(k))) {
+    const res = HAPPY_RESPONSES[Math.floor(Math.random() * HAPPY_RESPONSES.length)]
     return { text: res, urgency: 'routine' }
   }
-
-  // 2. Check for Thanks
-  if (CHAT_KNOWLEDGE.thanks.some(t => q.includes(t))) {
-    return { text: CHAT_KNOWLEDGE.thanks_responses[0], urgency: 'routine' }
+  if (q.includes("muraho") || q.includes("amakuru") || q.includes("bite")) {
+    return { text: "Muraho mubyeyi! Ndi HekaMama (Impuguke Heritier). Ni iki nagufasha uyu munsi?", urgency: 'routine' }
+  }
+  if (q.includes("urakoze") || q.includes("murakoze")) {
+    return { text: "Murakoze! Ni ibyishimo kugufasha. Ukomeze wite ku buzima bwawe. 😊", urgency: 'routine' }
   }
 
-  // 3. Emergency Fast-Track (Danger Signs)
-  const emergencyKeywords = ['amaraso', 'ibise', 'umutwe uremereye', 'kuzungera', 'kuruka cyane', 'kubyimba', 'ntiyanyeganyega', 'umuriro', 'inda ibabaza','umutwe','kuribwa mu nda','guhinda umushyitsi','gukonja cyane','ibise','guhinda umushyitsi','kubyimba mu maso','kubyimba mu biganza']
-  if (emergencyKeywords.some(k => q.includes(k))) {
-    const danger = ANC_KNOWLEDGE.find(k => k.id === 'ANC-003')
-    if (danger) return { text: danger.answer_rw, urgency: 'emergency' }
+  // --- B. EMERGENCY TRIAGE (Red / Amber) ---
+  const rules = kbData.triage_rules as TriageRule[]
+  for (const rule of rules) {
+    if (rule.patterns.some(pattern => q.includes(pattern.toLowerCase()))) {
+      return { 
+        text: rule.response_rw, 
+        urgency: rule.level,
+        image: '/images/danger.jpg'
+      }
+    }
   }
 
-  // 4. Search Knowledge Base for best match
-  // We score entries based on how many words from the user's query match the question examples
-  let bestMatch = null
+  // --- C. SMART SEARCH (Scoring Algorithm) ---
+  const entries = kbData.entries as KbEntry[]
+  let bestMatch: KbEntry | null = null
   let highestScore = 0
 
-  for (const entry of ANC_KNOWLEDGE) {
+  // Expand user query to include related words
+  const expandedQueryWords = expandQuery(q)
+
+  for (const entry of entries) {
     let score = 0
-    const keywords = entry.question_examples.join(' ').toLowerCase() + ' ' + entry.topic.replace(/_/g, ' ')
-    const qWords = q.split(/\s+/)
     
-    qWords.forEach(word => {
-      if (word.length > 2 && keywords.includes(word)) score += 1
+    // Combine questions and answer into one searchable text block
+    const searchableText = (entry.questions.join(' ') + ' ' + entry.answer + ' ' + entry.category).toLowerCase()
+    
+    // Give points for every word that matches
+    expandedQueryWords.forEach(word => {
+      if (word.length > 2 && searchableText.includes(word)) {
+        score += 1
+        
+        // Give extra points if the word is in the exact example questions
+        if (entry.questions.join(' ').toLowerCase().includes(word)) {
+          score += 2
+        }
+      }
     })
 
     if (score > highestScore) {
@@ -41,11 +128,18 @@ export function processMessage(query: string): { text: string; urgency: string }
     }
   }
 
-  // If we found a good match (score > 1), return it
-  if (bestMatch && highestScore > 1) {
-    return { text: bestMatch.answer_rw, urgency: bestMatch.urgency }
+  // If we found a reasonably good match (score of 3 or more)
+  if (bestMatch && highestScore >= 3) {
+    return { 
+      text: bestMatch.answer, 
+      urgency: bestMatch.urgency,
+      image: CATEGORY_IMAGES[bestMatch.category] 
+    }
   }
 
-  // 5. Fallback
-  return { text: CHAT_KNOWLEDGE.fallback, urgency: 'routine' }
+  // --- D. FALLBACK ---
+  return { 
+    text: "Mubyeyi! niki kindi waba ushaka kumenya ku buzima bwawe cyangwa kubuzima bwumwana? Niba ukeneye gusurwa numuganga jya hasi ahanditse servisi uhitemo umuganga agusure murugo.", 
+    urgency: 'routine' 
+  }
 }

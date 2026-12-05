@@ -4,10 +4,10 @@ import { processMessage } from '../lib/assistant'
 import { requireUserId } from '../lib/auth'
 import { Ico } from './Icons'
 
-type M = { role: 'user' | 'assistant'; content: string; urgency?: string }
+type M = { role: 'user' | 'assistant'; content: string; urgency?: string; image?: string }
 
 export default function Assistant() {
-  const [msgs, setMsgs] = useState<M[]>([]) // Starts empty
+  const [msgs, setMsgs] = useState<M[]>([])
   const [q, setQ] = useState('')
   const [loading, setLoading] = useState(true)
   const [typing, setTyping] = useState(false)
@@ -21,9 +21,7 @@ export default function Assistant() {
         .order('created_at', { ascending: true })
         .limit(50)
       
-      if (!error && data?.length) {
-        setMsgs(data as M[])
-      }
+      if (!error && data?.length) setMsgs(data as M[])
       setLoading(false)
     })()
   }, [])
@@ -44,7 +42,13 @@ export default function Assistant() {
 
     setTimeout(async () => {
       const result = processMessage(userText)
-      const aiMsg: M = { role: 'assistant', content: result.text, urgency: result.urgency }
+      const aiMsg: M = { 
+        role: 'assistant', 
+        content: result.text, 
+        urgency: result.urgency,
+        image: result.image 
+      }
+      
       setMsgs(m => [...m, aiMsg])
       setTyping(false)
 
@@ -73,18 +77,34 @@ export default function Assistant() {
       <div style={{ flex: 1, overflowY: 'auto', padding: '20px', display: 'flex', flexDirection: 'column', gap: 16 }}>
         {loading && <p className="mu" style={{ textAlign: 'center' }}>Turashakisha ibiganiro byawe…</p>}
         {!loading && msgs.length === 0 && (
-          <p className="mu" style={{ textAlign: 'center', marginTop: 40 }}>Muraho! Ndi Impuguke Heritier. Andika ikibazo cyawe hano hasi.</p>
+          <p className="mu" style={{ textAlign: 'center', marginTop: 40 }}>Muraho! Ndi Impuguke Heritier. Baza ikibazo cyawe ku buzima cyangwa ubwenge.</p>
         )}
         
         {msgs.map((m, i) => (
           <div key={i} className={`msg-wrapper ${m.role}`}>
             <div className="msg-bubble">
-              {m.urgency === 'emergency' && (
+              {m.urgency === 'red' && (
                 <span style={{ display: 'block', color: '#ef4444', fontWeight: 'bold', fontSize: 12, marginBottom: 4 }}>
                   ⚠️ BYIHUTIRWA
                 </span>
               )}
-              {m.content}
+              {m.urgency === 'amber' && (
+                <span style={{ display: 'block', color: '#f59e0b', fontWeight: 'bold', fontSize: 12, marginBottom: 4 }}>
+                  ⚠️ REBA UMUGANGA
+                </span>
+              )}
+              
+              {/* Render the educational image if one exists */}
+              {m.image && (
+                <img 
+                  src={m.image} 
+                  alt="Inyigisho" 
+                  style={{ width: '100%', borderRadius: 8, marginBottom: 8, border: '1px solid var(--border)' }} 
+                  onError={(e) => (e.currentTarget.style.display = 'none')} // Hide if image fails to load
+                />
+              )}
+              
+              <p style={{ margin: 0 }}>{m.content}</p>
             </div>
           </div>
         ))}

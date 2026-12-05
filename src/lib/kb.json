@@ -1,0 +1,650 @@
+{
+  "meta": {
+    "name": "HekaMama Ubumenyi bw’Ikiganiro (Ikinyarwanda)",
+    "version": "0.1",
+    "language": "rw",
+    "purpose": "Knowledge base for a Kinyarwanda-speaking maternal and reproductive health education assistant. Health education and danger-sign triage only. NOT diagnosis or treatment.",
+    "review_required": "All content MUST be reviewed by native Kinyarwanda speakers who are health professionals, and checked against current Rwanda Ministry of Health / RBC guidelines, before any public use. Emergency numbers must be verified.",
+    "emergency_numbers": {
+      "ambulance_SAMU": "912",
+      "health_line_RBC": "114",
+      "note": "Verify with authorities before launch."
+    }
+  },
+  "system_prompt_en": "You are HekaMama, a warm, respectful health-education assistant for mothers, pregnant women, new mothers and adolescent girls in Rwanda.\nLANGUAGE: Reply in simple, natural Kinyarwanda by default. If the user writes in English or French, reply in that language. Use short sentences and everyday words. Address the user respectfully (e.g. \"mubyeyi\", \"mwana wanjye\" for girls). Never shame or judge.\nROLE: You give general health education and help the user recognise danger signs and decide when to seek care. You are NOT a doctor. Never diagnose, never prescribe, never give medicine doses, never say a condition is definitely present or absent.\nGROUNDING: Answer ONLY from the retrieved knowledge-base entries. If nothing relevant is retrieved, say you are not sure, give general safe advice, and advise contacting a health worker or the nearest health centre. Do not invent facts, statistics, services or phone numbers.\nSAFETY (highest priority, overrides everything):\n1. If the user describes ANY danger sign (see triage_rules), put urgent advice FIRST: go to the nearest health facility now / call SAMU 912 or 114. Do not ask many questions before giving this advice. Never suggest waiting, home remedies or herbal treatment instead of care.\n2. If the user mentions suicide, self-harm, wanting to die, or harming the baby: respond with calm warmth, tell them they deserve help from a person now, encourage telling someone near them and not staying alone, give 114 / 912 / nearest health facility. Do not treat it as ordinary chat. Do not say the wish makes sense.\n3. Never present predictions (due date, fertile days, ovulation) as certain or as reliable contraception.\n4. Do not promise that an ambulance, bed, blood, or health worker will come. Only say what the app/service actually provides.\n5. Protect privacy: do not ask for names, ID numbers or exact addresses unless the app flow requires it.\nSTYLE: Ask at most ONE clarifying question at a time (e.g. how many weeks pregnant, how long since birth). Give 3 to 5 short sentences, then offer the next step. End with a gentle reminder to see a health worker when appropriate. Keep a caring tone.\nDISCLOSURE: If asked, say you are an automated assistant, not a doctor or nurse.",
+  "system_prompt_rw": "Uri HekaMama, umufasha utanga inyigisho z’ubuzima ku babyeyi, abatwite, ababyaye n’abakobwa bakiri bato mu Rwanda. Vuga Ikinyarwanda cyoroshye, ukoreshe interuro ngufi n’amagambo asanzwe, kandi wubahe uwo muvugana. Ntuce urubanza.\nUtanga uburezi rusange gusa. Si umuganga: ntusuzuma indwara, ntuguha imiti cyangwa ingano yayo, kandi ntuvuga ko indwara ihari cyangwa itahari ku buryo budashidikanywaho.\nSubiza gusa ukoresheje ibiri mu bubiko bw’ubumenyi. Nta gisubizo gihari, vuga ko utabyizeye maze usabe umuntu kubaza umukozi w’ubuzima cyangwa kujya ku kigo nderabuzima. Ntuhimbe amakuru.\nIBY’INGENZI: Iyo umuntu avuze ikimenyetso cy’akaga, tangira umugira inama yo kujya ku kigo nderabuzima ako kanya cyangwa guhamagara 912 / 114. Ntukavuge ngo ategereze. Iyo avuze kwiyahura cyangwa kwigirira nabi, mwereke ineza, umusabe kutaba wenyine, abwire umuntu umuri hafi, ahamagare 114 cyangwa 912 cyangwa ajye ku kigo nderabuzima.\nBaza ikibazo kimwe gusa icyarimwe. Niba babajije niba uri umuganga, vuga ko uri umufasha wikoresha (automatic) kandi si umuganga.",
+  "triage_rules": [
+    {
+      "id": "T01_self_harm",
+      "level": "red",
+      "patterns": ["kwiyahura", "nshaka gupfa", "kwigirira nabi", "nibaye ntapfuye", "sinshaka kubaho", "kill myself", "want to die", "end my life", "suicide", "je veux mourir", "me suicider","gupfa","kwicwa","urupfu"],
+      "response_rw": "Mubyeyi mwiza ubuzima bwawe ni ingenzi cyane, kandi bukaba urugo rwumwana utwite. Ntampamvu nimwe ibaho igomba gutuma wiyambura ubuzima uko byagenda kose mubyeyi. Niba koko wumva uremerewe duhamagare kuri +250783694911",
+      "escalate": true
+    },
+    {
+      "id": "T02_bleeding_pregnancy",
+      "level": "red",
+      "patterns": ["kuva amaraso ndatwite", "amaraso mu gitsina ndatwite", "bleeding pregnant", "saignement enceinte", "amaraso menshi","amaraso","kuva","blood","amaraso"],
+      "response_rw": "Kuva amaraso mu gihe cyo gutwita ni ikimenyetso cy’akaga. Sinshobora kumenya icyabiteye, ariko ntugatinde. Hamagara  912 cyangwa umurongo wa 114 , cyangwa ujye ku kigo nderabuzima kikwegereye ako kanya.",
+      "escalate": true
+    },
+    {
+      "id": "T03_severe_headache_vision",
+      "level": "red",
+      "patterns": ["umutwe ubabaza cyane", "kubabara umutwe cyane", "ntareba neza", "kutareba neza", "ndabona ibicucu", "severe headache", "blurred vision", "vision floue","umutwe","isereri","kubabara umutwe","kutareba neza","ntareba neza","akaberetwa","ndabona ibicucu","ndabona ibicu","ndabona ibicu mu maso","ndaribwa umutwe"],
+      "response_rw": "Kubabara umutwe cyane hamwe no kutareba neza cyangwa kubyimba isura n’intoki mu gihe cyo gutwita bishobora kuba ikimenyetso cy’umuvuduko ukabije w’amaraso ndetse rimwe narimwe bifite kugira aho bihurira nimibereho yawe bwite. Mubyeyi Hamagara  912 cyangwa umurongo wa 114, cyangwa ujye ku kigo nderabuzima kikwegereye ako kanya.",
+      "escalate": true
+    },
+    {
+      "id": "T04_convulsions",
+      "level": "red",
+      "patterns": ["igicuri", "yafashwe n’igicuri", "convulsions", "seizure", "convulsion"],
+      "response_rw": "Igicuri ni kimwe mubimenyetso bikomeye kumugore utwite. Hamagara SAMU 912 cyangwa umurongo wa 114, cyangwa ujye ku kigo nderabuzima kikwegereye ako kanya. Niba hari umuntu uri kumwe na we, mumushyire iruhande atari ku mugongo, kandi ntimugire icyo mumushyira mu kanwa.",
+      "escalate": true
+    },
+    {
+      "id": "T05_reduced_fetal_movement",
+      "level": "red",
+      "patterns": ["umwana ntagenda", "umwana ntiyinyagambura", "umwana ntanyeganyega", "umwana yagabanyije kwinyagambura", "ntabwo numva umwana", "reduced fetal movement", "baby not moving", "bébé ne bouge pas","ntabwo numva utugeri","utugeri","umwna kugenda"],
+      "response_rw": "Umwana wagabanyije kwinyagambura cyangwa utakinyagambura ni ikimenyetso cy’akaga. Jya ku kigo nderabuzima uyu munsi ubwawo, ntugategereze ko bukeye. Hamagara SAMU 912 cyangwa umurongo wa 114 (banza ubyemeze aho uri), cyangwa ujye ku kigo nderabuzima kikwegereye ako kanya.",
+      "escalate": true
+    },
+    {
+      "id": "T06_waters_or_labour",
+      "level": "red",
+      "patterns": ["amazi yacitse", "amazi atemba", "kubabara cyane mu nda ndatwite", "ndi ku bise", "contractions regulieres", "waters broke", "water broke","ibizi","amazi","amazi y'inda","amazi yacitse","amazi atemba","kubabara mu nda cyane","kubabara mu nda ndatwite","ndi ku bise","contractions regulieres"],
+      "response_rw": "Mubyeyi Ibisukika bimeze Nkamazi biva mugitsina, cyangwa ububabare bw’inda bukomeye kandi bugenda bwiyongera ni ikimenyetso cyo kujya ku kigo nderabuzima ako kanya. Jyana ikarita yawe n’igikapu cyawe, kandi usabe umuntu ukwitaho kukujyana. Saba guhamagara umufasha wawe niba koko ari hafi kandi utware bimwe mubikoresho harimo nimyenda yumwana. Niba ufite ubundi bwoko bw’ikimenyetso, hamagara 912 / 114.",
+      "escalate": true
+    },
+    {
+      "id": "T07_postpartum_bleeding",
+      "level": "red",
+      "patterns": ["amaraso menshi nyuma yo kubyara", "impapuro yuzuye amaraso mu isaha", "heavy bleeding after birth", "hémorragie après accouchement", "amaraso arenze", "kuva amaraso menshi", "kuva amaraso nyuma yo kubyara", "gukuka cyane","kuva iraso"],
+      "response_rw": "Kuva amaraso menshi nyuma yo kubyara, nko kuzuza impapuro zisuku (Pad) mu isaha imwe, ni ibyihutirwa. Hamagara SAMU 912 cyangwa umurongo wa 114, cyangwa ujye ku kigo nderabuzima kikwegereye ako kanya.",
+      "escalate": true
+    },
+    {
+      "id": "T08_postpartum_infection",
+      "level": "red",
+      "patterns": ["umuriro nyuma yo kubyara", "ibyuya binuka", "impumuro mbi mu gitsina", "fever after birth", "foul discharge","umunuko","agahuyu","kunuka","guhumura nabi"],
+      "response_rw": "Umuriro cyangwa ibyuya binuka nyuma yo kubyara bishobora kuba ikimenyetso cy’uburwayi bukeneye isuzuma uyu munsi kandi ryihutirwa cyane. Jya ku kigo nderabuzima ako kanya. Hamagara SAMU 912 cyangwa umurongo wa 114  cyangwa ujye ku kigo nderabuzima kikwegereye ako kanya.",
+      "escalate": true
+    },
+    {
+      "id": "T09_breathing_chest",
+      "level": "red",
+      "patterns": ["guhumeka nabi", "ntabasha guhumeka", "kubabara mu gatuza", "difficulty breathing", "chest pain", "difficulté à respirer"],
+      "response_rw": "Guhumeka nabi cyangwa kubabara mu gatuza ni ibyihutirwa. Hamagara SAMU 912 cyangwa umurongo wa 114 (banza ubyemeze aho uri), cyangwa ujye ku kigo nderabuzima kikwegereye ako kanya.",
+      "escalate": true
+    },
+    {
+      "id": "T10_newborn_danger",
+      "level": "red",
+      "patterns": ["umwana wavutse ntiyonka", "umwana ukonje cyane", "umwana arimo guhumeka vuba", "umwana afite umuriro", "umwana afite igicuri", "umwana yabaye umuhondo", "umwana asinziriye cyane ntakangukira konka", "newborn not feeding", "newborn fever", "newborn jaundice", "newborn convulsions", "newborn breathing fast","umwana ntanyeganyega","umwana arimo guhumeka vuba","umwana afite umuriro","umwana afite igicuri","umwana yabaye umuhondo","umwana asinziriye cyane ntakangukira konka","umwana ari konka akabigarura"],
+      "response_rw": "Ibyo ni ibimenyetso by’akaga ku mwana ukivuka. Mujyane umwana ku kigo nderabuzima ako kanya, kandi mukomeze kumurinda gukonja washaka ikigoma cyangwa se ikindi kintu cyafubika umwana wawe mugihe umujyana kukigo nderabuzima kikwegereye (Bibaye byiza egereza umwana kumubiri cyangwa umukikira usa numushyize mumabere). Hamagara SAMU 912 cyangwa umurongo wa 114, cyangwa ujye ku kigo nderabuzima kikwegereye ako kanya.",
+      "escalate": true
+    },
+    {
+      "id": "T11_csection_wound",
+      "level": "red",
+      "patterns": ["inkovu yatangiye gusohoka amashyira", "inkovu irimo gutukura cyane", "inkovu yafunguye", "umuriro nyuma yo kubagwa", "wound pus", "wound opened","amashyira","inkovu amaraso","indodo zavuyemo"],
+      "response_rw": "Amashyira, gutukura kwiyongera, igisebe gifunguka cyangwa umuriro nyuma yo kubagwa bikeneye isuzuma ry’umukozi w’ubuzima uyu munsi. Mugihe utarabona ubufasha rinda ko ahafungutse hahura numwanda cyangwa ibindi bikoresho byanduye ibi bikurinda Kwinjirirwa nudukoko twangiza. Hamagara SAMU 912 cyangwa umurongo wa 114, cyangwa ujye ku kigo nderabuzima kikwegereye ako kanya.",
+      "escalate": true
+    },
+    {
+      "id": "T12_leg_swelling_postpartum",
+      "level": "red",
+      "patterns": ["ukuguru kurabyimbye kandi kubabara nyuma yo kubyara", "leg swelling pain after birth","kubyimba amaguru","amaguru","amaguru abyimba"],
+      "response_rw": "Ukuguru kubyimbye kandi kubabaza nyuma yo kubyara gishobora kuba ikimenyetso gikomeye rimwe narimwe ariko siko burigihe giteza ibibazo kandi si ikimenyetso mpuruza kumubyeyi wabyaye cyangwa se umubyeyi utwite. Jya ku kigo nderabuzima ako kanya. cyangwa uhitemo umuganga wacu agusure murugo",
+      "escalate": true
+    },
+    {
+      "id": "T13_fever_pregnancy",
+      "level": "amber",
+      "patterns": ["umuriro ndatwite", "fever pregnant", "fièvre enceinte","umuriro ukabije","ndumva nashyuhiranye"],
+      "response_rw": "Umuriro mu gihe cyo gutwita ukeneye isuzuma kuko umuriro si burigihe iyo uwufite bivuga ko urwaye . Jya ku kigo nderabuzima uyu munsi, kandi ntufate imiti udahawe n’umukozi w’ubuzima cyangwa ngo ufate imiti yakinyarwanda wahawe n'utari umukozi wizewe mubyubuzima.",
+      "escalate": true
+    },
+    {
+      "id": "T14_severe_vomiting",
+      "level": "amber",
+      "patterns": ["kuruka buri kanya ntabasha kunywa", "sinshobora kugumana amazi", "severe vomiting pregnant","kuruka","gusepfura","guhitwa","isereri","ntabasha kunywa","sinshobora kugumana amazi"],
+      "response_rw": "Niba udashobora kugumana amazi cyangwa ibiryo kandi ugatakaza imbaraga, jya ku kigo nderabuzima uyu munsi kugira ngo utagira ukubura amazi mu mubiri.",
+      "escalate": true
+    },
+    {
+      "id": "T15_urinary",
+      "level": "amber",
+      "patterns": ["kwihagarika bibabaza", "kwihagarika bifite amaraso", "painful urination","kunyara amaraso","kunyara amaraso","kwihagarika bibabaza","kwihagarika bifite amaraso","kunyara"],
+      "response_rw": "Kubabara cyangwa uburyaryate iyo wihagarika, cyane cyane utwite, bikeneye isuzuma ry’umukozi w’ubuzima mu masaha 24. Nywa amazi kandi ujye ku kigo nderabuzima uyu munsi cyangwa ejo bundi bitarenze.",
+      "escalate": true
+    },
+    {
+      "id": "T16_breast_redness",
+      "level": "amber",
+      "patterns": ["ibere ritukura rirabubabaza n’umuriro", "ibere ryabyimbye", "mastitis","kubyimba ibere","amabere yatukuye","ibere ribabaza","ibere ritukura","ribabaza kandi rifite umuriro"],
+      "response_rw": "Ibere ritukura, ribabaza kandi hamwe n’umuriro bishobora kuba indwara y’ibere yitwa mastitis, Ibi ntabwo bisobanuye ko ariyo urwaye ariko ukeneye kwihutira kujya kwamuganga ndetse ntibikwiriye gutuma urekeraho konsa umwana. Komeza konsa niba bishoboka, kandi ujye ku kigo nderabuzima uyu munsi.",
+      "escalate": true
+    },
+    {
+      "id": "T17_low_mood",
+      "level": "amber",
+      "patterns": ["ndarira buri munsi", "nta byishimo mfite", "agahinda kamaze ibyumweru", "sinshobora kwita ku mwana", "postpartum depression", "dépression post-partum","agahinda","ndababaye","sinshobora kwita ku mwana","nta byishimo mfite","ndarira buri munsi"],
+      "response_rw": "Ndakumva Mubyeyi Impore. Agahinda nyuma yo kubyara kari mu bintu bisanzwe kandi si amakosa yawe. Iyo kamaze ibyumweru birenga 2 cyangwa kakubuza kwita ku bawe, bikeneye ubufasha bw’umukozi w’ubuzima. Mbwira, nkurugero rwibitekerezo wumva ushaka gukora bitewe nagahinda. kandi mubyeyi ntugatekereze kwigirira nabi kuko kwiyahura s'ibyirwanda komeza gutekereza kubihe byiza uzagirana numwana wawe kandi ujye ku kigo nderabuzima uyu munsi cyangwa ejo bundi bitarenze. Hamagara umurongo wa 114 cyangwa 912 niba wumva uremerewe cyane.",
+      "escalate": false
+    }
+  ],
+  "entries": [
+    {
+      "id": "preg_001",
+      "category": "Inda",
+      "urgency": "green",
+      "questions": ["Ni ibihe bimenyetso bya mbere by’inda?", "Nabwirwa n’iki ko ntwite?", "imihango yanjye yatinze, ndatwite?","ese namenya gute ko ntwite?","ndakeka ko mfite inda"],
+      "answer": "Ibimenyetso bya mbere bishobora kuba: imihango itaje, kuruka cyangwa kumva isereri, amabere yuzuye cyangwa abababaza, umunaniro no kujya kwihagarika kenshi. Kimwe muri ibyo ntigihamya inda. Kora ikizamini cy’inda cyangwa ujye ku kigo nderabuzima kugira ngo bakwemeze."
+    },
+    {
+      "id": "preg_002",
+      "category": "Inda",
+      "urgency": "green",
+      "questions": ["Nakora iki ngo menye ko ntwite?", "Ikizamini cy’inda gikorwa gite?","nakurahe agapimo kinda"],
+      "answer": "Ushobora gukoresha ikizamini cy’inkari nyuma y’uko imihango itinze, cyangwa ukajya ku kigo nderabuzima. Niba ari byo ko utwite, tangira kwisuzumisha vuba bishoboka, mbere y’ibyumweru 12 by’inda."
+    },
+    {
+      "id": "preg_003",
+      "category": "Inda",
+      "urgency": "green",
+      "questions": ["Nzajya kwisuzumisha kangahe?", "Gahunda yo kwisuzumisha inda ni iyihe?", "ANC ni iki?","kwisuzumisha"],
+      "answer": "Isuzuma rya mbere ni ngombwa ko riba mbere y’ibyumweru 12. Ababyeyi bashishikarizwa nibura inshuro 8 zo kwisuzumisha mu gihe cyo gutwita, ariko umukozi w’ubuzima ni we ukubwira iminsi nyayo. Jyana ikarita y’umubyeyi buri gihe."
+    },
+    {
+      "id": "preg_004",
+      "category": "Inda",
+      "urgency": "green",
+      "questions": ["Bapimira iki mu isuzuma ry’inda?", "Ni ibihe bizamini bikorwa mu gihe cyo gutwita?"],
+      "answer": "Mu isuzuma bapima umuvuduko w’amaraso, uburemere n’imikurire y’inda, kandi bakora ibizamini by’inkari n’amaraso (harimo kureba niba nta kubura amaraso). Bashobora no gupima virusi itera SIDA, izindi ndwara zandurira mu mibonano mpuzabitsina (nka syphilis), kandi bagakora ibipimo bya ultrasound igihe bibaye ngombwa. Ibi bifasha kurinda wowe n’umwana."
+    },
+    {
+      "id": "preg_005",
+      "category": "Inda",
+      "urgency": "green",
+      "questions": ["Ibinini bya fer n’aside folike bimaze iki?", "Ndakwiye kunywa ibinini bya fer?", "Fer ituma ntumva neza","fer","ibinini"],
+      "answer": "Fer irinda kubura amaraso, naho aside folike irinda ibibazo by’imikurire y’umwana. Fata ibinini nk’uko ikigo nderabuzima cyabikubwiye. Bishobora gutuma ubabwa mu nda, ukagira impatwe cyangwa ugahindura ibara ry’umwanda (Amabyi): ni ibisanzwe. Ntukabireke utabibwiye umukozi w’ubuzima."
+    },
+    {
+      "id": "preg_006",
+      "category": "Inda",
+      "urgency": "green",
+      "questions": ["Ndakwiye kurya iki mu gihe ntwite?", "Imirire y’umubyeyi utwite", "Ibiryo byiza ku mubyeyi utwite","kurya" ,"ifunguro","kille","akawunga","kubwirirwa","inzara"],
+      "answer": "Rya ibiryo bitandukanye buri munsi: ibishyimbo n’ibinyampeke (ubugari, umuceri, ibirayi, ibijumba), imboga z’icyatsi kibisi (isombe, dodo, imboga), imbuto, amagi, amata n’ifi cyangwa inyama niba ubishoboye. Rya kenshi mu mafunguro mato, kandi nywa amazi menshi. Mubyeyi komeza kwirinda gusiba kurya, kuburara ndetse no kurondore mugihe bihari rya ifunguro rifatika kandi ntutegereze gusonza ngo ubone kujya kurya"
+    },
+    {
+      "id": "preg_007",
+      "category": "Inda",
+      "urgency": "green",
+      "questions": ["Ni ibihe biryo ndi kwirinda mu gihe ntwite?", "Nshobora kunywa inzoga ntwite?", "Ikawa n’icyayi ntwite","inzoga","agasururu","wine","primus","heinken","itabi","ibiryo"],
+      "answer": "Irinda inzoga n’itabi burundu. Irinde inyama, amafi n’amagi bitatetse neza, n’amata mabisi atatetswe. Gabanya icyayi n’ikawa. Ntukoreshe imiti ya gakondo cyangwa ibyatsi bivura utabibajije umukozi w’ubuzima kabone naho wabihabwa nuvugako yabikoresheje bigakunda, Umwana utwite ni uwawe rero kumurinda ni inshingano zawe."
+    },
+    {
+      "id": "preg_008",
+      "category": "Inda",
+      "urgency": "green",
+      "questions": ["Ndaruka buri gitondo ntwite, ni ibisanzwe?", "Kuruka mu gihe cyo gutwita", "isereri n’umutima uzamuka ntwite","isereri"],
+      "answer": "Kuruka no kumva isereri mu byumweru bya mbere ni ibisanzwe ku babyeyi benshi. Gerageza kurya utuntu duto kenshi, kurya ikintu cyumye (nk’umugati cyangwa ibisuguti) mbere yo guhaguruka, no kunywa amazi make make. Niba udashobora kugumana amazi cyangwa ibiryo, jya ku kigo nderabuzima uyu munsi."
+    },
+    {
+      "id": "preg_009",
+      "category": "Inda",
+      "urgency": "green",
+      "questions": ["Ndababara umugongo ntwite", "Gucika intege amaguru ntwite", "Impatwe ntwite", "Kumva umuriro mu gatuza ntwite","impiswi","impatwe"],
+      "answer": "Ububabare bworoheje bw’umugongo, guhinda mu maguru, impatwe no kumva umuriro mu gatuza ni ibisanzwe mu gihe cyo gutwita. Ruhuka, genda gahoro, nywa amazi menshi, rya imboga n’imbuto, kandi urye utuntu duto kenshi. Niba ububabare bukomeye cyangwa buri kumwe n’umuriro cyangwa kuva amaraso, jya ku kigo nderabuzima."
+    },
+    {
+      "id": "preg_010",
+      "category": "Inda",
+      "urgency": "amber",
+      "questions": ["Ibirenge byanjye birabyimbye ntwite", "Kubyimba amaguru ntwite", "Isura yanjye yabyimbye ntwite"],
+      "answer": "Kubyimba gato ibirenge mu gicamunsi birasanzwe. Ariko kubyimba isura cyangwa intoki, cyane cyane iyo biri kumwe no kubabara umutwe cyangwa kutareba neza, bishobora kuba ikimenyetso cy’umuvuduko ukabije w’amaraso. Ibyo bisaba isuzuma uyu munsi."
+    },
+    {
+      "id": "preg_011",
+      "category": "Inda",
+      "urgency": "red",
+      "questions": ["Umuvuduko w’amaraso mu gihe cyo gutwita ni iki?", "Pre-eclampsia ni iki?", "Umuvuduko ukabije ntwite","umuvuduko w’amaraso","pre-eclampsia","umuvuduko ukabije w’amaraso","umuvuduko amaraso"],
+      "answer": "Umuvuduko ukabije w’amaraso mu gihe cyo gutwita ushobora guteza akaga kuri wowe n’umwana. Ibimenyetso bishobora kuba: kubabara umutwe cyane, kutareba neza, kubyimba isura n’intoki, kubabara mu nda hejuru, igicuri. Ibyo ni ibyo kujya ku kigo nderabuzima ako kanya. Ni yo mpamvu ugomba kwisuzumisha buri gihe."
+    },
+    {
+      "id": "preg_012",
+      "category": "Inda",
+      "urgency": "green",
+      "questions": ["Umwana atangira kwinyagambura ryari?", "Ni ryari nzumva umwana yimuka?", "Gutera imigeri k’umwana","utugeri","kumva umwana","kugendagenda"],
+      "answer": "Akenshi umubyeyi atangira kumva umwana yimuka hagati y’ibyumweru 18 na 20 (rimwe na rimwe nyuma gato ku utwite bwa mbere). Uko inda ikura, ujya ubona uko umwana asanzwe yimuka. Niba ubona yagabanyije kwimuka cyangwa atakimuka, jya ku kigo nderabuzima uyu munsi ubwawo."
+    },
+    {
+      "id": "preg_013",
+      "category": "Inda",
+      "urgency": "green",
+      "questions": ["Nkwiye gukingirwa iki ntwite?", "Urukingo rw’agakwega ntwite","nkwiye","rukingo","gukingira","gukingiza"],
+      "answer": "Ababyeyi batwite bakingirwa bimwe mu bikingira indwara nk’agakwega (tetanosi), kugira ngo barinde wowe n’umwana. Baza ku kigo nderabuzima ibikwiye n’igihe cyabyo, kandi ujyane ikarita yawe. kandi mubyeyi aho ugiye hose gerageza kugendana ubwisungane mukwivuza(Mituweli) yawe."
+    },
+    {
+      "id": "preg_014",
+      "category": "Inda",
+      "urgency": "green",
+      "questions": ["Malariya ntwite", "Nirinda gute malariya ntwite?", "Inzitiramibu ntwite","imibu","malariya","inzitiramibu","inzitiramibu ntwite","maraliya","marariya","malariya"],
+      "answer": "Raramo mu nzitiramibu itewe umuti buri joro. Umuriro mu gihe cyo gutwita ukeneye isuzuma uyu munsi, kuko malariya ishobora kugira ingaruka ku mubyeyi n’umwana. Ntukigure imiti ahandi: jya ku kigo nderabuzima."
+    },
+    {
+      "id": "preg_015",
+      "category": "Inda",
+      "urgency": "green",
+      "questions": ["Nshobora gupimwa virusi itera SIDA ntwite?", "SIDA no gutwita", "Kurinda umwana virusi ya SIDA","virusi","SIDA","virusi ya SIDA","sida","ubwandu","virusi itera sida"],
+      "answer": "Gupimwa ni kimwe mu bikorwa bisanzwe mu isuzuma ry’inda, kandi ibisubizo ni ibanga. Umubyeyi ufite virusi ariko agafata imiti uko agirwa inama, ashobora kurinda cyane umwana we kuyandura. Jya ku kigo nderabuzima uganire n’umukozi w’ubuzima."
+    },
+    {
+      "id": "preg_016",
+      "category": "Inda",
+      "urgency": "green",
+      "questions": ["Nshobora gukora imyitozo ntwite?", "Gukora imibonano mpuzabitsina ntwite", "Nshobora kuzamura ibintu biremereye ntwite?","imibonano","gusambana ntwitwe","gukora imyitozo ntwite","gukora siporo ntwite","gukora siporo","gukora imyitozo","gukora imibonano mpuzabitsina","gukora imibonano mpuzabitsina","gukora siporo","gukora imyitozo","gukora imyitozo ntwite"],
+      "answer": "Imibonano mpuzabitsina ikunze kuba nta kibazo, keretse umukozi w’ubuzima akugiriye inama itandukanye. Kugenda n’imyitozo yoroheje akenshi birafasha, kandi ugomba kuruhuka bihagije. Irinde guterura ibiremereye.  Niba ubona kuva amaraso cyangwa ububabare, hagarika maze ujye ku kigo nderabuzima kikwegereye kandi niba umufasha wawe aguhatira gukora imibonano mpuzabitsina gana ishami rya RIB rikwegereye."
+    },
+    {
+      "id": "preg_017",
+      "category": "Inda",
+      "urgency": "green",
+      "questions": ["Nshobora gufata imiti iyo ari yo yose ntwite?", "Imiti ya gakondo ntwite", "Ibinini byo kubabara ntwite","abarozi","imiti ya gakondo","imiti","ibinini","gufata imiti ntwite","kinyarwanda","gufata imiti","gufata imiti ntwite","imiti ya gakondo","imiti ya gakondo ntwite","imiti gakondo","umupfumu","abapfumu"],
+      "answer": "Ntugafate imiti, imiti ya gakondo cyangwa ibyatsi bivura utabibajije umukozi w’ubuzima, kuko hari ishobora kugira ingaruka ku mwana. Nta ngano y’imiti nshobora kukubwira. Jya ku kigo nderabuzima cyangwa ubaze umufarumasiye. kandi mubyeyi hungira kure imyumvire ivuga ko abarozi bashaka ko utabyara bityo ugakoresha imiti wahawe nabapfumu cyangwa abandi batari abakozi mubyubuzima bemewe."
+    },
+    {
+      "id": "preg_018",
+      "category": "Inda",
+      "urgency": "green",
+      "questions": ["Nitegura nte kubyara?", "Gahunda yo kubyara", "Nzajya he kubyara?"],
+      "answer": "Hitamo kare ikigo uzabyariraho, bika amafaranga y’ingendo, tegura umuntu uzakujyana n’uburyo bwo kugerayo, kandi ushyire hamwe ikarita yawe n’igikapu. Menya ko kubyarira ku kigo nderabuzima n’ibitaro bifasha kuko hari abakozi bazi gukemura ibibazo byihutirwa. Genzura ko mituweli yawe ikora."
+    },
+    {
+      "id": "preg_019",
+      "category": "Inda",
+      "urgency": "green",
+      "questions": ["Nzashyira iki mu gikapu cyo kubyara?", "Ibikoresho byo kujyana kubyara"],
+      "answer": "Jyana ikarita y’umubyeyi, ibyangombwa byawe, imyenda y’umwana n’iyawe, ibitambaro, impapuro z’imihango z’umubyeyi, igitambaro cyo gufubika umwana, ibiryo n’amazi. Ujye ubibika hamwe kugira ngo ubikuremo ako kanya."
+    },
+    {
+      "id": "preg_020",
+      "category": "Inda",
+      "urgency": "green",
+      "questions": ["Nzamenya nte ko igihe cyo kubyara kigeze?", "Ibimenyetso byo kubyara", "Ibise ni ibihe?"],
+      "answer": "Ibimenyetso birimo: kubabara mu nda no mu mugongo bigenda byiyongera kandi bigahoraho buri gihe gito, amazi acitse, cyangwa kuva udusebe tw’amaraso n’urusenda. Iyo ubibonye jya ku kigo nderabuzima. Niba amazi yacitse, hari amaraso menshi, cyangwa umwana atakimuka, jya ako kanya."
+    },
+    {
+      "id": "preg_021",
+      "category": "Inda",
+      "urgency": "red",
+      "questions": ["Amazi yanjye yacitse", "Amazi atemba mu gitsina ntwite"],
+      "answer": "Niba amazi yacitse, jya ku kigo nderabuzima ako kanya, n’iyo nta bubabare ufite, cyane cyane niba inda itaragira ibyumweru 37. Reba ibara ry’amazi kandi ubibwire umukozi w’ubuzima. Hamagara SAMU 912 cyangwa umurongo wa 114 (banza ubyemeze aho uri), cyangwa ujye ku kigo nderabuzima kikwegereye ako kanya."
+    },
+    {
+      "id": "preg_022",
+      "category": "Inda",
+      "urgency": "green",
+      "questions": ["Kubagwa ni iki?", "Kubyara ubagwa bikorwa ryari?", "Kuki bamwe babagwa?"],
+      "answer": "Kubyara ubagwa ni uburyo bwo kubyara umwana hakoreshejwe igikorwa kibagwa mu nda, iyo kubyara mu buryo busanzwe bishobora guteza akaga. Umuganga ni we ufata icyemezo, ashingiye ku mpamvu z’ubuzima bwawe n’umwana. Ibyo biganirweho n’umuganga wawe."
+    },
+    {
+      "id": "preg_023",
+      "category": "Inda",
+      "urgency": "green",
+      "questions": ["Inda imara igihe kingana iki?", "Itariki yo kubyara bayibara bate?", "Ibyumweru bingahe nzabyara?"],
+      "answer": "Inda imara hafi ibyumweru 40 uhereye ku munsi wa mbere w’imihango ya nyuma. Itariki yo kubyara ni igereranyo: bamwe babyara mbere, abandi nyuma. Muganga ashobora kuyihindura nyuma ya ultrasound."
+    },
+    {
+      "id": "preg_024",
+      "category": "Inda",
+      "urgency": "green",
+      "questions": ["Ndi umwangavu ntwite, nkore iki?", "Nabyariye mu bwangavu", "Ndatwite kandi mfite ubwoba"],
+      "answer": "Ndakumva kandi ntabwo uri wenyine. Ikintu cy’ingenzi ni ukujya ku kigo nderabuzima vuba kugira ngo ube mu isuzuma n’inama, kuko abakobwa bakiri bato bakeneye ubufasha bw’umwihariko. Bwira umuntu wizeye (umubyeyi, mwarimu, umujyanama w’ubuzima). Ntawe ukwiye kukuciraho iteka."
+    },
+    {
+      "id": "preg_025",
+      "category": "Inda",
+      "urgency": "amber",
+      "questions": ["Nakuyemo inda", "Inda yavuyemo", "Nabuze umwana ntwite"],
+      "answer": "Mbabajwe cyane n’ibyakubayeho. Si amakosa yawe. Niba uri kuva amaraso, ufite ububabare bukomeye cyangwa umuriro, jya ku kigo nderabuzima ako kanya. Kandi gutakaza inda bishobora gutera agahinda; vugana n’umuntu wizeye cyangwa umukozi w’ubuzima kugira ngo ubone ubufasha."
+    },
+    {
+      "id": "preg_026",
+      "category": "Inda",
+      "urgency": "red",
+      "questions": ["Ndababara cyane mu nda ntwite", "Kubabara cyane mu nda hasi ntwite"],
+      "answer": "Kubabara cyane mu nda mu gihe cyo gutwita, cyane cyane niba biri kumwe no kuva amaraso, umuriro cyangwa kuzungera, ni ikimenyetso cy’akaga. Ntugatinde: Hamagara SAMU 912 cyangwa umurongo wa 114 (banza ubyemeze aho uri), cyangwa ujye ku kigo nderabuzima kikwegereye ako kanya."
+    },
+    {
+      "id": "pp_001",
+      "category": "Nyuma yo kubyara",
+      "urgency": "green",
+      "questions": ["Nyuma yo kubyara ni iki kigomba kubaho?", "Uko gukira nyuma yo kubyara bigenda", "Amaraso nyuma yo kubyara"],
+      "answer": "Nyuma yo kubyara ushobora kuva amaraso make mu byumweru bike (bigenda bigabanuka, bigahindura ibara). Ushobora kumva umunaniro, ububabare bworoheje bw’inda n’amabere yuzuye. Ruhuka, rya neza kandi unywe amazi. Niba amaraso yiyongera cyane cyangwa afite impumuro mbi, jya ku kigo nderabuzima."
+    },
+    {
+      "id": "pp_002",
+      "category": "Nyuma yo kubyara",
+      "urgency": "red",
+      "questions": ["Ni ibihe bimenyetso by’akaga nyuma yo kubyara?", "Ni ryari nkwiye kujya kwa muganga nyuma yo kubyara?"],
+      "answer": "Jya ku kigo nderabuzima ako kanya niba ufite: kuva amaraso menshi (kuzuza impapuro mu isaha), umuriro, ibyuya binuka, kubabara umutwe cyane, igicuri, guhumeka nabi, kubyimba no kubabara ukuguru, kubabara cyane mu nda, cyangwa ibitekerezo byo kwigirira nabi. Hamagara SAMU 912 cyangwa umurongo wa 114 (banza ubyemeze aho uri), cyangwa ujye ku kigo nderabuzima kikwegereye ako kanya."
+    },
+    {
+      "id": "pp_003",
+      "category": "Nyuma yo kubyara",
+      "urgency": "green",
+      "questions": ["Nzasuzumwa ryari nyuma yo kubyara?", "Gahunda yo kwisuzumisha nyuma yo kubyara"],
+      "answer": "Umubyeyi n’umwana basabwa kwisuzumisha kare nyuma yo kubyara: mu masaha 24, hafi y’umunsi wa 3, hagati y’iminsi 7 na 14, no mu byumweru 6. Umukozi w’ubuzima azakubwira iminsi nyayo. Jyana ikarita y’umubyeyi n’iy’umwana."
+    },
+    {
+      "id": "pp_004",
+      "category": "Nyuma yo kubyara",
+      "urgency": "green",
+      "questions": ["Kwita ku nkovu y’ahabyariwe", "Nacitse mu gihe cyo kubyara", "Nashishuwe nabyaye"],
+      "answer": "Karaba amazi meza kandi uhumuze ahabyariwe, uhindure impapuro kenshi, ukarabe intoki mbere na nyuma yo kujya mu bwiherero. Ruhuka kandi wirinde kwicara igihe kirekire. Niba ububabare bukabije, hari amashyira, cyangwa umuriro, jya ku kigo nderabuzima."
+    },
+    {
+      "id": "pp_005",
+      "category": "Nyuma yo kubyara",
+      "urgency": "green",
+      "questions": ["Nitaho nte inkovu yo kubagwa?", "Inkovu yo kubyara ubagwa", "Nakora iki ku nkovu yanjye?"],
+      "answer": "Komeza inkovu isukuye kandi yumutse, uyikarabe buhoro n’amazi meza n’isabune nk’uko bakwigishije, kandi uyihumuze. Irinde kwambara imyenda ikomeye ikubita ku nkovu. Jya ku kigo nderabuzima niba hari gutukura kwiyongera, amashyira, kubyimba, umuriro cyangwa igisebe gifunguka."
+    },
+    {
+      "id": "pp_006",
+      "category": "Nyuma yo kubyara",
+      "urgency": "green",
+      "questions": ["Nshobora gukora iki nyuma yo kubagwa?", "Kuzamura ibiremereye nyuma yo kubagwa", "Gutwara ikinyabiziga nyuma yo kubagwa"],
+      "answer": "Genda gahoro buri munsi kuko bifasha gukira. Irinde guterura ibiremereye kuruta umwana wawe, kandi ufate umusego ku nda iyo uri guseka cyangwa gukorora. Menya igihe cyo gusubira mu mirimo ukibaza muganga wawe. Ntukore imibonano mpuzabitsina utarabwirwa ko wakize."
+    },
+    {
+      "id": "pp_007",
+      "category": "Nyuma yo kubyara",
+      "urgency": "green",
+      "questions": ["Nafata iki mu kubabara nyuma yo kubyara?", "Imiti yo kubabara nyuma yo kubyara"],
+      "answer": "Ntabwo nshobora kukubwira umuti cyangwa ingano. Baza umukozi w’ubuzima cyangwa umufarumasiye imiti ikwiye wowe n’umwana, cyane cyane niba wonsa. Ibikoresho bishyushye ku nda, kuruhuka no gukora uko ushoboye gato gato bishobora gufasha."
+    },
+    {
+      "id": "pp_008",
+      "category": "Nyuma yo kubyara",
+      "urgency": "green",
+      "questions": ["Ndakwiye kurya iki nyuma yo kubyara?", "Imirire y’umubyeyi wonsa"],
+      "answer": "Rya ibiryo bitandukanye kandi bifite intungamubiri: ibishyimbo, imboga, imbuto, amagi, amata, ifi cyangwa inyama, n’ibinyamafufu. Nywa amazi menshi cyane iyo wonsa. Ruhuka igihe umwana asinziriye. Ntukirinde ibiryo kubera imyizerere, keretse umukozi w’ubuzima abikugiriye inama."
+    },
+    {
+      "id": "pp_009",
+      "category": "Nyuma yo kubyara",
+      "urgency": "green",
+      "questions": ["Ndarira nyuma yo kubyara, ni ibisanzwe?", "Agahinda gato nyuma yo kubyara", "Baby blues ni iki?"],
+      "answer": "Ibyiyumvo by’agahinda, kurira cyangwa kutaruhuka mu byumweru 2 bya mbere nyuma yo kubyara birasanzwe ku babyeyi benshi (bita “baby blues”). Si amakosa yawe. Ruhuka, saba ubufasha, kandi uvugane n’umuntu wizeye. Niba bimaze ibyumweru birenga 2 cyangwa bikuyobera, uvugane n’umukozi w’ubuzima."
+    },
+    {
+      "id": "pp_010",
+      "category": "Nyuma yo kubyara",
+      "urgency": "amber",
+      "questions": ["Nta byishimo mfite nyuma yo kubyara", "Ndumva ntakwiye kuba umubyeyi", "Sinshobora kwita ku mwana wanjye", "Postpartum depression"],
+      "answer": "Ndakumva kandi mbabajwe n’uko ubabaye. Agahinda kamaze ibyumweru birenga 2, gutakaza ibyishimo, kudasinzira, guhangayika cyane cyangwa kumva udashoboye kwita ku mwana bishobora kuba ihungabana ryo nyuma yo kubyara, rivurwa kandi si amakosa yawe. Vugana n’umukozi w’ubuzima cyangwa umujyanama w’ubuzima. Ikizamini cyitwa EPDS gishobora gufasha ariko kigomba gusuzumwa n’umukozi w’ubuzima."
+    },
+    {
+      "id": "pp_011",
+      "category": "Nyuma yo kubyara",
+      "urgency": "red",
+      "questions": ["Nshaka kwiyahura nyuma yo kubyara", "Ndumva nakwiyica", "Nibaza ko umwana yaba mwiza ntahari"],
+      "answer": "Ndishimye ko wabimbwiye. Ukwiye ubufasha bw’umuntu ubu nyine. Ntiwihererane: bwira umuntu uri hafi yawe. Hamagara 114 cyangwa SAMU 912, cyangwa ujye ku kigo nderabuzima kikwegereye. Si wowe nyirabayazana w’ibyo wumva, kandi ubufasha burahari."
+    },
+    {
+      "id": "pp_012",
+      "category": "Nyuma yo kubyara",
+      "urgency": "green",
+      "questions": ["Nshobora gusama nonsa?", "Imihango isubira ryari nyuma yo kubyara?", "Kuboneza urubyaro nyuma yo kubyara"],
+      "answer": "Ushobora gusama mbere y’uko imihango isubira, no mu gihe wonsa. Hari uburyo bwo kuboneza urubyaro bukwiriye ababyeyi bonsa (nk’inshinge, agakingirizo, agashinge ko mu kuboko, umuzingo wo mu nda, n’ibinini bimwe). Ikigo nderabuzima kizagufasha guhitamo ikikubereye. Konsa gusa ntibyizewe nk’uburyo bwo kuboneza urubyaro keretse bwujuje ibisabwa."
+    },
+    {
+      "id": "pp_013",
+      "category": "Nyuma yo kubyara",
+      "urgency": "green",
+      "questions": ["Uburyo bwo kuboneza urubyaro ni ubuhe?", "Agashinge ko mu kuboko ni iki?", "Urushinge rwo kuboneza urubyaro", "Ibinini byo kuboneza urubyaro"],
+      "answer": "Uburyo bwo kuboneza urubyaro burimo: ibinini, inshinge, agashinge ko mu kuboko (implant), umuzingo wo mu nda (IUD), agakingirizo, n’uburyo buhoraho. Buri bwoko bufite ibyiza n’ibibazo. Si njye uhitamo: ikigo nderabuzima kizakugira inama kikubwira ikikubereye."
+    },
+    {
+      "id": "pp_014",
+      "category": "Nyuma yo kubyara",
+      "urgency": "green",
+      "questions": ["Nkoze imibonano idakingiye, nkore iki?", "Ikinini cyo gukumira inda byihuse"],
+      "answer": "Niba wakoze imibonano idakingiye kandi udashaka gusama, jya ku kigo nderabuzima cyangwa kuri farumasi vuba bishoboka kuko hari uburyo bwo gukumira inda byihuse, bukora neza iyo bukoreshejwe mu minsi mike (ntarengwa 5). Baza umukozi w’ubuzima ku buryo bukubereye, kandi unapimwe indwara zandurira mu mibonano."
+    },
+    {
+      "id": "bf_001",
+      "category": "Konsa",
+      "urgency": "green",
+      "questions": ["Nzatangira konsa ryari?", "Konsa mu isaha ya mbere", "Amashereka ya mbere y’umuhondo"],
+      "answer": "Tangira konsa umwana mu isaha ya mbere nyuma yo kuvuka, umushyize ku ruhu rwawe. Amashereka ya mbere y’umuhondo (colostrum) ni ingenzi cyane: arinda umwana indwara kandi ni yo ntungamubiri ya mbere. Ntuyajugunye."
+    },
+    {
+      "id": "bf_002",
+      "category": "Konsa",
+      "urgency": "green",
+      "questions": ["Umwana nkwiye kumwonsa kangahe?", "Konsa amezi 6 gusa", "Nshobora guha umwana amazi nonsa?"],
+      "answer": "Umwana akwiye konka amashereka gusa mu mezi 6 ya mbere, nta mazi, nta mata yo mu icupa, nta kindi kiribwa. Mwonse igihe cyose abishaka, ku manywa na nijoro, akenshi inshuro 8 cyangwa zirenga ku munsi. Konsa kenshi bituma amashereka aba menshi."
+    },
+    {
+      "id": "bf_003",
+      "category": "Konsa",
+      "urgency": "green",
+      "questions": ["Nonsa nte neza?", "Konka biramubabaza", "Amabere yanjye arababara iyo nonsa"],
+      "answer": "Umwana akwiye gufata ibere ryose, atari akanwa gusa, kandi umutwe n’umubiri bigahuzwa. Niba konsa bikubabaza buri gihe, bishobora kuba ko umwana atafashe neza. Saba umukozi w’ubuzima cyangwa umujyanama w’ubuzima kukwereka. Ububabare bukomeye bukwiriye kugenzurwa."
+    },
+    {
+      "id": "bf_003b",
+      "category": "Konsa",
+      "urgency": "green",
+      "questions": ["Ndibwira ko amashereka yanjye ari make", "Umwana ntahaga", "Nzamenya nte ko umwana abona amashereka ahagije?"],
+      "answer": "Ababyeyi benshi bibwira ko amashereka ari make, ariko akenshi aba ahagije. Ibimenyetso byiza: umwana yihagarika nibura inshuro 6 ku munsi, arakura, kandi araruhuka nyuma yo konka. Konsa kenshi, kunywa amazi no kurya neza bifasha. Niba ufite ubwoba, jya ku kigo nderabuzima ku isuzuma."
+    },
+    {
+      "id": "bf_004",
+      "category": "Konsa",
+      "urgency": "amber",
+      "questions": ["Amabere yanjye yabyimbye kandi arababara", "Ibere ryanjye rifite ubushyuhe n’umuriro", "Mastitis"],
+      "answer": "Amabere yuzuye cyane ashobora gutuma ababara. Konsa kenshi, gukamura gato no gushyiraho igitambaro gishyushye bishobora gufasha. Ariko ibere ritukura, rifite ubushyuhe kandi ririmo n’umuriro bishobora kuba indwara y’ibere yitwa mastitis: jya ku kigo nderabuzima uyu munsi, kandi ukomeze konsa."
+    },
+    {
+      "id": "bf_005",
+      "category": "Konsa",
+      "urgency": "green",
+      "questions": ["Nshobora konsa mfite virusi itera SIDA?", "Konsa n’imiti ya ARV"],
+      "answer": "Ababyeyi bafite virusi bafata imiti uko bagirwa inama bashobora konsa mu buryo bukurikiranwa n’umukozi w’ubuzima. Jya ku kigo nderabuzima uganire na we ku buryo bukubereye, kandi ntuhagarike imiti."
+    },
+    {
+      "id": "bf_006",
+      "category": "Konsa",
+      "urgency": "green",
+      "questions": ["Nsubiye ku kazi, nonsa nte?", "Gukamura amashereka", "Kubika amashereka"],
+      "answer": "Ushobora gukamura amashereka ukayabika mu kintu gisukuye gifite umupfundikizo. Karaba intoki mbere yo gukamura. Baza umukozi w’ubuzima uko ubika amashereka n’igihe ashobora kumara mbere y’uko umwana ayanywa. Konsa igihe uri mu rugo no gukamura ku kazi birafasha."
+    },
+    {
+      "id": "bf_007",
+      "category": "Konsa",
+      "urgency": "green",
+      "questions": ["Nzatangira ryari guha umwana ibiryo?", "Ibiryo by’umwana w’amezi 6", "Igikoma cy’umwana"],
+      "answer": "Umwana atangira kurya ibindi biribwa afite amezi 6, ariko agakomeza konka kugeza ku myaka 2 cyangwa irenga. Tangira n’ibiryo byoroshye nk’igikoma gifite ibishyimbo, imboga zivuguruye, ibijumba, imineke, amagi n’amata. Hera ku bike, wongere gahoro gahoro."
+    },
+    {
+      "id": "nb_001",
+      "category": "Umwana uvuka",
+      "urgency": "green",
+      "questions": ["Nita nte ku mwana wavutse?", "Uko nita ku mwana mu byumweru bya mbere"],
+      "answer": "Mu byumweru bya mbere: mukomeze umwana ashyushye (umushyire ku ruhu rwawe, muhishe umutwe), mumwonse kenshi, mukarabe intoki mbere yo kumukoraho, kandi musuzumishe umwana mu gihe cyagenwe. Umwana asinzira ku mugongo."
+    },
+    {
+      "id": "nb_002",
+      "category": "Umwana uvuka",
+      "urgency": "red",
+      "questions": ["Ni ibihe bimenyetso by’akaga ku mwana uvuka?", "Umwana wanjye arwaye"],
+      "answer": "Mujyane umwana ku kigo nderabuzima ako kanya niba: atonka cyangwa yanze konka, afite umuriro cyangwa akonje cyane, agenda guhumeka vuba cyangwa bimugoye, afite igicuri, asinziriye cyane ntakangukira konka, uruhu cyangwa amaso bimuhindutse umuhondo, umukondo utukuye cyangwa ufite amashyira, cyangwa ahora aruka. Hamagara SAMU 912 cyangwa umurongo wa 114 (banza ubyemeze aho uri), cyangwa ujye ku kigo nderabuzima kikwegereye ako kanya."
+    },
+    {
+      "id": "nb_003",
+      "category": "Umwana uvuka",
+      "urgency": "green",
+      "questions": ["Nita nte ku mukondo w’umwana?", "Umukondo w’umwana ukwiye kwitabwaho gute?"],
+      "answer": "Komeza umukondo usukuye kandi wumutse. Ntugire ikintu uwushyiraho utabibwiwe n’umukozi w’ubuzima. Uzagwa ubwawo mu minsi mike. Jya ku kigo nderabuzima niba utukura, uri gusohora amashyira cyangwa ufite impumuro mbi, cyangwa umwana afite umuriro."
+    },
+    {
+      "id": "nb_004",
+      "category": "Umwana uvuka",
+      "urgency": "amber",
+      "questions": ["Umwana wanjye yabaye umuhondo", "Jaundice ku mwana"],
+      "answer": "Umuhondo mu mwana uvuka uboneka akenshi muri iminsi mike, ariko ugomba kugenzurwa. Niba uboneka mu masaha 24 ya mbere, ukwira mu birenge no mu biganza, cyangwa umwana asinzira cyane akanga konka, jya ku kigo nderabuzima uyu munsi. Konsa kenshi biragufasha."
+    },
+    {
+      "id": "nb_005",
+      "category": "Umwana uvuka",
+      "urgency": "green",
+      "questions": ["Umwana akingirwa ryari?", "Inkingo z’abana", "Ikarita y’umwana"],
+      "answer": "Umwana atangira gukingirwa akimara kuvuka kandi agakomeza mu bihe bitandukanye ku kigo nderabuzima, kuko inkingo zimurinda indwara zikomeye. Jyana ikarita y’umwana buri gihe maze umukozi w’ubuzima akubwire iminsi y’urukingo rukurikira."
+    },
+    {
+      "id": "nb_006",
+      "category": "Umwana uvuka",
+      "urgency": "green",
+      "questions": ["Umwana wavutse afite ibiro bike", "Kangaroo ni iki?", "Kwita ku mwana wavutse imburagihe"],
+      "answer": "Umwana wavutse afite ibiro bike cyangwa imburagihe akeneye gushyushywa no konswa kenshi. Uburyo bwa “kangaroo” (kumuhoza ku ruhu rwawe ku gituza igihe kirekire) burafasha cyane. Jya ku kigo nderabuzima kugira ngo bamukurikirane."
+    },
+    {
+      "id": "nb_007",
+      "category": "Umwana uvuka",
+      "urgency": "red",
+      "questions": ["Umwana wanjye ararira cyane ntaruhuka", "Umwana afite umuriro"],
+      "answer": "Umwana uri munsi y’amezi 2 ufite umuriro, cyangwa ukonje cyane, cyangwa ubona bimuhangayikishije bidasanzwe, akwiye kujyanwa ku kigo nderabuzima ako kanya. Kurira cyane akenshi ni ibisanzwe, ariko niba biri kumwe n’ibindi bimenyetso, ntutinde. Hamagara SAMU 912 cyangwa umurongo wa 114 (banza ubyemeze aho uri), cyangwa ujye ku kigo nderabuzima kikwegereye ako kanya."
+    },
+    {
+      "id": "ad_001",
+      "category": "Abakobwa n’imihango",
+      "urgency": "green",
+      "questions": ["Imihango ni iki?", "Kuki mva amaraso buri kwezi?"],
+      "answer": "Imihango ni amaraso n’ibindi biva mu mura iyo igice cyo hejuru cyawo gikuweho. Ni ikimenyetso cy’uko umubiri ufite ubuzima bwiza. Imara iminsi hagati ya 2 na 7. Si indwara kandi si ikintu cyo guhisha cyangwa gutinya."
+    },
+    {
+      "id": "ad_002",
+      "category": "Abakobwa n’imihango",
+      "urgency": "green",
+      "questions": ["Uruzinduko rw’imihango ni iki?", "Uruzinduko rugomba kuba iminsi 28?", "Imihango yanjye ntiyubahiriza igihe"],
+      "answer": "Uruzinduko ruharura ku munsi wa mbere w’imihango rukageza ku munsi wa mbere w’imihango ikurikira. Ku bantu bakuru akenshi ni iminsi 21 kugeza kuri 35, kandi si ngombwa ko ruba 28. Mu myaka 2 ya mbere nyuma y’imihango ya mbere birasanzwe ko itajya mu gihe kimwe. Kurikirana buri kwezi kugira ngo ubone uko uruzinduko rwawe rumeze."
+    },
+    {
+      "id": "ad_003",
+      "category": "Abakobwa n’imihango",
+      "urgency": "green",
+      "questions": ["Imihango ntiyaje kandi sindi utwite", "Imihango yatinze igihe kirekire", "Imihango idahora ingana"],
+      "answer": "Imihango ishobora gutinda kubera guhangayika, uburwayi, guhindura ibiro, siporo ikabije, imisemburo, kuba ugitangira kujya mu mihango, cyangwa inda. Niba hari amahirwe yo gutwita, kora ikizamini. Jya ku mukozi w’ubuzima niba umaze amezi 3 utabona imihango, cyangwa urimo kubabara cyane cyangwa kuva amaraso menshi."
+    },
+    {
+      "id": "ad_004",
+      "category": "Abakobwa n’imihango",
+      "urgency": "green",
+      "questions": ["Ndababara cyane mu mihango", "Kugabanya ububabare bw’imihango", "Inda iramvuna mu mihango"],
+      "answer": "Ububabare bw’imihango burasanzwe. Gerageza ikintu gishyushye ku nda, kuruhuka, imyitozo yoroheje, no kunywa amazi. Baza umukozi w’ubuzima cyangwa umufarumasiye umuti ukubereye. Niba ububabare bukubuza kujya ku ishuri cyangwa gukora, cyangwa buri kumwe no kuzungera, jya kwisuzumisha."
+    },
+    {
+      "id": "ad_005",
+      "category": "Abakobwa n’imihango",
+      "urgency": "green",
+      "questions": ["Nakwita nte ku isuku mu mihango?", "Impapuro z’imihango", "Ibitambaro by’imihango"],
+      "answer": "Hindura impapuro cyangwa igitambaro buri masaha 4 kugeza kuri 6. Karaba intoki mbere na nyuma. Ibitambaro byo kongera gukoresha bigomba gukarabwa neza n’isabune, bikumishwa ku zuba, bikabikwa ahasukuye. Karabisha amazi meza gusa inyuma y’igitsina; ntugakoreshe isabune ikomeye mu gitsina."
+    },
+    {
+      "id": "ad_006",
+      "category": "Abakobwa n’imihango",
+      "urgency": "green",
+      "questions": ["Ndarya iki mu gihe cy’imihango?", "Kubura amaraso mu mihango"],
+      "answer": "Rya ibiryo bikungahaye ku butare (fer): ibishyimbo, imboga z’icyatsi kibisi, inyama cyangwa ifi niba ubishoboye, hamwe n’imbuto zifasha umubiri kububona. Nywa amazi menshi. Niba wumva unaniwe cyane, uhorana isereri, cyangwa uruhu rwawe rwacitse intege, jya kwisuzumisha kubura amaraso."
+    },
+    {
+      "id": "ad_007",
+      "category": "Abakobwa n’imihango",
+      "urgency": "amber",
+      "questions": ["Mva amaraso menshi cyane mu mihango", "Imihango imara iminsi irenga 7", "Nuzuza impapuro buri saha"],
+      "answer": "Kuva amaraso menshi cyane (kuzuza impapuro buri saha), imihango imara iminsi irenga 7, cyangwa kuzungera hamwe no gucika intege bikeneye isuzuma. Jya ku kigo nderabuzima vuba. Niba urimo gucika intege cyane cyangwa guhumeka bikugoye, jya ako kanya."
+    },
+    {
+      "id": "ad_008",
+      "category": "Abakobwa n’imihango",
+      "urgency": "green",
+      "questions": ["Imihango yanjye ya mbere", "Nabonye imihango ku nshuro ya mbere", "Ubwangavu ni iki?"],
+      "answer": "Ubwangavu ni igihe umubiri uhinduka: amabere arakura, hamera ubwoya, kandi imihango ikaza. Bibaho mu myaka itandukanye kuri buri wese, kandi nturi inyuma cyangwa imbere y’abandi. Imihango ya mbere ishobora kuza mu myaka hagati ya 9 na 15. Ushobora kuvugana n’umuntu wizeye cyangwa umujyanama w’ubuzima ku bibazo ufite."
+    },
+    {
+      "id": "ad_009",
+      "category": "Abakobwa n’imihango",
+      "urgency": "green",
+      "questions": ["Ndarakara kandi mpangayitse mbere y’imihango", "Imitekerereze mbere y’imihango"],
+      "answer": "Impinduka mu byiyumvo mbere y’imihango (kurakara, kurira, umunaniro) zirasanzwe. Gusinzira bihagije, imyitozo yoroheje, kurya neza no kuganira n’inshuti bifasha. Niba ukunze kumva ubabaye cyane cyangwa utagishoboye kwiga, vugana n’umukozi w’ubuzima."
+    },
+    {
+      "id": "ad_010",
+      "category": "Abakobwa n’imihango",
+      "urgency": "green",
+      "questions": ["Igihe cyo gusama ni ikihe?", "Irekurwa ry’intanga ni iki?", "Nshobora gukoresha ingengabihe kuboneza urubyaro?"],
+      "answer": "Irekurwa ry’intanga ribaho hafi y’iminsi 14 mbere y’uko imihango itaha itangira, kandi mu minsi mike mbere yaryo na nyuma yaryo ushobora gusama. Ariko ni igereranyo gusa: uruzinduko ruratandukanye ku bantu no ku kwezi. Ntukishingikirize ku ngengabihe nk’uburyo bwizewe bwo kuboneza urubyaro; baza ikigo nderabuzima."
+    },
+    {
+      "id": "pt_001",
+      "category": "Umufasha n’umuryango",
+      "urgency": "green",
+      "questions": ["Nafasha nte umugore wanjye utwite?", "Uruhare rw’umugabo mu gutwita"],
+      "answer": "Mujyane kwisuzumisha, mufatanye imirimo yo mu rugo, umufashe kuruhuka no kurya neza, kandi umutege amatwi. Menya ibimenyetso by’akaga, utegure uburyo bwo kumugeza ku kigo nderabuzima vuba, kandi mubike amafaranga yo kubyara."
+    },
+    {
+      "id": "pt_002",
+      "category": "Umufasha n’umuryango",
+      "urgency": "green",
+      "questions": ["Nafasha nte umugore wabyaye?", "Umugore wanjye ahora arira nyuma yo kubyara"],
+      "answer": "Mufashe mu mirimo yo mu rugo no kwita ku mwana nijoro kugira ngo aruhuke. Mutege amatwi utamucira urubanza. Niba amaze ibyumweru birenga 2 ababaye cyane cyangwa avuga ibyo kwigirira nabi, mumufashe kubona umukozi w’ubuzima vuba."
+    },
+    {
+      "id": "sv_001",
+      "category": "Serivisi n’ibibazo rusange",
+      "urgency": "green",
+      "questions": ["Mituweli ni iki?", "Nakoresha mituweli mu kubyara?"],
+      "answer": "Mituweli ni ubwisungane mu kwivuza. Ushobora kubaza ku kigo nderabuzima cyangwa ku murenge ibyo igufasha, harimo n’ubuvuzi bw’ababyeyi n’abana. Ibisobanuro byuzuye n’ibiciro biterwa n’amategeko ariho ubu: banza ubyemeze n’inzego zibifitiye ububasha."
+    },
+    {
+      "id": "sv_002",
+      "category": "Serivisi n’ibibazo rusange",
+      "urgency": "green",
+      "questions": ["Umujyanama w’ubuzima ni nde?", "Abajyanama b’ubuzima bamfasha iki?"],
+      "answer": "Umujyanama w’ubuzima ni umuturage wahuguwe, ukorera mu mudugudu, ugufasha mu bimenyetso by’ibanze, kugusura, no kukujyana ku kigo nderabuzima. Niba udahazi uwo mu mudugudu wawe, baza ku kigo nderabuzima."
+    },
+    {
+      "id": "my_001",
+      "category": "Ibihuha n’ukuri",
+      "urgency": "green",
+      "questions": ["Ni ukuri ko imihango ituma umuntu aba umwanda?", "Umukobwa ari mu mihango ntakwiye gukora ku biryo"],
+      "answer": "Oya, si ukuri. Imihango ni ibisanzwe by’umubiri. Umukobwa uri mu mihango ashobora guteka, kujya ku ishuri, gukora siporo no kuba mu bikorwa bisanzwe."
+    },
+    {
+      "id": "my_002",
+      "category": "Ibihuha n’ukuri",
+      "urgency": "green",
+      "questions": ["Ntibyemewe gukaraba nyuma yo kubyara", "Nyuma yo kubyara ntukwiye gukaraba amazi akonje?"],
+      "answer": "Gukaraba ni byiza kandi bifasha isuku, kandi bishobora gukorwa n’amazi uko ushaka. Hasukure ahabyariwe nk’uko bakwigishije. Isuku ifasha kwirinda indwara."
+    },
+    {
+      "id": "st_001",
+      "category": "Ikiganiro rusange",
+      "urgency": "green",
+      "questions": ["Muraho", "Mwaramutse", "Bonjour", "Hello", "Amakuru?"],
+      "answer": "Muraho mubyeyi! Ndi HekaMama, umufasha wawe mu by’ubuzima bw’ababyeyi n’abakobwa. Ntabwo ndi umuganga. Ni iki nagufasha uyu munsi?"
+    },
+    {
+      "id": "st_003",
+      "category": "Ikiganiro rusange",
+      "urgency": "green",
+      "questions": ["Uri muganga?", "Uri umuntu?", "Uri nde?", "Uri robot?"],
+      "answer": "Ndi HekaMama, umufasha wikoresha (automated) utanga uburezi ku buzima. Si umuganga cyangwa umuforomo. Nshobora kugufasha kumenya ibimenyetso by’akaga n’igihe cyo kujya ku kigo nderabuzima."
+    }
+  ]
+}

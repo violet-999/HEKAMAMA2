@@ -239,3 +239,87 @@ input, select {
 .hide-scrollbar::-webkit-scrollbar {
   display: none; /* Chrome, Safari and Opera */
 }
+/* ─────────────────────────────────────────────────────────
+   NURSE CAROUSEL (Hover & Swipe Scaling)
+   ───────────────────────────────────────────────────────── */
+
+.nurse-carousel {
+  display: flex;
+  align-items: center; /* Prevents clipping when scaling */
+  gap: 16px;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  padding: 30px 20px; /* Increased padding so scaled cards don't get cut off */
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: none; 
+}
+
+.nurse-carousel::-webkit-scrollbar {
+  display: none;
+}
+
+.nurse-card {
+  flex: 0 0 auto;
+  width: 160px;
+  height: 220px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 16px;
+  scroll-snap-align: center;
+  
+  /* Smooth bouncy transition */
+  transition: transform 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275), 
+              border-color 0.3s ease, 
+              box-shadow 0.3s ease !important;
+  
+  /* Default state */
+  transform: scale(0.9);
+  opacity: 0.7;
+  cursor: pointer;
+}
+
+/* 🖱️ DESKTOP HOVER (Only triggers on devices with a mouse) */
+@media (hover: hover) {
+  .nurse-card:hover {
+    transform: scale(1.1) !important; /* Forces the pop out */
+    opacity: 1 !important;
+    border-color: var(--accent) !important;
+    box-shadow: 0 10px 25px rgba(217, 70, 160, 0.2) !important;
+    z-index: 10;
+  }
+}
+
+/* 📱 MOBILE SWIPE ACTIVE STATE (When centered) */
+.nurse-card.active {
+  transform: scale(1) !important;
+  opacity: 1 !important;
+  border-color: var(--accent) !important;
+  box-shadow: 0 8px 24px rgba(217, 70, 160, 0.15) !important;
+}
+
+/* Inner Image/Emoji styling to make it look clean */
+.nurse-card img, 
+.nurse-card .emoji-avatar {
+  transition: transform 0.3s ease;
+}
+.nurse-card:hover img,
+.nurse-card:hover .emoji-avatar,
+.nurse-card.active img,
+.nurse-card.active .emoji-avatar {
+  transform: scale(1.05);
+}
+.msg-bubble img {
+  width: 100%;
+  border-radius: 8px;
+  margin-bottom: 8px;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+}
+
+.msg-bubble p {
+  margin: 0;
+  line-height: 1.5;
+}

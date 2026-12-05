@@ -4,6 +4,7 @@ import ThemeToggle from './ThemeToggle'
 import { todayTip } from '../lib/education'
 import { supabase } from '../lib/supabase'
 
+
 export type Tab = 'home' | 'ai' | 'trk' | 'bp' | 'learn' | 'svc' | 'me'| 'admin'
 
 const SVC: [string, string, string, Tab][] = [
