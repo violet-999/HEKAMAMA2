@@ -37,7 +37,6 @@ body {
   margin: 0;
 }
 
-.app-shell { padding-bottom: 76px; }
 .row { display: flex; justify-content: space-between; align-items: center; }
 .mu { color: var(--muted); font-size: 14px; }
 
@@ -74,6 +73,7 @@ input, select {
   justify-content: center;
   align-items: center;
   gap: 8px;
+  transition: opacity 0.2s;
 }
 
 .btn:disabled { opacity: 0.6; cursor: not-allowed; }
@@ -110,7 +110,7 @@ input, select {
 }
 
 /* ─────────────────────────────────────────────────────────
-   4. RESPONSIVE DATA TABLE (For Home Loan Terms)
+   4. RESPONSIVE DATA TABLE
    ───────────────────────────────────────────────────────── */
 .table-responsive {
   width: 100%;
@@ -183,13 +183,15 @@ input, select {
 .bnav button.on { color: var(--accent); }
 .bnav span { font-size: 9.5px; line-height: 1; white-space: nowrap; font-weight: 500; }
 
+/* Floating Chatbot Button (Left) */
 .cb {
-  position: fixed; bottom: 80px; left: 20px; width: 56px; height: 56px;
+  position: fixed; bottom: 150px; left: 20px; width: 56px; height: 56px;
   border-radius: 50%; background: var(--accent); color: white;
   display: flex; align-items: center; justify-content: center;
   border: none; box-shadow: 0 4px 12px rgba(0,0,0,0.2); cursor: pointer; z-index: 90;
 }
 
+/* Floating WhatsApp Button (Right) */
 .wa {
   position: fixed; bottom: 150px; right: 20px; width: 56px; height: 56px;
   border-radius: 50%; background: #25D366; color: white;
@@ -198,33 +200,18 @@ input, select {
   font-weight: bold; line-height: 1; box-shadow: 0 4px 12px rgba(0,0,0,0.2);
   z-index: 90; text-align: center;
 }
-/* Hide scrollbar for a cleaner look on mobile */
-::-webkit-scrollbar {
-  display: none;
-}
 
-/* Smooth scrolling */
-* {
-  scrollbar-width: none;
-  -ms-overflow-style: none;
-}
 /* ─────────────────────────────────────────────────────────
-   SPLASH SCREEN ANIMATION
+   6. SPLASH SCREEN ANIMATION
    ───────────────────────────────────────────────────────── */
-
 .splash-container {
   position: fixed;
-  top: 0;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  background: var(--surface); /* Adapts to dark/light mode */
+  top: 0; left: 0; right: 0; bottom: 0;
+  background: var(--surface);
   display: flex;
   align-items: center;
   justify-content: center;
   z-index: 9999;
-  
-  /* Fades out after 3 seconds, takes 0.5s to vanish */
   animation: fadeOut 0.5s ease-in-out 3s forwards;
 }
 
@@ -232,19 +219,23 @@ input, select {
   width: 180px;
   height: 180px;
   object-fit: contain;
-  
-  /* Runs the widening/shrinking effect infinitely while waiting */
   animation: widenAndShrink 2s ease-in-out infinite;
 }
 
-/* The Widening and Shrinking Effect */
 @keyframes widenAndShrink {
   0% { transform: scale(1); }
-  50% { transform: scale(1.3); } /* Widens */
-  100% { transform: scale(1); }  /* Shrinks back */
+  50% { transform: scale(1.3); }
+  100% { transform: scale(1); }
 }
 
-/* The Fade Out Effect */
 @keyframes fadeOut {
   to { opacity: 0; visibility: hidden; }
+}
+/* Hide Scrollbar for Carousels */
+.hide-scrollbar {
+  -ms-overflow-style: none;  /* IE and Edge */
+  scrollbar-width: none;  /* Firefox */
+}
+.hide-scrollbar::-webkit-scrollbar {
+  display: none; /* Chrome, Safari and Opera */
 }
