@@ -9,12 +9,11 @@ export default function AdminDashboard({ goBack }: { goBack: () => void }) {
   const [loading, setLoading] = useState(true)
   const [errorMsg, setErrorMsg] = useState('')
   
-  // Manual Add State
   const [showAddForm, setShowAddForm] = useState(false)
   const [newName, setNewName] = useState('')
   const [newRole, setNewRole] = useState('nurse')
   const [newPhone, setNewPhone] = useState('')
-  const [newFile, setNewFile] = useState<File | null>(null) // Photo state
+  const [newFile, setNewFile] = useState<File | null>(null)
   const [adding, setAdding] = useState(false)
 
   const load = async () => {
@@ -32,13 +31,28 @@ export default function AdminDashboard({ goBack }: { goBack: () => void }) {
 
   useEffect(() => { load() }, [])
 
+  const handleApprove = async (id: string) => {
+    try {
+      const { error } = await supabase.from('professionals').update({ status: 'approved' }).eq('id', id)
+      if (error) throw error
+      load() // Refresh list
+    } catch (err: any) {
+      alert('Kubona ikibazo: ' + err.message)
+    }
+  }
+
+  const handleDelete = async (id: string) => {
+    if (!confirm('Urifuza gusiba uyu muganga?')) return
+    await supabase.from('professionals').delete().eq('id', id)
+    load()
+  }
+
   const handleManualAdd = async (e: React.FormEvent) => {
     e.preventDefault()
     setAdding(true)
     try {
       let photo_url = 'https://via.placeholder.com/80'
 
-      // Upload photo if selected
       if (newFile) {
         const fileExt = newFile.name.split('.').pop()
         const fileName = `${Date.now()}.${fileExt}`
@@ -49,12 +63,11 @@ export default function AdminDashboard({ goBack }: { goBack: () => void }) {
         photo_url = data.publicUrl
       }
 
-      // Insert into database
       const { error } = await supabase.from('professionals').insert({
         name: newName,
         occupation: newRole,
         phone: newPhone,
-        status: 'approved', // Auto-approve if Admin adds them
+        status: 'approved',
         photo_url: photo_url
       })
       
@@ -67,17 +80,6 @@ export default function AdminDashboard({ goBack }: { goBack: () => void }) {
     } finally {
       setAdding(false)
     }
-  }
-
-  const handleApprove = async (id: string) => {
-    await supabase.from('professionals').update({ status: 'approved' }).eq('id', id)
-    load()
-  }
-
-  const handleDelete = async (id: string) => {
-    if (!confirm('Urifuza gusiba uyu muganga?')) return
-    await supabase.from('professionals').delete().eq('id', id)
-    load()
   }
 
   const pendingPros = pros.filter(p => !p.status || p.status === 'pending')
@@ -101,21 +103,17 @@ export default function AdminDashboard({ goBack }: { goBack: () => void }) {
         </button>
       </div>
 
-      {/* MANUAL ADD FORM */}
       {showAddForm && (
         <form onSubmit={handleManualAdd} style={{ background: 'var(--surface2)', padding: 16, borderRadius: 12, marginBottom: 20 }}>
           <h4 style={{ margin: '0 0 12px 0' }}>Ongeraho Umuganga</h4>
           <input required placeholder="Izina" value={newName} onChange={e => setNewName(e.target.value)} style={{ marginBottom: 8 }} />
-          
           <select value={newRole} onChange={e => setNewRole(e.target.value)} style={{ marginBottom: 8 }}>
             <option value="nurse">Nurse (Infermiye)</option>
             <option value="midwife">Midwife (Umuforomo w'inda)</option>
             <option value="doctor">Doctor (Muganga)</option>
           </select>
-          
           <input required placeholder="Telefoni (078...)" value={newPhone} onChange={e => setNewPhone(e.target.value)} style={{ marginBottom: 8 }} />
           
-          {/* PHOTO UPLOAD FOR MANUAL ADD */}
           <label style={{ display: 'block', marginBottom: 8, fontSize: 13 }}>Ifoto (Profile Picture)</label>
           <input type="file" accept="image/*" onChange={e => setNewFile(e.target.files?.[0] || null)} style={{ border: 'none', background: 'transparent', padding: 0, marginBottom: 12 }} />
           
@@ -127,7 +125,6 @@ export default function AdminDashboard({ goBack }: { goBack: () => void }) {
 
       {errorMsg && <div style={{ background: '#fee2e2', color: '#991b1b', padding: 12, borderRadius: 8, marginBottom: 16, fontSize: 13 }}>{errorMsg}</div>}
 
-      {/* PENDING APPROVALS */}
       {pendingPros.length > 0 && (
         <>
           <h3 style={{ color: 'orange' }}>Abategereje kwemezwa ({pendingPros.length})</h3>
@@ -135,12 +132,7 @@ export default function AdminDashboard({ goBack }: { goBack: () => void }) {
             <div key={p.id} style={{ background: 'var(--surface2)', padding: 12, borderRadius: 8, marginBottom: 12, border: '1px solid var(--border)' }}>
               <div className="row">
                 <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
-                  {/* SHOW PHOTO BEFORE APPROVING */}
-                  <img 
-                    src={p.photo_url || 'https://via.placeholder.com/40'} 
-                    alt="" 
-                    style={{ width: 44, height: 44, borderRadius: '50%', objectFit: 'cover' }} 
-                  />
+                  <img src={p.photo_url || 'https://via.placeholder.com/40'} alt="" style={{ width: 44, height: 44, borderRadius: '50%', objectFit: 'cover' }} />
                   <div>
                     <b>{p.name}</b> <span style={{ fontSize: 12, color: 'var(--muted)' }}>({p.occupation})</span><br />
                     <small>{p.phone}</small>

@@ -25,10 +25,21 @@ export default function Auth() {
   const [ok, setOk] = useState('')
   const [busy, setBusy] = useState(false)
   
-  // New Photo State
   const [file, setFile] = useState<File | null>(null)
+  const [preview, setPreview] = useState<string | null>(null)
 
   const isPro = ['nurse', 'midwife', 'doctor'].includes(role)
+
+  // Handle Photo Preview
+  const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const selected = e.target.files?.[0] || null
+    setFile(selected)
+    if (selected) {
+      setPreview(URL.createObjectURL(selected))
+    } else {
+      setPreview(null)
+    }
+  }
 
   async function submit(e: React.FormEvent) {
     e.preventDefault()
@@ -37,7 +48,6 @@ export default function Auth() {
     try {
       let avatar_url = ''
 
-      // 1. Upload photo if they are a professional and selected a file
       if (up && isPro && file) {
         const fileExt = file.name.split('.').pop()
         const fileName = `${Date.now()}-${Math.random()}.${fileExt}`
@@ -49,7 +59,6 @@ export default function Auth() {
         avatar_url = data.publicUrl
       }
 
-      // 2. Sign Up with Metadata
       const r = up
         ? await supabase.auth.signUp({
             email,
@@ -84,7 +93,7 @@ export default function Auth() {
           <label style={{ display: 'block', marginBottom: 8, fontSize: 14 }}>Izina ryawe</label>
           <input placeholder="Izina" value={name} onChange={e => setName(e.target.value)} required />
 
-          <label style={{ display: 'block', marginBottom: 8, fontSize: 14 }}>Uri nde? (Hitamo uruhare rwawe)</label>
+          <label style={{ display: 'block', marginBottom: 8, fontSize: 14 }}>Uri nde?</label>
           <select value={role} onChange={e => setRole(e.target.value)} style={{ width: '100%', padding: 12, borderRadius: 8, border: '1px solid var(--border)', background: 'var(--surface2)', color: 'var(--fg)', marginBottom: 12 }}>
             {ROLES.map(r => <option key={r.value} value={r.value}>{r.label}</option>)}
           </select>
@@ -95,7 +104,14 @@ export default function Auth() {
               <input type="tel" placeholder="078..." value={phone} onChange={e => setPhone(e.target.value)} required />
 
               <label style={{ display: 'block', marginBottom: 8, fontSize: 14 }}>Ifoto yawe (Profile Picture)</label>
-              <input type="file" accept="image/*" onChange={e => setFile(e.target.files?.[0] || null)} style={{ border: 'none', background: 'transparent', padding: 0, marginBottom: 12 }} />
+              <input type="file" accept="image/*" onChange={handleFileChange} style={{ border: 'none', background: 'transparent', padding: 0, marginBottom: 8 }} />
+              
+              {/* Image Preview */}
+              {preview && (
+                <div style={{ display: 'flex', justifyContent: 'center', marginBottom: 12 }}>
+                  <img src={preview} alt="Preview" style={{ width: 80, height: 80, borderRadius: '50%', objectFit: 'cover', border: '2px solid var(--accent)' }} />
+                </div>
+              )}
             </>
           )}
 
