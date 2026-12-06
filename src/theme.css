@@ -272,3 +272,49 @@ input:focus, select:focus { border-color: var(--accent); }
   text-align: center;
   border: 1px solid transparent;
 }
+/* ─────────────────────────────────────────────────────────
+   HORIZONTAL CHIPS (For Categories / Filters)
+   ───────────────────────────────────────────────────────── */
+
+.chips {
+  display: flex;
+  flex-direction: row;
+  gap: 10px;
+  overflow-x: auto;
+  padding-bottom: 16px;
+  width: 100%;
+  scrollbar-width: none; /* Hide scrollbar for Firefox */
+  -webkit-overflow-scrolling: touch;
+}
+
+.chips::-webkit-scrollbar {
+  display: none; /* Hide scrollbar for Chrome/Safari */
+}
+
+.chip {
+  padding: 10px 18px;
+  border-radius: 30px; /* Makes them pill-shaped */
+  background: var(--surface);
+  border: 1px solid var(--border);
+  color: var(--muted);
+  font-weight: 600;
+  font-size: 13px;
+  white-space: nowrap; /* Prevents text from wrapping */
+  flex-shrink: 0; /* Prevents buttons from squishing */
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  transition: all 0.2s ease;
+  cursor: pointer;
+}
+
+.chip:hover {
+  background: var(--surface2);
+}
+
+.chip.on {
+  background: var(--accent);
+  color: white;
+  border-color: var(--accent);
+  box-shadow: 0 4px 12px rgba(217, 70, 160, 0.3);
+}

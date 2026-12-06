@@ -9,11 +9,11 @@ import BottomNav from './components/BottomNav'
 import Auth from './components/Auth'
 import CycleTracker from './components/CycleTracker'
 import AdminDashboard from './components/AdminDashboard'
+import Challenges from './components/Challenges' // 👈 Imported Challenges
 import SplashScreen from './components/SplashScreen' 
 import './theme.css'
 
 export default function App() {
-  // 1. Everyone starts on 'home' NO MATTER WHAT
   const [tab, setTab] = useState<Tab>('home')
   const [session, setSession] = useState<any>(null)
   const [showSplash, setShowSplash] = useState(true)
@@ -27,7 +27,7 @@ export default function App() {
     
     const { data: authListener } = supabase.auth.onAuthStateChange((_event, newSession) => {
       setSession(newSession)
-      setTab('home') // Force Home page on login/logout
+      if (!newSession) setTab('home') // Reset to home on logout
     })
     return () => authListener.subscription.unsubscribe()
   }, [])
@@ -40,7 +40,7 @@ export default function App() {
     return <div className="app-shell"><Auth /></div>
   }
 
-  // 2. Only show Admin Dashboard if they manually clicked the button
+  // Admin Dashboard Route
   if (tab === 'admin') {
     return (
       <div className="app-shell">
@@ -49,12 +49,22 @@ export default function App() {
     )
   }
 
-  // 3. Everyone sees the normal app
+  // New Challenges Route
+  if (tab === 'challenges') {
+    return (
+      <div className="app-shell">
+        <Challenges goBack={() => setTab('home')} />
+      </div>
+    )
+  }
+
+  // Main App Routes
   return (
     <div className="app-shell">
       {tab === 'home'    && <Home go={setTab} />}
       {tab === 'ai'      && <Assistant />}
       {tab === 'trk'     && <CycleTracker />}
+      {tab === 'bp'      && <div style={{ padding: 20 }}>Umuvuduko page coming soon...</div>} {/* Replace with your BP component if needed */}
       {tab === 'learn'   && <Learn />}
       {tab === 'svc'     && <HomeService />}
       {tab === 'me'      && <Profile go={setTab} />}
