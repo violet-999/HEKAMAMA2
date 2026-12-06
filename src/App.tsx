@@ -13,7 +13,7 @@ import SplashScreen from './components/SplashScreen'
 import './theme.css'
 
 export default function App() {
-  // Every user starts on the home page
+  // 1. Everyone starts on 'home' NO MATTER WHAT
   const [tab, setTab] = useState<Tab>('home')
   const [session, setSession] = useState<any>(null)
   const [showSplash, setShowSplash] = useState(true)
@@ -25,10 +25,9 @@ export default function App() {
       setLoadingAuth(false)
     })
     
-    const { data: authListener } = supabase.auth.onAuthStateChange((_event, session) => {
-      setSession(session)
-      // If they sign out, send them back to home
-      if (!session) setTab('home')
+    const { data: authListener } = supabase.auth.onAuthStateChange((_event, newSession) => {
+      setSession(newSession)
+      setTab('home') // Force Home page on login/logout
     })
     return () => authListener.subscription.unsubscribe()
   }, [])
@@ -41,7 +40,7 @@ export default function App() {
     return <div className="app-shell"><Auth /></div>
   }
 
-  // ONLY show the Admin Dashboard if the user explicitly clicked the Admin button
+  // 2. Only show Admin Dashboard if they manually clicked the button
   if (tab === 'admin') {
     return (
       <div className="app-shell">
@@ -50,7 +49,7 @@ export default function App() {
     )
   }
 
-  // Everyone else sees the normal app
+  // 3. Everyone sees the normal app
   return (
     <div className="app-shell">
       {tab === 'home'    && <Home go={setTab} />}

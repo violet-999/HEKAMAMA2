@@ -9,9 +9,7 @@ export default function AdminDashboard({ goBack }: { goBack: () => void }) {
   const [loading, setLoading] = useState(true)
   const [errorMsg, setErrorMsg] = useState('')
   
-  // 🛡️ STRICT ADMIN CHECK
-  const [isAdmin, setIsAdmin] = useState(false)
-  
+  // Manual Add State
   const [showAddForm, setShowAddForm] = useState(false)
   const [newName, setNewName] = useState('')
   const [newRole, setNewRole] = useState('nurse')
@@ -20,14 +18,12 @@ export default function AdminDashboard({ goBack }: { goBack: () => void }) {
   const [adding, setAdding] = useState(false)
 
   useEffect(() => {
-    // 1. Verify Admin Access FIRST
+    // 🛡️ SECURITY CHECK
     supabase.auth.getUser().then(({ data }) => {
       if (data.user?.email === 'imheritier9@gmail.com') {
-        setIsAdmin(true)
-        load()
+        load() // Load data if Admin
       } else {
-        setIsAdmin(false)
-        setLoading(false)
+        goBack() // INSTANTLY REDIRECT TO HOME IF NOT ADMIN (No Access Denied screen)
       }
     })
   }, [])
@@ -99,17 +95,6 @@ export default function AdminDashboard({ goBack }: { goBack: () => void }) {
     } finally {
       setAdding(false)
     }
-  }
-
-  // 🛑 IF NOT ADMIN, BLOCK THE SCREEN ENTIRELY
-  if (!isAdmin) {
-    return (
-      <div className="card" style={{ textAlign: 'center', padding: 40, marginTop: 40 }}>
-        <h2 style={{ color: 'red' }}>Access Denied (Ntibyemewe)</h2>
-        <p className="mu" style={{ marginTop: 12 }}>Iyi paji ni iy'ubuyobozi gusa. Ntabwo ufite uburenganzira bwo kuyireba.</p>
-        <button onClick={goBack} className="btn" style={{ marginTop: 24 }}>Subira Ahabanza</button>
-      </div>
-    )
   }
 
   const pendingPros = pros.filter(p => !p.status || p.status === 'pending')
