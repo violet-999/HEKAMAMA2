@@ -9,7 +9,7 @@ import BottomNav from './components/BottomNav'
 import Auth from './components/Auth'
 import CycleTracker from './components/CycleTracker'
 import AdminDashboard from './components/AdminDashboard'
-import Challenges from './components/Challenges' // 👈 Imported Challenges
+import Challenges from './components/Challenges'
 import SplashScreen from './components/SplashScreen' 
 import './theme.css'
 
@@ -20,27 +20,37 @@ export default function App() {
   const [loadingAuth, setLoadingAuth] = useState(true)
 
   useEffect(() => {
+    // 1. Check for an existing session
     supabase.auth.getSession().then(({ data }) => {
       setSession(data.session)
       setLoadingAuth(false)
     })
-    
+
+    // 2. Listen for login/logout events
     const { data: authListener } = supabase.auth.onAuthStateChange((_event, newSession) => {
       setSession(newSession)
-      if (!newSession) setTab('home') // Reset to home on logout
+      if (!newSession) setTab('home')
     })
+
     return () => authListener.subscription.unsubscribe()
   }, [])
 
+  // 3. Show Splash Screen while checking auth
   if (showSplash || loadingAuth) {
     return <SplashScreen onFinish={() => setShowSplash(false)} />
   }
 
+  // 4. THE LOCK: If there is NO session, show ONLY the Auth screen.
+  // The rest of the app is completely unmounted and inaccessible.
   if (!session) {
-    return <div className="app-shell"><Auth /></div>
+    return (
+      <div className="app-shell">
+        <Auth />
+      </div>
+    )
   }
 
-  // Admin Dashboard Route
+  // 5. Only render the app if the user is authenticated
   if (tab === 'admin') {
     return (
       <div className="app-shell">
@@ -49,7 +59,6 @@ export default function App() {
     )
   }
 
-  // New Challenges Route
   if (tab === 'challenges') {
     return (
       <div className="app-shell">
@@ -58,13 +67,11 @@ export default function App() {
     )
   }
 
-  // Main App Routes
   return (
     <div className="app-shell">
       {tab === 'home'    && <Home go={setTab} />}
       {tab === 'ai'      && <Assistant />}
       {tab === 'trk'     && <CycleTracker />}
-      {tab === 'bp'      && <div style={{ padding: 20 }}>Umuvuduko page coming soon...</div>} {/* Replace with your BP component if needed */}
       {tab === 'learn'   && <Learn />}
       {tab === 'svc'     && <HomeService />}
       {tab === 'me'      && <Profile go={setTab} />}
