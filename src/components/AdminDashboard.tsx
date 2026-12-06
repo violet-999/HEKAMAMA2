@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react'
 import { supabase } from '../lib/supabase'
 import { Ico } from './Icons'
 
-type Pro = { id: string, name: string, occupation: string, phone: string, photo_url: string, status?: string }
+type Pro = { id: string, name: string, occupation: string, phone: string, photo_url: string, price: number, status?: string }
 
 export default function AdminDashboard({ goBack }: { goBack: () => void }) {
   const [pros, setPros] = useState<Pro[]>([])
@@ -13,17 +13,16 @@ export default function AdminDashboard({ goBack }: { goBack: () => void }) {
   const [newName, setNewName] = useState('')
   const [newRole, setNewRole] = useState('nurse')
   const [newPhone, setNewPhone] = useState('')
+  const [newPrice, setNewPrice] = useState('')
   const [newFile, setNewFile] = useState<File | null>(null)
   const [adding, setAdding] = useState(false)
 
   useEffect(() => {
-    // 🛡️ SECURITY CHECK: If not admin, kick them out instantly
     supabase.auth.getUser().then(({ data }) => {
       if (data.user?.email === 'imheritier9@gmail.com') {
         load()
       } else {
-        // Hard redirect back to home. No error message shown.
-        window.location.href = '/' 
+        goBack()
       }
     })
   }, [])
@@ -62,6 +61,26 @@ export default function AdminDashboard({ goBack }: { goBack: () => void }) {
     }
   }
 
+  // 👇 NEW FUNCTION: Edit Price
+  const handleEditPrice = async (id: string, currentPrice: number) => {
+    const newPriceStr = prompt('Andika igiciro gishya (mu RWF):', currentPrice?.toString() || '0')
+    if (newPriceStr === null) return // User cancelled
+    
+    const parsedPrice = parseFloat(newPriceStr)
+    if (isNaN(parsedPrice) || parsedPrice < 0) {
+      alert('Igiciro ntikigomba kuba ari inyuguti. Andika umubare gusa (Urugero: 5000).')
+      return
+    }
+
+    try {
+      const { error } = await supabase.from('professionals').update({ price: parsedPrice }).eq('id', id)
+      if (error) throw error
+      load()
+    } catch (err: any) {
+      alert('Error: ' + err.message)
+    }
+  }
+
   const handleManualAdd = async (e: React.FormEvent) => {
     e.preventDefault()
     setAdding(true)
@@ -82,13 +101,14 @@ export default function AdminDashboard({ goBack }: { goBack: () => void }) {
         name: newName,
         occupation: newRole,
         phone: newPhone,
+        price: Number(newPrice),
         status: 'approved',
         photo_url: photo_url
       })
       
       if (error) throw error
       
-      setNewName(''); setNewPhone(''); setNewFile(null); setShowAddForm(false)
+      setNewName(''); setNewPhone(''); setNewPrice(''); setNewFile(null); setShowAddForm(false)
       load()
     } catch (err: any) {
       alert('Error: ' + err.message)
@@ -96,8 +116,6 @@ export default function AdminDashboard({ goBack }: { goBack: () => void }) {
       setAdding(false)
     }
   }
-
-  if (loading) return <p className="mu" style={{ textAlign: 'center', padding: 40 }}>Turashakisha...</p>
 
   const pendingPros = pros.filter(p => !p.status || p.status === 'pending')
   const approvedPros = pros.filter(p => p.status === 'approved')
@@ -130,8 +148,12 @@ export default function AdminDashboard({ goBack }: { goBack: () => void }) {
             <option value="doctor">Doctor (Muganga)</option>
           </select>
           <input required placeholder="Telefoni (078...)" value={newPhone} onChange={e => setNewPhone(e.target.value)} style={{ marginBottom: 8 }} />
+          
+          <input required type="number" placeholder="Igiciro (Price in RWF)" value={newPrice} onChange={e => setNewPrice(e.target.value)} style={{ marginBottom: 8 }} />
+
           <label style={{ display: 'block', marginBottom: 8, fontSize: 13 }}>Ifoto (Profile Picture)</label>
           <input type="file" accept="image/*" onChange={e => setNewFile(e.target.files?.[0] || null)} style={{ border: 'none', background: 'transparent', padding: 0, marginBottom: 12 }} />
+          
           <button type="submit" className="btn" disabled={adding} style={{ padding: 10 }}>
             {adding ? 'Turashyiraho...' : 'Ongeraho mu bakozi'}
           </button>
@@ -150,7 +172,7 @@ export default function AdminDashboard({ goBack }: { goBack: () => void }) {
                   <img src={p.photo_url || 'https://via.placeholder.com/40'} alt="" style={{ width: 44, height: 44, borderRadius: '50%', objectFit: 'cover' }} />
                   <div>
                     <b>{p.name}</b> <span style={{ fontSize: 12, color: 'var(--muted)' }}>({p.occupation})</span><br />
-                    <small>{p.phone}</small>
+                    <small>{p.phone} • <b>{p.price ? `${p.price} RWF` : 'Nta giciro'}</b></small>
                   </div>
                 </div>
                 <div style={{ display: 'flex', gap: 8 }}>
@@ -172,12 +194,22 @@ export default function AdminDashboard({ goBack }: { goBack: () => void }) {
           <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
             <img src={p.photo_url || 'https://via.placeholder.com/40'} alt="" style={{ width: 40, height: 40, borderRadius: '50%', objectFit: 'cover' }} />
             <div>
-              <b>{p.name}</b><br /><small className="mu">{p.occupation} · {p.phone}</small>
+              <b>{p.name}</b><br /><small className="mu">{p.occupation} · {p.phone} · <b style={{ color: 'var(--accent)' }}>{p.price ? `${p.price} RWF` : 'N/A'}</b></small>
             </div>
           </div>
-          <button onClick={() => handleDelete(p.id)} style={{ background: 'transparent', border: 0, color: 'red', cursor: 'pointer' }}>
-            <Ico name="trash" size={20} />
-          </button>
+          
+          {/* EDIT & DELETE BUTTONS */}
+          <div style={{ display: 'flex', gap: 8 }}>
+            <button 
+              onClick={() => handleEditPrice(p.id, p.price)} 
+              style={{ background: 'var(--surface2)', color: 'var(--text-dark)', border: '1px solid var(--border)', borderRadius: 6, padding: '6px 10px', cursor: 'pointer' }}
+            >
+              ✏️
+            </button>
+            <button onClick={() => handleDelete(p.id)} style={{ background: 'transparent', border: 0, color: 'red', cursor: 'pointer' }}>
+              <Ico name="trash" size={20} />
+            </button>
+          </div>
         </div>
       ))}
     </div>
