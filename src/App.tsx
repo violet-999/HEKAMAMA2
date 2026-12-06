@@ -13,6 +13,7 @@ import SplashScreen from './components/SplashScreen'
 import './theme.css'
 
 export default function App() {
+  // 1. Everyone starts on the Home page by default
   const [tab, setTab] = useState<Tab>('home')
   const [session, setSession] = useState<any>(null)
   const [showSplash, setShowSplash] = useState(true)
@@ -20,25 +21,13 @@ export default function App() {
 
   useEffect(() => {
     supabase.auth.getSession().then(({ data }) => {
-      const currentSession = data.session
-      setSession(currentSession)
-      
-      // Auto-route Admins and Professionals to the Admin Dashboard on login
-      if (currentSession) {
-        const role = currentSession.user?.user_metadata?.role
-        const isPro = ['nurse', 'midwife', 'doctor'].includes(role)
-        const isAdmin = currentSession.user?.email === 'imheritier9@gmail.com'
-        
-        if (isPro || isAdmin) {
-          setTab('admin')
-        }
-      }
-      
+      setSession(data.session)
       setLoadingAuth(false)
     })
     
     const { data: authListener } = supabase.auth.onAuthStateChange((_event, session) => {
       setSession(session)
+      // If they sign out, send them back to home
       if (!session) setTab('home')
     })
     return () => authListener.subscription.unsubscribe()
@@ -52,7 +41,7 @@ export default function App() {
     return <div className="app-shell"><Auth /></div>
   }
 
-  // Render Admin Dashboard cleanly (without bottom nav) so they focus on approving
+  // 2. Only show the Admin Dashboard if they explicitly click a button to go there
   if (tab === 'admin') {
     return (
       <div className="app-shell">
@@ -61,6 +50,7 @@ export default function App() {
     )
   }
 
+  // 3. Otherwise, show the normal app with the Bottom Navigation
   return (
     <div className="app-shell">
       {tab === 'home'    && <Home go={setTab} />}

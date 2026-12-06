@@ -13,6 +13,18 @@ const ROLES = [
 
 const DISTRICTS = ['Gasabo', 'Kicukiro', 'Nyarugenge', 'Burera', 'Gakenke', 'Gicumbi', 'Musanze', 'Rulindo', 'Gisagara', 'Huye', 'Kamonyi', 'Muhanga', 'Nyamagabe', 'Nyanza', 'Nyaruguru', 'Ruhango', 'Bugesera', 'Gatsibo', 'Kayonza', 'Kirehe', 'Ngoma', 'Nyagatare', 'Rwamagana', 'Karongi', 'Ngororero', 'Nyabihu', 'Nyamasheke', 'Rubavu', 'Rusizi', 'Rutsiro']
 
+const ERR_MAP: [RegExp, string][] = [
+  [/invalid login credentials/i, 'Imeyili cyangwa ijambobanga ntibyemewe.'],
+  [/email not confirmed/i, 'Wemeze imeyili yawe mbere yo kwinjira.'],
+  [/user already registered/i, 'Iyi imeyili isanzwe ifite konti.'],
+  [/password should be at least/i, 'Ijambobanga rigomba kuba nibura inyuguti 8.'],
+]
+
+function friendly(message: string) {
+  for (const [re, rw] of ERR_MAP) if (re.test(message)) return rw
+  return message
+}
+
 export default function Auth() {
   const [email, setEmail] = useState('')
   const [pw, setPw] = useState('')
@@ -25,12 +37,13 @@ export default function Auth() {
   const [ok, setOk] = useState('')
   const [busy, setBusy] = useState(false)
   
+  // Image Upload State
   const [file, setFile] = useState<File | null>(null)
   const [preview, setPreview] = useState<string | null>(null)
 
   const isPro = ['nurse', 'midwife', 'doctor'].includes(role)
 
-  // Handle Photo Preview
+  // Handle Image Selection & Preview
   const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const selected = e.target.files?.[0] || null
     setFile(selected)
@@ -48,23 +61,31 @@ export default function Auth() {
     try {
       let avatar_url = ''
 
+      // 1. If Professional, Upload the Image First
       if (up && isPro && file) {
         const fileExt = file.name.split('.').pop()
         const fileName = `${Date.now()}-${Math.random()}.${fileExt}`
         
         const { error: uploadError } = await supabase.storage.from('avatars').upload(fileName, file)
-        if (uploadError) throw new Error(`Photo Upload Failed: ${uploadError.message}`)
+        if (uploadError) throw new Error(`Ifoto ntiyashyizweho: ${uploadError.message}`)
         
         const { data } = supabase.storage.from('avatars').getPublicUrl(fileName)
         avatar_url = data.publicUrl
       }
 
+      // 2. Create the Account and pass data to the SQL Trigger
       const r = up
         ? await supabase.auth.signUp({
             email,
             password: pw,
             options: {
-              data: { display_name: name, role: role, district: district, phone: phone, avatar_url: avatar_url },
+              data: { 
+                display_name: name, 
+                role: role, 
+                district: district, 
+                phone: phone, 
+                avatar_url: avatar_url // This gets caught by the SQL Trigger!
+              },
             },
           })
         : await supabase.auth.signInWithPassword({ email, password: pw })
@@ -78,7 +99,7 @@ export default function Auth() {
         setOk('Konti yawe yafunguwe. Urakiyinjira…')
       }
     } catch (err: any) {
-      setMsg(err.message)
+      setMsg(friendly(err.message))
     } finally {
       setBusy(false)
     }
@@ -93,20 +114,21 @@ export default function Auth() {
           <label style={{ display: 'block', marginBottom: 8, fontSize: 14 }}>Izina ryawe</label>
           <input placeholder="Izina" value={name} onChange={e => setName(e.target.value)} required />
 
-          <label style={{ display: 'block', marginBottom: 8, fontSize: 14 }}>Uri nde?</label>
+          <label style={{ display: 'block', marginBottom: 8, fontSize: 14 }}>Uri nde? (Hitamo uruhare rwawe)</label>
           <select value={role} onChange={e => setRole(e.target.value)} style={{ width: '100%', padding: 12, borderRadius: 8, border: '1px solid var(--border)', background: 'var(--surface2)', color: 'var(--fg)', marginBottom: 12 }}>
             {ROLES.map(r => <option key={r.value} value={r.value}>{r.label}</option>)}
           </select>
 
+          {/* Conditional Image Upload for Professionals */}
           {isPro && (
             <>
-              <label style={{ display: 'block', marginBottom: 8, fontSize: 14 }}>Nimero ya telefoni (Kwa muganga)</label>
+              <label style={{ display: 'block', marginBottom: 8, fontSize: 14 }}>Nimero ya telefoni</label>
               <input type="tel" placeholder="078..." value={phone} onChange={e => setPhone(e.target.value)} required />
 
               <label style={{ display: 'block', marginBottom: 8, fontSize: 14 }}>Ifoto yawe (Profile Picture)</label>
-              <input type="file" accept="image/*" onChange={handleFileChange} style={{ border: 'none', background: 'transparent', padding: 0, marginBottom: 8 }} />
+              <input type="file" accept="image/*" onChange={handleFileChange} style={{ border: 'none', background: 'transparent', padding: 0, marginBottom: 8 }} required={!preview} />
               
-              {/* Image Preview */}
+              {/* Preview the Image */}
               {preview && (
                 <div style={{ display: 'flex', justifyContent: 'center', marginBottom: 12 }}>
                   <img src={preview} alt="Preview" style={{ width: 80, height: 80, borderRadius: '50%', objectFit: 'cover', border: '2px solid var(--accent)' }} />
