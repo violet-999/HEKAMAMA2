@@ -1,5 +1,7 @@
 import { useEffect, useState } from 'react'
 import { supabase } from '../lib/supabase'
+import { requireUserId } from '../lib/auth'
+import { Cycle, fdRw } from '../lib/cycle'
 import { Ico } from './Icons'
 
 export default function Profile({ go }: { go: (t: any) => void }) {
@@ -10,7 +12,15 @@ export default function Profile({ go }: { go: (t: any) => void }) {
   const [photoUrl, setPhotoUrl] = useState<string | null>(null)
   const [proStatus, setProStatus] = useState<string | null>(null)
 
-  // 🔴 MAKE SURE THIS IS YOUR EXACT ADMIN EMAIL
+  // --- CYCLE TRACKING STATE ---
+  const [cycles, setCycles] = useState<Cycle[]>([])
+  const [s, setS] = useState('')
+  const [e, setE] = useState('')
+  const [err, setErr] = useState('')
+  
+  // State to manage editing vs adding new
+  const [editingId, setEditingId] = useState<string | null>(null)
+
   const ADMIN_EMAIL = 'imheritier9@gmail.com' 
 
   useEffect(() => {
@@ -20,6 +30,7 @@ export default function Profile({ go }: { go: (t: any) => void }) {
       if (data.user) {
         const role = data.user?.user_metadata?.role
         const isPro = ['nurse', 'midwife', 'doctor'].includes(role)
+        const isGirl = role === 'girl' || role === 'mother'
 
         if (isPro) {
           supabase.from('professionals').select('photo_url, status').eq('user_id', data.user.id).single()
@@ -30,11 +41,76 @@ export default function Profile({ go }: { go: (t: any) => void }) {
               }
             })
         }
+
+        if (isGirl) {
+          loadCycles(data.user.id)
+        }
       }
       
       setLoading(false)
     })
   }, [])
+
+  const loadCycles = async (userId: string) => {
+    const { data } = await supabase
+      .from('cycle_logs')
+      .select('id,start_date,end_date')
+      .eq('user_id', userId)
+      .order('start_date', { ascending: false })
+    if (data) setCycles(data as Cycle[])
+  }
+
+  // Handle BOTH Insert (New) and Update (Edit)
+  const handleAddCycle = async (ev: React.FormEvent) => {
+    ev.preventDefault()
+    setErr('')
+    if (e && e < s) { setErr('Umunsi wa nyuma ntushobora kuba mbere y’uwa mbere.'); return }
+    
+    const userId = await requireUserId()
+    if (!userId) { setErr('Injira mbere yo kubika.'); return }
+
+    if (editingId) {
+      // Update existing record
+      const { error } = await supabase
+        .from('cycle_logs')
+        .update({ start_date: s, end_date: e || null })
+        .eq('id', editingId)
+        .eq('user_id', userId)
+        
+      if (error) setErr(error.message)
+      else { 
+        setS(''); setE(''); setEditingId(null); loadCycles(userId) 
+        alert('Amakuru yahinduwe neza!')
+      }
+    } else {
+      // Insert new record
+      const { error } = await supabase
+        .from('cycle_logs')
+        .insert({ user_id: userId, start_date: s, end_date: e || null })
+        
+      if (error) setErr(error.message)
+      else { 
+        setS(''); setE(''); loadCycles(userId) 
+        alert('Imihango mishya yabitswe!')
+      }
+    }
+  }
+
+  const handleEditClick = (cycle: Cycle) => {
+    setEditingId(cycle.id)
+    setS(cycle.start_date)
+    setE(cycle.end_date || '')
+    window.scrollTo({ top: 400, behavior: 'smooth' }) // Scroll to form
+  }
+
+  const handleDeleteCycle = async (id: string) => {
+    if (!confirm('Urifuza gusiba aya makuru?')) return
+    const userId = await requireUserId()
+    if (!userId) return
+
+    const { error } = await supabase.from('cycle_logs').delete().eq('id', id).eq('user_id', userId)
+    if (!error) loadCycles(userId)
+  }
 
   const handleImageUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0]
@@ -48,7 +124,7 @@ export default function Profile({ go }: { go: (t: any) => void }) {
       const { error: uploadError } = await supabase.storage.from('avatars').upload(fileName, file)
       if (uploadError) throw new Error(`Storage Error: ${uploadError.message}`)
       
-      const { data } = supabase.storage.from('avatars').getPublicUrl(fileName)
+      const { data } = await supabase.storage.from('avatars').getPublicUrl(fileName)
       const newUrl = data.publicUrl
       
       const { error: updateError } = await supabase.from('professionals').update({ photo_url: newUrl }).eq('user_id', user.id)
@@ -71,6 +147,7 @@ export default function Profile({ go }: { go: (t: any) => void }) {
   const role = user.user_metadata?.role || 'mother'
   const district = user.user_metadata?.district || 'Rwanda'
   const isPro = ['nurse', 'midwife', 'doctor'].includes(role)
+  const isGirl = role === 'girl' || role === 'mother'
 
   const roleData: Record<string, { title: string, desc: string, icon: string, color: string }> = {
     mother: { title: 'Umubyeyi', desc: 'Kurikirana inda, umuvuduko w\'amaraso n\'imihango.', icon: 'health', color: '#d946a0' },
@@ -120,14 +197,79 @@ export default function Profile({ go }: { go: (t: any) => void }) {
         <p className="mu" style={{ fontSize: 12, opacity: 0.7 }}>{user.email} · {district}</p>
       </div>
 
-      {/* 🔴 ADMIN BUTTON: Only shows if logged-in email matches ADMIN_EMAIL */}
+      {/* --- MENSTRUAL CYCLE TRACKING (Only for girls/mothers) --- */}
+      {isGirl && (
+        <div className="card">
+          <div className="row" style={{ marginBottom: 16 }}>
+            <h3 style={{ margin: 0 }}>Imihango yawe</h3>
+            {/* Clear Button to Add New */}
+            <button 
+              onClick={() => { setEditingId(null); setS(''); setE(''); }}
+              style={{ background: 'var(--accent)', color: 'white', border: 0, padding: '6px 12px', borderRadius: 8, fontSize: 12, fontWeight: 'bold' }}
+            >
+              + Ongeraho
+            </button>
+          </div>
+          
+          <form onSubmit={handleAddCycle} style={{ background: editingId ? 'var(--surface2)' : 'transparent', padding: editingId ? 12 : 0, borderRadius: 8 }}>
+            <label style={{ display: 'block', marginBottom: 8, fontSize: 13 }}>
+              {editingId ? 'Hindura umunsi wa mbere' : 'Umunsi wa mbere'}
+            </label>
+            <input type="date" required value={s} onChange={x => setS(x.target.value)} />
+            
+            <label style={{ display: 'block', marginBottom: 8, fontSize: 13 }}>
+              {editingId ? 'Hindura umunsi wa nyuma' : 'Umunsi wa nyuma (si itegeko)'}
+            </label>
+            <input type="date" value={e} onChange={x => setE(x.target.value)} />
+            
+            <button className="btn" style={{ marginTop: 8 }}>
+              {editingId ? 'Hindura amakuru' : 'Bika imihango'}
+            </button>
+            {err && <p style={{ color: 'red', fontSize: 13, marginTop: 8 }}>{err}</p>}
+          </form>
+
+          {/* HISTORY WITH EDIT BUTTONS */}
+          {cycles.length > 0 && (
+            <>
+              <h4 style={{ marginTop: 24, marginBottom: 12 }}>Amateka</h4>
+              {cycles.map(r => (
+                <div className="row" key={r.id} style={{ padding: '12px 0', borderBottom: '1px solid var(--border)' }}>
+                  <div>
+                    <b style={{ fontSize: 14 }}>{fdRw(r.start_date)}</b>
+                    <p className="mu" style={{ margin: 0, fontSize: 12 }}>
+                      Kugeza {r.end_date ? fdRw(r.end_date) : 'ikomeje'}
+                    </p>
+                  </div>
+                  <div style={{ display: 'flex', gap: 8 }}>
+                    {/* EDIT BUTTON */}
+                    <button 
+                      onClick={() => handleEditClick(r)} 
+                      style={{ background: 'transparent', border: '1px solid var(--border)', borderRadius: 6, padding: '4px 8px', cursor: 'pointer' }}
+                    >
+                      ✏️
+                    </button>
+                    {/* DELETE BUTTON */}
+                    <button 
+                      className="btn sm" 
+                      style={{ width: 'auto', background: 'transparent', color: 'red', padding: 6, border: '1px solid var(--border)', borderRadius: 6 }} 
+                      onClick={() => handleDeleteCycle(r.id)}
+                    >
+                      <Ico name="trash" size={16} />
+                    </button>
+                  </div>
+                </div>
+              ))}
+            </>
+          )}
+        </div>
+      )}
+
       {user.email === ADMIN_EMAIL && (
         <div className="card" style={{ border: '2px solid var(--accent)', background: 'var(--surface2)' }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: 12, marginBottom: 12 }}>
             <Ico name="user" size={24} style={{ color: 'var(--accent)' }} />
             <h3 style={{ margin: 0, color: 'var(--accent)' }}>Admin Access</h3>
           </div>
-          <p className="mu" style={{ fontSize: 13 }}>Gucunga abaganga, abaforomo n'abajyanama b'ubuzima.</p>
           <button className="btn" onClick={() => go('admin')} style={{ marginTop: 8 }}>
             Fungura Admin Dashboard
           </button>
