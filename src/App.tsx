@@ -8,35 +8,55 @@ import Profile from './components/Profile'
 import BottomNav from './components/BottomNav'
 import Auth from './components/Auth'
 import CycleTracker from './components/CycleTracker'
+import AdminDashboard from './components/AdminDashboard'
 import SplashScreen from './components/SplashScreen' 
 import './theme.css'
 
 export default function App() {
   const [tab, setTab] = useState<Tab>('home')
   const [session, setSession] = useState<any>(null)
-  
-  // Splash & Loading states
   const [showSplash, setShowSplash] = useState(true)
   const [loadingAuth, setLoadingAuth] = useState(true)
 
   useEffect(() => {
     supabase.auth.getSession().then(({ data }) => {
-      setSession(data.session)
+      const currentSession = data.session
+      setSession(currentSession)
+      
+      // Auto-route Admins and Professionals to the Admin Dashboard on login
+      if (currentSession) {
+        const role = currentSession.user?.user_metadata?.role
+        const isPro = ['nurse', 'midwife', 'doctor'].includes(role)
+        const isAdmin = currentSession.user?.email === 'imheritier9@gmail.com'
+        
+        if (isPro || isAdmin) {
+          setTab('admin')
+        }
+      }
+      
       setLoadingAuth(false)
     })
-    const { data: authListener } = supabase.auth.onAuthStateChange((_event, session) => setSession(session))
+    
+    const { data: authListener } = supabase.auth.onAuthStateChange((_event, session) => {
+      setSession(session)
+      if (!session) setTab('home')
+    })
     return () => authListener.subscription.unsubscribe()
   }, [])
 
-  // Show Splash Screen while animation is running OR auth is loading
   if (showSplash || loadingAuth) {
     return <SplashScreen onFinish={() => setShowSplash(false)} />
   }
 
   if (!session) {
+    return <div className="app-shell"><Auth /></div>
+  }
+
+  // Render Admin Dashboard cleanly (without bottom nav) so they focus on approving
+  if (tab === 'admin') {
     return (
       <div className="app-shell">
-        <Auth />
+        <AdminDashboard goBack={() => setTab('home')} />
       </div>
     )
   }

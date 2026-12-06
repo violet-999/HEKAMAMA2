@@ -2,57 +2,91 @@ import { useEffect, useState } from 'react'
 import { supabase } from '../lib/supabase'
 import { Ico } from './Icons'
 
-type Pro = { id: string, name: string, occupation: string, phone: string, photo_url: string, status: string }
+type Pro = { id: string, name: string, occupation: string, phone: string, photo_url: string, status?: string }
 
-export default function AdminDashboard() {
+// Add goBack prop
+export default function AdminDashboard({ goBack }: { goBack: () => void }) {
   const [pros, setPros] = useState<Pro[]>([])
   const [loading, setLoading] = useState(true)
+  const [errorMsg, setErrorMsg] = useState('')
 
   const load = async () => {
-    const { data } = await supabase.from('professionals').select('*').order('created_at', { ascending: false })
-    if (data) setPros(data)
-    setLoading(false)
+    try {
+      setLoading(true)
+      setErrorMsg('')
+      const { data, error } = await supabase.from('professionals').select('*').order('created_at', { ascending: false })
+      if (error) throw error
+      if (data) setPros(data)
+    } catch (err: any) {
+      console.error("Dashboard Error:", err)
+      setErrorMsg(err.message || 'Habaye ikibazo mu kubona abaganga.')
+    } finally {
+      setLoading(false)
+    }
   }
 
   useEffect(() => { load() }, [])
 
   const handleApprove = async (id: string) => {
-    await supabase.from('professionals').update({ status: 'approved' }).eq('id', id)
-    load()
+    try {
+      await supabase.from('professionals').update({ status: 'approved' }).eq('id', id)
+      load()
+    } catch (err) {
+      alert('Ntibyakunze. Reba niba column "status" ibaho muri Supabase.')
+    }
   }
 
   const handleDelete = async (id: string) => {
-    if (!confirm('Are you sure you want to remove this professional?')) return
+    if (!confirm('Urifuza gusiba uyu muganga?')) return
     await supabase.from('professionals').delete().eq('id', id)
     load()
   }
 
-  const pendingPros = pros.filter(p => p.status === 'pending' || !p.status)
+  const pendingPros = pros.filter(p => !p.status || p.status === 'pending')
   const approvedPros = pros.filter(p => p.status === 'approved')
 
   return (
     <div className="card">
       <div className="row" style={{ marginBottom: 16 }}>
-        <h2 style={{ margin: 0 }}>Admin Dashboard</h2>
-        <button onClick={() => window.location.reload()} style={{ background: 'transparent', border: 0, color: 'var(--accent)', cursor: 'pointer', fontWeight: 'bold' }}>
-          ← Subira
+        {/* Changed to use the goBack function */}
+        <button 
+          onClick={goBack} 
+          style={{ background: 'transparent', border: 0, color: 'var(--accent)', cursor: 'pointer', fontWeight: 'bold', display: 'flex', alignItems: 'center', gap: 4 }}
+        >
+          ← Subira Ahabanza
+        </button>
+        <button 
+          onClick={() => supabase.auth.signOut()} 
+          style={{ background: 'var(--surface2)', color: 'red', border: 0, padding: '6px 12px', borderRadius: 8, fontWeight: 'bold', fontSize: 12 }}
+        >
+          Sohoka (Sign Out)
         </button>
       </div>
 
+      <h2 style={{ marginBottom: 16 }}>Admin Dashboard</h2>
+
+      {errorMsg && (
+        <div style={{ background: '#fee2e2', color: '#991b1b', padding: 12, borderRadius: 8, marginBottom: 16, fontSize: 13 }}>
+          <b>Error:</b> {errorMsg}
+        </div>
+      )}
+
+      {loading && <p className="mu">Turashakisha abakozi...</p>}
+
       {/* PENDING APPROVALS */}
-      {pendingPros.length > 0 && (
+      {!loading && pendingPros.length > 0 && (
         <>
           <h3 style={{ color: 'orange' }}>Abategereje kwemezwa ({pendingPros.length})</h3>
           {pendingPros.map(p => (
-            <div key={p.id} style={{ background: '#fff3cd', padding: 12, borderRadius: 8, marginBottom: 12, border: '1px solid #ffeeba' }}>
+            <div key={p.id} style={{ background: 'var(--surface2)', padding: 12, borderRadius: 8, marginBottom: 12, border: '1px solid var(--border)' }}>
               <div className="row">
                 <div>
-                  <b>{p.name}</b> <span style={{ fontSize: 12, color: '#856404' }}>({p.occupation})</span><br />
+                  <b>{p.name}</b> <span style={{ fontSize: 12, color: 'var(--muted)' }}>({p.occupation})</span><br />
                   <small>{p.phone}</small>
                 </div>
                 <div style={{ display: 'flex', gap: 8 }}>
-                  <button onClick={() => handleApprove(p.id)} style={{ background: 'green', color: 'white', border: 0, padding: '6px 12px', borderRadius: 6, fontWeight: 'bold' }}>Emeza</button>
-                  <button onClick={() => handleDelete(p.id)} style={{ background: 'red', color: 'white', border: 0, padding: '6px 12px', borderRadius: 6 }}><Ico name="trash" size={16} /></button>
+                  <button onClick={() => handleApprove(p.id)} style={{ background: '#10b981', color: 'white', border: 0, padding: '6px 12px', borderRadius: 6, fontWeight: 'bold' }}>Emeza</button>
+                  <button onClick={() => handleDelete(p.id)} style={{ background: '#ef4444', color: 'white', border: 0, padding: '6px 12px', borderRadius: 6 }}><Ico name="trash" size={16} /></button>
                 </div>
               </div>
             </div>
@@ -62,6 +96,8 @@ export default function AdminDashboard() {
       )}
 
       <h3>Abaganga bemejwe ({approvedPros.length})</h3>
+      {!loading && approvedPros.length === 0 && <p className="mu">Nta baganga bemejwe baraza.</p>}
+      
       {approvedPros.map(p => (
         <div className="row" key={p.id} style={{ padding: '12px 0', borderBottom: '1px solid var(--border)' }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
