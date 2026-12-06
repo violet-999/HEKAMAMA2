@@ -9,7 +9,6 @@ export default function AdminDashboard({ goBack }: { goBack: () => void }) {
   const [loading, setLoading] = useState(true)
   const [errorMsg, setErrorMsg] = useState('')
   
-  // Manual Add State
   const [showAddForm, setShowAddForm] = useState(false)
   const [newName, setNewName] = useState('')
   const [newRole, setNewRole] = useState('nurse')
@@ -18,12 +17,13 @@ export default function AdminDashboard({ goBack }: { goBack: () => void }) {
   const [adding, setAdding] = useState(false)
 
   useEffect(() => {
-    // 🛡️ SECURITY CHECK: If not admin, immediately go back to Home
+    // 🛡️ SECURITY CHECK: If not admin, kick them out instantly
     supabase.auth.getUser().then(({ data }) => {
       if (data.user?.email === 'imheritier9@gmail.com') {
-        load() // Load data if Admin
+        load()
       } else {
-        goBack() // INSTANTLY REDIRECTS TO HOME. No error message shown.
+        // Hard redirect back to home. No error message shown.
+        window.location.href = '/' 
       }
     })
   }, [])
@@ -96,6 +96,8 @@ export default function AdminDashboard({ goBack }: { goBack: () => void }) {
       setAdding(false)
     }
   }
+
+  if (loading) return <p className="mu" style={{ textAlign: 'center', padding: 40 }}>Turashakisha...</p>
 
   const pendingPros = pros.filter(p => !p.status || p.status === 'pending')
   const approvedPros = pros.filter(p => p.status === 'approved')
