@@ -32,6 +32,13 @@ export default function HomeService() {
       if (data) setPros(data)
     })
   }, [])
+  // Inside the useEffect that fetches professionals:
+useEffect(() => {
+  // ONLY fetch approved professionals for the public swiper
+  supabase.from('professionals').select('*').eq('status', 'approved').then(({ data }) => {
+    if (data) setPros(data)
+  })
+}, [])
 
   const requestLocation = () => {
     if (!navigator.geolocation) {
