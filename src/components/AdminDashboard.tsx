@@ -4,22 +4,27 @@ import { Ico } from './Icons'
 
 type Pro = { id: string, name: string, occupation: string, phone: string, photo_url: string, status?: string }
 
-// Add goBack prop
 export default function AdminDashboard({ goBack }: { goBack: () => void }) {
   const [pros, setPros] = useState<Pro[]>([])
   const [loading, setLoading] = useState(true)
   const [errorMsg, setErrorMsg] = useState('')
+  
+  // Manual Add State
+  const [showAddForm, setShowAddForm] = useState(false)
+  const [newName, setNewName] = useState('')
+  const [newRole, setNewRole] = useState('nurse')
+  const [newPhone, setNewPhone] = useState('')
+  const [newFile, setNewFile] = useState<File | null>(null) // Photo state
+  const [adding, setAdding] = useState(false)
 
   const load = async () => {
     try {
       setLoading(true)
-      setErrorMsg('')
       const { data, error } = await supabase.from('professionals').select('*').order('created_at', { ascending: false })
       if (error) throw error
       if (data) setPros(data)
     } catch (err: any) {
-      console.error("Dashboard Error:", err)
-      setErrorMsg(err.message || 'Habaye ikibazo mu kubona abaganga.')
+      setErrorMsg(err.message)
     } finally {
       setLoading(false)
     }
@@ -27,13 +32,46 @@ export default function AdminDashboard({ goBack }: { goBack: () => void }) {
 
   useEffect(() => { load() }, [])
 
-  const handleApprove = async (id: string) => {
+  const handleManualAdd = async (e: React.FormEvent) => {
+    e.preventDefault()
+    setAdding(true)
     try {
-      await supabase.from('professionals').update({ status: 'approved' }).eq('id', id)
+      let photo_url = 'https://via.placeholder.com/80'
+
+      // Upload photo if selected
+      if (newFile) {
+        const fileExt = newFile.name.split('.').pop()
+        const fileName = `${Date.now()}.${fileExt}`
+        const { error: uploadError } = await supabase.storage.from('avatars').upload(fileName, newFile)
+        if (uploadError) throw new Error(uploadError.message)
+        
+        const { data } = supabase.storage.from('avatars').getPublicUrl(fileName)
+        photo_url = data.publicUrl
+      }
+
+      // Insert into database
+      const { error } = await supabase.from('professionals').insert({
+        name: newName,
+        occupation: newRole,
+        phone: newPhone,
+        status: 'approved', // Auto-approve if Admin adds them
+        photo_url: photo_url
+      })
+      
+      if (error) throw error
+      
+      setNewName(''); setNewPhone(''); setNewFile(null); setShowAddForm(false)
       load()
-    } catch (err) {
-      alert('Ntibyakunze. Reba niba column "status" ibaho muri Supabase.')
+    } catch (err: any) {
+      alert('Error: ' + err.message)
+    } finally {
+      setAdding(false)
     }
+  }
+
+  const handleApprove = async (id: string) => {
+    await supabase.from('professionals').update({ status: 'approved' }).eq('id', id)
+    load()
   }
 
   const handleDelete = async (id: string) => {
@@ -48,41 +86,65 @@ export default function AdminDashboard({ goBack }: { goBack: () => void }) {
   return (
     <div className="card">
       <div className="row" style={{ marginBottom: 16 }}>
-        {/* Changed to use the goBack function */}
-        <button 
-          onClick={goBack} 
-          style={{ background: 'transparent', border: 0, color: 'var(--accent)', cursor: 'pointer', fontWeight: 'bold', display: 'flex', alignItems: 'center', gap: 4 }}
-        >
+        <button onClick={goBack} style={{ background: 'transparent', border: 0, color: 'var(--accent)', cursor: 'pointer', fontWeight: 'bold' }}>
           ← Subira Ahabanza
         </button>
-        <button 
-          onClick={() => supabase.auth.signOut()} 
-          style={{ background: 'var(--surface2)', color: 'red', border: 0, padding: '6px 12px', borderRadius: 8, fontWeight: 'bold', fontSize: 12 }}
-        >
-          Sohoka (Sign Out)
+        <button onClick={() => supabase.auth.signOut()} style={{ background: 'var(--surface2)', color: 'red', border: 0, padding: '6px 12px', borderRadius: 8, fontWeight: 'bold', fontSize: 12 }}>
+          Sohoka
         </button>
       </div>
 
-      <h2 style={{ marginBottom: 16 }}>Admin Dashboard</h2>
+      <div className="row" style={{ marginBottom: 16 }}>
+        <h2 style={{ margin: 0 }}>Admin Dashboard</h2>
+        <button onClick={() => setShowAddForm(!showAddForm)} style={{ background: 'var(--accent)', color: 'white', border: 0, padding: '8px 12px', borderRadius: 8, fontWeight: 'bold' }}>
+          {showAddForm ? 'Funga' : '+ Ongeraho'}
+        </button>
+      </div>
 
-      {errorMsg && (
-        <div style={{ background: '#fee2e2', color: '#991b1b', padding: 12, borderRadius: 8, marginBottom: 16, fontSize: 13 }}>
-          <b>Error:</b> {errorMsg}
-        </div>
+      {/* MANUAL ADD FORM */}
+      {showAddForm && (
+        <form onSubmit={handleManualAdd} style={{ background: 'var(--surface2)', padding: 16, borderRadius: 12, marginBottom: 20 }}>
+          <h4 style={{ margin: '0 0 12px 0' }}>Ongeraho Umuganga</h4>
+          <input required placeholder="Izina" value={newName} onChange={e => setNewName(e.target.value)} style={{ marginBottom: 8 }} />
+          
+          <select value={newRole} onChange={e => setNewRole(e.target.value)} style={{ marginBottom: 8 }}>
+            <option value="nurse">Nurse (Infermiye)</option>
+            <option value="midwife">Midwife (Umuforomo w'inda)</option>
+            <option value="doctor">Doctor (Muganga)</option>
+          </select>
+          
+          <input required placeholder="Telefoni (078...)" value={newPhone} onChange={e => setNewPhone(e.target.value)} style={{ marginBottom: 8 }} />
+          
+          {/* PHOTO UPLOAD FOR MANUAL ADD */}
+          <label style={{ display: 'block', marginBottom: 8, fontSize: 13 }}>Ifoto (Profile Picture)</label>
+          <input type="file" accept="image/*" onChange={e => setNewFile(e.target.files?.[0] || null)} style={{ border: 'none', background: 'transparent', padding: 0, marginBottom: 12 }} />
+          
+          <button type="submit" className="btn" disabled={adding} style={{ padding: 10 }}>
+            {adding ? 'Turashyiraho...' : 'Ongeraho mu bakozi'}
+          </button>
+        </form>
       )}
 
-      {loading && <p className="mu">Turashakisha abakozi...</p>}
+      {errorMsg && <div style={{ background: '#fee2e2', color: '#991b1b', padding: 12, borderRadius: 8, marginBottom: 16, fontSize: 13 }}>{errorMsg}</div>}
 
       {/* PENDING APPROVALS */}
-      {!loading && pendingPros.length > 0 && (
+      {pendingPros.length > 0 && (
         <>
           <h3 style={{ color: 'orange' }}>Abategereje kwemezwa ({pendingPros.length})</h3>
           {pendingPros.map(p => (
             <div key={p.id} style={{ background: 'var(--surface2)', padding: 12, borderRadius: 8, marginBottom: 12, border: '1px solid var(--border)' }}>
               <div className="row">
-                <div>
-                  <b>{p.name}</b> <span style={{ fontSize: 12, color: 'var(--muted)' }}>({p.occupation})</span><br />
-                  <small>{p.phone}</small>
+                <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
+                  {/* SHOW PHOTO BEFORE APPROVING */}
+                  <img 
+                    src={p.photo_url || 'https://via.placeholder.com/40'} 
+                    alt="" 
+                    style={{ width: 44, height: 44, borderRadius: '50%', objectFit: 'cover' }} 
+                  />
+                  <div>
+                    <b>{p.name}</b> <span style={{ fontSize: 12, color: 'var(--muted)' }}>({p.occupation})</span><br />
+                    <small>{p.phone}</small>
+                  </div>
                 </div>
                 <div style={{ display: 'flex', gap: 8 }}>
                   <button onClick={() => handleApprove(p.id)} style={{ background: '#10b981', color: 'white', border: 0, padding: '6px 12px', borderRadius: 6, fontWeight: 'bold' }}>Emeza</button>
