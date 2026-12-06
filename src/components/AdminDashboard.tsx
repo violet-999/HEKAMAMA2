@@ -9,12 +9,28 @@ export default function AdminDashboard({ goBack }: { goBack: () => void }) {
   const [loading, setLoading] = useState(true)
   const [errorMsg, setErrorMsg] = useState('')
   
+  // 🛡️ STRICT ADMIN CHECK
+  const [isAdmin, setIsAdmin] = useState(false)
+  
   const [showAddForm, setShowAddForm] = useState(false)
   const [newName, setNewName] = useState('')
   const [newRole, setNewRole] = useState('nurse')
   const [newPhone, setNewPhone] = useState('')
   const [newFile, setNewFile] = useState<File | null>(null)
   const [adding, setAdding] = useState(false)
+
+  useEffect(() => {
+    // 1. Verify Admin Access FIRST
+    supabase.auth.getUser().then(({ data }) => {
+      if (data.user?.email === 'imheritier9@gmail.com') {
+        setIsAdmin(true)
+        load()
+      } else {
+        setIsAdmin(false)
+        setLoading(false)
+      }
+    })
+  }, [])
 
   const load = async () => {
     try {
@@ -29,22 +45,25 @@ export default function AdminDashboard({ goBack }: { goBack: () => void }) {
     }
   }
 
-  useEffect(() => { load() }, [])
-
   const handleApprove = async (id: string) => {
     try {
       const { error } = await supabase.from('professionals').update({ status: 'approved' }).eq('id', id)
       if (error) throw error
-      load() // Refresh list
+      load()
     } catch (err: any) {
-      alert('Kubona ikibazo: ' + err.message)
+      alert('Error: ' + err.message)
     }
   }
 
   const handleDelete = async (id: string) => {
     if (!confirm('Urifuza gusiba uyu muganga?')) return
-    await supabase.from('professionals').delete().eq('id', id)
-    load()
+    try {
+      const { error } = await supabase.from('professionals').delete().eq('id', id)
+      if (error) throw error
+      load()
+    } catch (err: any) {
+      alert('Error: ' + err.message)
+    }
   }
 
   const handleManualAdd = async (e: React.FormEvent) => {
@@ -82,6 +101,17 @@ export default function AdminDashboard({ goBack }: { goBack: () => void }) {
     }
   }
 
+  // 🛑 IF NOT ADMIN, BLOCK THE SCREEN ENTIRELY
+  if (!isAdmin) {
+    return (
+      <div className="card" style={{ textAlign: 'center', padding: 40, marginTop: 40 }}>
+        <h2 style={{ color: 'red' }}>Access Denied (Ntibyemewe)</h2>
+        <p className="mu" style={{ marginTop: 12 }}>Iyi paji ni iy'ubuyobozi gusa. Ntabwo ufite uburenganzira bwo kuyireba.</p>
+        <button onClick={goBack} className="btn" style={{ marginTop: 24 }}>Subira Ahabanza</button>
+      </div>
+    )
+  }
+
   const pendingPros = pros.filter(p => !p.status || p.status === 'pending')
   const approvedPros = pros.filter(p => p.status === 'approved')
 
@@ -113,10 +143,8 @@ export default function AdminDashboard({ goBack }: { goBack: () => void }) {
             <option value="doctor">Doctor (Muganga)</option>
           </select>
           <input required placeholder="Telefoni (078...)" value={newPhone} onChange={e => setNewPhone(e.target.value)} style={{ marginBottom: 8 }} />
-          
           <label style={{ display: 'block', marginBottom: 8, fontSize: 13 }}>Ifoto (Profile Picture)</label>
           <input type="file" accept="image/*" onChange={e => setNewFile(e.target.files?.[0] || null)} style={{ border: 'none', background: 'transparent', padding: 0, marginBottom: 12 }} />
-          
           <button type="submit" className="btn" disabled={adding} style={{ padding: 10 }}>
             {adding ? 'Turashyiraho...' : 'Ongeraho mu bakozi'}
           </button>
