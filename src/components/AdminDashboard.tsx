@@ -18,12 +18,12 @@ export default function AdminDashboard({ goBack }: { goBack: () => void }) {
   const [adding, setAdding] = useState(false)
 
   useEffect(() => {
-    // 🛡️ SECURITY CHECK
+    // 🛡️ SECURITY CHECK: If not admin, immediately go back to Home
     supabase.auth.getUser().then(({ data }) => {
       if (data.user?.email === 'imheritier9@gmail.com') {
         load() // Load data if Admin
       } else {
-        goBack() // INSTANTLY REDIRECT TO HOME IF NOT ADMIN (No Access Denied screen)
+        goBack() // INSTANTLY REDIRECTS TO HOME. No error message shown.
       }
     })
   }, [])
@@ -74,7 +74,7 @@ export default function AdminDashboard({ goBack }: { goBack: () => void }) {
         const { error: uploadError } = await supabase.storage.from('avatars').upload(fileName, newFile)
         if (uploadError) throw new Error(uploadError.message)
         
-        const { data } = supabase.storage.from('avatars').getPublicUrl(fileName)
+        const { data } = await supabase.storage.from('avatars').getPublicUrl(fileName)
         photo_url = data.publicUrl
       }
 
