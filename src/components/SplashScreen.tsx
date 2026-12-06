@@ -2,10 +2,10 @@ import { useEffect } from 'react'
 
 export default function SplashScreen({ onFinish }: { onFinish: () => void }) {
   useEffect(() => {
-    // Wait for 3.5 seconds, then tell the app to load
+    // Show the logo for 3 seconds
     const timer = setTimeout(() => {
       onFinish()
-    }, 3500)
+    }, 3000)
 
     return () => clearTimeout(timer)
   }, [onFinish])

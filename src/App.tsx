@@ -8,46 +8,30 @@ import Profile from './components/Profile'
 import BottomNav from './components/BottomNav'
 import Auth from './components/Auth'
 import CycleTracker from './components/CycleTracker'
+import SplashScreen from './components/SplashScreen' 
 import './theme.css'
-
-// 'bp' (Inda) is removed
-const TAB_ORDER: Tab[] = ['home', 'trk', 'ai', 'svc', 'learn']
 
 export default function App() {
   const [tab, setTab] = useState<Tab>('home')
   const [session, setSession] = useState<any>(null)
-  const [loading, setLoading] = useState(true)
-
-  const [touchStart, setTouchStart] = useState<number | null>(null)
-  const [touchEnd, setTouchEnd] = useState<number | null>(null)
-  const minSwipeDistance = 60
-
-  const onTouchStart = (e: React.TouchEvent) => {
-    setTouchEnd(null)
-    setTouchStart(e.targetTouches[0].clientX)
-  }
-  const onTouchMove = (e: React.TouchEvent) => setTouchEnd(e.targetTouches[0].clientX)
-  const onTouchEnd = () => {
-    if (!touchStart || !touchEnd) return
-    const distance = touchStart - touchEnd
-    const isLeftSwipe = distance > minSwipeDistance
-    const isRightSwipe = distance < -minSwipeDistance
-
-    const currentIndex = TAB_ORDER.indexOf(tab)
-    if (isLeftSwipe && currentIndex < TAB_ORDER.length - 1) setTab(TAB_ORDER[currentIndex + 1])
-    if (isRightSwipe && currentIndex > 0) setTab(TAB_ORDER[currentIndex - 1])
-  }
+  
+  // Splash & Loading states
+  const [showSplash, setShowSplash] = useState(true)
+  const [loadingAuth, setLoadingAuth] = useState(true)
 
   useEffect(() => {
     supabase.auth.getSession().then(({ data }) => {
       setSession(data.session)
-      setLoading(false)
+      setLoadingAuth(false)
     })
     const { data: authListener } = supabase.auth.onAuthStateChange((_event, session) => setSession(session))
     return () => authListener.subscription.unsubscribe()
   }, [])
 
-  if (loading) return <div style={{ padding: 40, textAlign: 'center', color: 'var(--text-dark)' }}>Turacyakira...</div>
+  // Show Splash Screen while animation is running OR auth is loading
+  if (showSplash || loadingAuth) {
+    return <SplashScreen onFinish={() => setShowSplash(false)} />
+  }
 
   if (!session) {
     return (
@@ -58,12 +42,7 @@ export default function App() {
   }
 
   return (
-    <div 
-      className="app-shell"
-      onTouchStart={onTouchStart}
-      onTouchMove={onTouchMove}
-      onTouchEnd={onTouchEnd}
-    >
+    <div className="app-shell">
       {tab === 'home'    && <Home go={setTab} />}
       {tab === 'ai'      && <Assistant />}
       {tab === 'trk'     && <CycleTracker />}
