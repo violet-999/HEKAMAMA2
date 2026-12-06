@@ -4,13 +4,13 @@ import ThemeToggle from './ThemeToggle'
 import { todayTip } from '../lib/education'
 import { supabase } from '../lib/supabase'
 
+// Removed 'bp'
+export type Tab = 'home' | 'ai' | 'trk' | 'learn' | 'svc' | 'me' | 'admin'
 
-export type Tab = 'home' | 'ai' | 'trk' | 'bp' | 'learn' | 'svc' | 'me'| 'admin'
-
+// Removed 'Umuvuduko' (Inda) from the service list
 const SVC: [string, string, string, Tab][] = [
   ['couple', 'Umufasha', 'Baza icyo ushaka', 'ai'],
   ['barbie', 'Imihango', 'Kurikirana uruzinduko', 'trk'],
-  ['health', 'Umuvuduko', "W'amaraso", 'bp'],
   ['book',   'Kwiga',    'Inyigisho z’ubuzima', 'learn'],
   ['moto',   'Serivisi', 'Zo mu rugo', 'svc'],
 ]
@@ -19,13 +19,15 @@ export default function Home({ go }: { go: (t: Tab) => void }) {
   const tip = todayTip()
   const [role, setRole] = useState<string>('')
   const [cycleDay, setCycleDay] = useState<number>(0)
+  const [initial, setInitial] = useState<string>('M')
 
   useEffect(() => {
     supabase.auth.getUser().then(({ data }) => {
       const userRole = data.user?.user_metadata?.role || 'girl'
+      const userName = data.user?.user_metadata?.display_name || 'Mubyeyi'
       setRole(userRole)
+      setInitial(userName.charAt(0).toUpperCase())
 
-      // If girl, fetch last cycle to calculate progression
       if (userRole === 'girl') {
         supabase.from('cycle_logs')
           .select('start_date')
@@ -36,25 +38,50 @@ export default function Home({ go }: { go: (t: Tab) => void }) {
               const start = new Date(logs[0].start_date)
               const now = new Date()
               const diffDays = Math.floor((now.getTime() - start.getTime()) / (1000 * 3600 * 24))
-              setCycleDay(diffDays > 28 ? 1 : diffDays + 1) // Reset if passed 28 days
+              setCycleDay(diffDays > 28 ? 1 : diffDays + 1)
             }
           })
       }
     })
   }, [])
 
-  // SVG Circle Math
   const radius = 40
   const circumference = 2 * Math.PI * radius
   const strokeDashoffset = circumference - (cycleDay / 28) * circumference
 
   return (
     <>
+      {/* Header with Profile Initial on Top Left */}
       <div className="row" style={{ justifyContent: 'space-between', alignItems: 'flex-start' }}>
-        <div>
-          <p className="mu" style={{ fontSize: 18, margin: '8px 0 0' }}>Mwaramutse,</p>
-          <h1>Ita ku<br /><b>buzima bwawe.</b></h1>
+        
+        {/* Top Left Corner */}
+        <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
+          <button 
+            onClick={() => go('me')} 
+            style={{ 
+              background: 'var(--surface)', 
+              border: '1px solid var(--border)', 
+              color: 'var(--accent)', 
+              borderRadius: '50%', 
+              width: 44, 
+              height: 44, 
+              display: 'flex', 
+              alignItems: 'center', 
+              justifyContent: 'center', 
+              fontWeight: '800', 
+              fontSize: 18,
+              boxShadow: '0 4px 12px rgba(0,0,0,0.05)'
+            }}
+          >
+            {initial}
+          </button>
+          <div>
+            <p className="mu" style={{ fontSize: 14, margin: 0 }}>Mwaramutse,</p>
+            <h2 style={{ fontSize: 20, margin: 0 }}>Ita ku buzima</h2>
+          </div>
         </div>
+
+        {/* Top Right Corner */}
         <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-end', gap: 6 }}>
           <ThemeToggle />
           <span style={{ fontSize: 44 }}>👩🏾‍⚕️</span>
@@ -66,7 +93,6 @@ export default function Home({ go }: { go: (t: Tab) => void }) {
         <input placeholder="Baza cyangwa ushake ingingo y’ubuzima…" style={{ border: 0, background: 'transparent', margin: 0, paddingLeft: 10 }} aria-label="Shakisha" onKeyDown={e => e.key === 'Enter' && go('ai')} />
       </label>
 
-      {/* ─── Role-Specific Trackers ─── */}
       {role === 'mother' && (
         <div className="card" style={{ background: 'var(--surface)', borderLeft: '4px solid var(--accent)' }}>
           <h3 style={{ margin: '0 0 8px 0' }}>Inda yawe (Trimester)</h3>
@@ -97,7 +123,6 @@ export default function Home({ go }: { go: (t: Tab) => void }) {
         </div>
       )}
 
-      {/* ─── Inyigisho y'umunsi ─── */}
       <section className="hero poster card" style={{ background: 'var(--accent)', color: 'white', borderRadius: 16, padding: 24, marginBottom: 20 }} aria-label="Inyigisho y’uyu munsi">
         <div className="em" style={{ marginBottom: 12 }}><Logo size={48} white /></div>
         <small className="poster-eyebrow" style={{ textTransform: 'uppercase', letterSpacing: 1, fontSize: 12, opacity: 0.9 }}>Inyigisho y’uyu munsi</small>
@@ -106,9 +131,9 @@ export default function Home({ go }: { go: (t: Tab) => void }) {
       </section>
 
       <div className="row" style={{ marginTop: 20 }}><h3>Serivisi zacu</h3></div>
-      <div className="svc" style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: 12 }}>
+      <div className="svc" style={{ display: 'grid', gridTemplateColumns: 'repeat(2, 1fr)', gap: 12 }}>
         {SVC.map(([i, t, s, g]) => (
-          <button key={t} onClick={() => go(g)} style={{ background: 'var(--surface)', border: '1px solid var(--border)', borderRadius: 12, padding: 16, display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 8, cursor: 'pointer', color: 'inherit' }}>
+          <button key={t} onClick={() => go(g)} style={{ background: 'var(--surface)', border: '1px solid var(--border)', borderRadius: 12, padding: 16, display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 8, color: 'inherit' }}>
             <i style={{ color: 'var(--accent)' }}><Ico name={i} size={34} /></i>
             <b style={{ fontSize: 13 }}>{t}</b><small className="mu" style={{ fontSize: 10, textAlign: 'center' }}>{s}</small>
           </button>
