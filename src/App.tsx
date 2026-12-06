@@ -13,7 +13,7 @@ import SplashScreen from './components/SplashScreen'
 import './theme.css'
 
 export default function App() {
-  // 1. Everyone starts on the Home page by default
+  // Every user starts on the home page
   const [tab, setTab] = useState<Tab>('home')
   const [session, setSession] = useState<any>(null)
   const [showSplash, setShowSplash] = useState(true)
@@ -41,7 +41,7 @@ export default function App() {
     return <div className="app-shell"><Auth /></div>
   }
 
-  // 2. Only show the Admin Dashboard if they explicitly click a button to go there
+  // ONLY show the Admin Dashboard if the user explicitly clicked the Admin button
   if (tab === 'admin') {
     return (
       <div className="app-shell">
@@ -50,7 +50,7 @@ export default function App() {
     )
   }
 
-  // 3. Otherwise, show the normal app with the Bottom Navigation
+  // Everyone else sees the normal app
   return (
     <div className="app-shell">
       {tab === 'home'    && <Home go={setTab} />}
