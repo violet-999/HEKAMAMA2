@@ -4,13 +4,12 @@ import ThemeToggle from './ThemeToggle'
 import { todayTip } from '../lib/education'
 import { supabase } from '../lib/supabase'
 
-// Removed 'bp'
-export type Tab = 'home' | 'ai' | 'trk' | 'learn' | 'svc' | 'me' | 'admin'
+export type Tab = 'home' | 'ai' | 'trk' | 'bp' | 'learn' | 'svc' | 'me' | 'admin'
 
-// Removed 'Umuvuduko' (Inda) from the service list
 const SVC: [string, string, string, Tab][] = [
   ['couple', 'Umufasha', 'Baza icyo ushaka', 'ai'],
-  ['barbie', 'Imihango', 'Kurikirana uruzinduko', 'trk'],
+  ['barbie', 'Imihango', 'Kurikirana ukwezi', 'trk'],
+  ['health', 'Umuvuduko', "W'amaraso", 'bp'],
   ['book',   'Kwiga',    'Inyigisho z’ubuzima', 'learn'],
   ['moto',   'Serivisi', 'Zo mu rugo', 'svc'],
 ]
@@ -18,15 +17,16 @@ const SVC: [string, string, string, Tab][] = [
 export default function Home({ go }: { go: (t: Tab) => void }) {
   const tip = todayTip()
   const [role, setRole] = useState<string>('')
-  const [cycleDay, setCycleDay] = useState<number>(0)
-  const [initial, setInitial] = useState<string>('M')
+  const [cycleDay, setCycleDay] = useState<number>(1)
+  const [initial, setInitial] = useState<string>('M') // Restored initial state
 
   useEffect(() => {
     supabase.auth.getUser().then(({ data }) => {
       const userRole = data.user?.user_metadata?.role || 'girl'
       const userName = data.user?.user_metadata?.display_name || 'Mubyeyi'
+      
       setRole(userRole)
-      setInitial(userName.charAt(0).toUpperCase())
+      setInitial(userName.charAt(0).toUpperCase()) // Set the first letter
 
       if (userRole === 'girl') {
         supabase.from('cycle_logs')
@@ -38,7 +38,12 @@ export default function Home({ go }: { go: (t: Tab) => void }) {
               const start = new Date(logs[0].start_date)
               const now = new Date()
               const diffDays = Math.floor((now.getTime() - start.getTime()) / (1000 * 3600 * 24))
-              setCycleDay(diffDays > 28 ? 1 : diffDays + 1)
+              
+              if (diffDays < 0 || diffDays > 28) {
+                setCycleDay(1)
+              } else {
+                setCycleDay(diffDays + 1)
+              }
             }
           })
       }
@@ -47,14 +52,15 @@ export default function Home({ go }: { go: (t: Tab) => void }) {
 
   const radius = 40
   const circumference = 2 * Math.PI * radius
-  const strokeDashoffset = circumference - (cycleDay / 28) * circumference
+  const safeCycleDay = Math.max(0, Math.min(cycleDay, 28))
+  const strokeDashoffset = circumference - (safeCycleDay / 28) * circumference
 
   return (
     <>
       {/* Header with Profile Initial on Top Left */}
       <div className="row" style={{ justifyContent: 'space-between', alignItems: 'flex-start' }}>
         
-        {/* Top Left Corner */}
+        {/* Left Side: Profile Button + Greeting */}
         <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
           <button 
             onClick={() => go('me')} 
@@ -81,7 +87,7 @@ export default function Home({ go }: { go: (t: Tab) => void }) {
           </div>
         </div>
 
-        {/* Top Right Corner */}
+        {/* Right Side: Theme Toggle + Emoji */}
         <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-end', gap: 6 }}>
           <ThemeToggle />
           <span style={{ fontSize: 44 }}>👩🏾‍⚕️</span>
@@ -117,8 +123,8 @@ export default function Home({ go }: { go: (t: Tab) => void }) {
             </div>
           </div>
           <div>
-            <h3 style={{ margin: '0 0 4px 0' }}>Uruzinduko rwawe</h3>
-            <p className="mu" style={{ fontSize: 13, margin: 0 }}>Urimo umunsi wa {cycleDay} w'uruzinduko rwawe.</p>
+            <h3 style={{ margin: '0 0 4px 0' }}>Ukwezi kwawe</h3>
+            <p className="mu" style={{ fontSize: 13, margin: 0 }}>Urimo umunsi wa {cycleDay} w'ukwezi kwawe.</p>
           </div>
         </div>
       )}
@@ -131,9 +137,9 @@ export default function Home({ go }: { go: (t: Tab) => void }) {
       </section>
 
       <div className="row" style={{ marginTop: 20 }}><h3>Serivisi zacu</h3></div>
-      <div className="svc" style={{ display: 'grid', gridTemplateColumns: 'repeat(2, 1fr)', gap: 12 }}>
+      <div className="svc" style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: 12 }}>
         {SVC.map(([i, t, s, g]) => (
-          <button key={t} onClick={() => go(g)} style={{ background: 'var(--surface)', border: '1px solid var(--border)', borderRadius: 12, padding: 16, display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 8, color: 'inherit' }}>
+          <button key={t} onClick={() => go(g)} style={{ background: 'var(--surface)', border: '1px solid var(--border)', borderRadius: 12, padding: 16, display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 8, cursor: 'pointer', color: 'inherit' }}>
             <i style={{ color: 'var(--accent)' }}><Ico name={i} size={34} /></i>
             <b style={{ fontSize: 13 }}>{t}</b><small className="mu" style={{ fontSize: 10, textAlign: 'center' }}>{s}</small>
           </button>

@@ -11,6 +11,7 @@ export default function HomeService() {
   const [selectedPro, setSelectedPro] = useState<Pro | null>(null)
   const [view, setView] = useState<Tab>('list')
   
+  // Form State for Visit
   const [name, setName] = useState('')
   const [phone, setPhone] = useState('')
   const [location, setLocation] = useState('')
@@ -18,13 +19,19 @@ export default function HomeService() {
   const [loading, setLoading] = useState(false)
   const [msg, setMsg] = useState('')
 
+  // Form State for Custom Message
+  const [customMsg, setCustomMsg] = useState('')
+  const [msgLoading, setMsgLoading] = useState(false)
+  const [msgStatus, setMsgStatus] = useState('')
+
+  // Geolocation State
   const [coords, setCoords] = useState<{ lat: number, lng: number } | null>(null)
   const [placeName, setPlaceName] = useState<string>('')
   const [locStatus, setLocStatus] = useState<'idle' | 'loading' | 'granted' | 'denied'>('idle')
   const [shareLoc, setShareLoc] = useState(false)
 
   useEffect(() => {
-    // FETCH ONLY APPROVED PROFESSIONALS
+    // ONLY fetch approved professionals
     supabase.from('professionals').select('*').eq('status', 'approved').then(({ data }) => {
       if (data) setPros(data)
     })
@@ -87,6 +94,7 @@ export default function HomeService() {
 
       if (error) throw error
 
+      // Trigger WhatsApp notification for visit
       supabase.functions.invoke('notify-new-order-whatsapp', { body: { requestId: order.id } })
 
       setMsg('Icyifuzo cyawe cyoherejwe! Tugiye kuguhamagara.')
@@ -98,12 +106,52 @@ export default function HomeService() {
     }
   }
 
+  // Handle custom message submission (WITH ERROR LOGGING)
+  const handleCustomMessage = async (e: React.FormEvent) => {
+    e.preventDefault()
+    setMsgLoading(true)
+    setMsgStatus('')
+
+    try {
+      const userId = await requireUserId()
+      if (!userId) throw new Error('Ugomba kwinjira mbere.')
+
+      const { data: { user } } = await supabase.auth.getUser()
+      const patientName = user?.user_metadata?.display_name || 'Unknown'
+
+      // 1. Save to database
+      const { error } = await supabase.from('custom_messages').insert({
+        user_id: userId,
+        patient_name: patientName,
+        message: customMsg
+      })
+
+      if (error) throw error
+
+      // 2. Trigger the Email Edge Function
+      const { data, error: fnError } = await supabase.functions.invoke('send-custom-email', {
+        body: { patientName, message: customMsg }
+      })
+
+      // Catch any errors from the Edge Function
+      if (fnError) throw new Error(`Email Error: ${fnError.message}`)
+      if (data && data.error) throw new Error(`Email Error: ${data.error}`)
+
+      setMsgStatus('Ubutumwa bwawe bwoherejwe neza! Tuzagusubiza vuba.')
+      setCustomMsg('')
+    } catch (err: any) {
+      console.error(err)
+      setMsgStatus('Habaye ikibazo: ' + err.message)
+    } finally {
+      setMsgLoading(false)
+    }
+  }
+
   if (view === 'form' && selectedPro) {
     return (
       <div className="card">
         <button onClick={() => setView('list')} style={{ background: 'none', border: 0, color: 'var(--accent)', cursor: 'pointer', marginBottom: 16, fontWeight: 'bold' }}>← Subira inyuma</button>
         <div style={{ textAlign: 'center', marginBottom: 20 }}>
-          {/* Displaying the image on the booking form too */}
           <img src={selectedPro.photo_url || 'https://via.placeholder.com/80'} alt="" style={{ width: 80, height: 80, borderRadius: '50%', objectFit: 'cover', margin: '0 auto', border: '3px solid var(--accent)' }} />
           <h2 style={{ margin: '8px 0 0' }}>Saba isura ya {selectedPro.name}</h2>
           <p className="mu">{selectedPro.occupation}</p>
@@ -150,18 +198,10 @@ export default function HomeService() {
         <p className="mu">Swinga ibumoso cyangwa iburyo uhitemo umuganga cyangwa umuforomo wifuza kuza iwawe.</p>
       </div>
 
-      {/* SWIPER: Displays the image from the database */}
       <div className="hide-scrollbar" style={{ display: 'flex', overflowX: 'auto', gap: 16, paddingBottom: 16, scrollSnapType: 'x mandatory' }}>
         {pros.map(p => (
           <div key={p.id} onClick={() => { setSelectedPro(p); setView('form'); }} style={{ minWidth: 200, background: 'var(--surface)', border: '1px solid var(--border)', borderRadius: 16, padding: 16, textAlign: 'center', cursor: 'pointer', scrollSnapAlign: 'start', boxShadow: '0 4px 12px rgba(0,0,0,0.05)' }}>
-            
-            {/* THE IMAGE PULLED FROM THE DATABASE */}
-            <img 
-              src={p.photo_url || 'https://via.placeholder.com/80'} 
-              alt={p.name} 
-              style={{ width: 80, height: 80, borderRadius: '50%', objectFit: 'cover', margin: '0 auto 12px', border: '3px solid var(--surface2)' }} 
-            />
-            
+            <img src={p.photo_url || 'https://via.placeholder.com/80'} alt={p.name} style={{ width: 80, height: 80, borderRadius: '50%', objectFit: 'cover', margin: '0 auto 12px', border: '3px solid var(--surface2)' }} />
             <b style={{ display: 'block', fontSize: 16 }}>{p.name}</b>
             <span style={{ fontSize: 12, color: 'var(--accent)', fontWeight: 'bold' }}>{p.occupation}</span>
           </div>
@@ -180,7 +220,7 @@ export default function HomeService() {
             {locStatus === 'denied' && <p style={{ marginTop: 12, color: 'red', fontSize: 13 }}>Wanze uruhushya rwo kumenya aho uri.</p>}
             
             {locStatus === 'granted' && coords && (
-              <div style={{ marginTop: 12, padding: 12, background: '#80dca0', color: '#166534', borderRadius: 8, fontSize: 13 }}>
+              <div style={{ marginTop: 12, padding: 12, background: '#dcfce7', color: '#166534', borderRadius: 8, fontSize: 13 }}>
                 ✅ <b>Aho uherereye habonetse:</b><br/>{placeName}
               </div>
             )}
@@ -188,6 +228,60 @@ export default function HomeService() {
           <span style={{ color: 'var(--accent)', padding: 8 }}><Ico name="search" size={28} /></span>
         </div>
       </div>
+
+      {/* CUSTOM MESSAGE SECTION */}
+      <div className="card" style={{ marginTop: 16 }}>
+        <h3>Andikira HekaMama</h3>
+        <p className="mu" style={{ fontSize: 13, marginBottom: 12 }}>Ufite ikibazo cyangwa ubutumwa bwihariye? Bandikira hano, tuzagusubiza ku imeyili.</p>
+        
+        <form onSubmit={handleCustomMessage}>
+          <textarea 
+            required
+            placeholder="Andika ubutumwa bwawe hano wibuke nimero ya telephone yawe..."
+            value={customMsg}
+            onChange={(e) => setCustomMsg(e.target.value)}
+            style={{ width: '100%', padding: 12, borderRadius: 8, border: '1px solid var(--border)', background: 'var(--surface2)', color: 'var(--text-dark)', minHeight: 100, fontFamily: 'inherit', resize: 'vertical' }}
+          />
+          <button className="btn" disabled={msgLoading} style={{ marginTop: 12 }}>
+            {msgLoading ? 'Kohereza...' : 'Ohereza Ubutumwa'}
+          </button>
+          
+          {/* Status message (Success or Error) */}
+          {msgStatus && (
+            <p style={{ color: msgStatus.includes('neza') ? 'green' : 'red', marginTop: 12, fontSize: 14, fontWeight: 'bold', lineHeight: 1.4 }}>
+              {msgStatus}
+            </p>
+          )}
+        </form>
+      </div>
+
+      {/* WHATSAPP BUTTON */}
+      <a 
+        href="https://wa.me/message/72X6SKONRAIPJ1" 
+        target="_blank" 
+        rel="noopener noreferrer"
+        className="btn"
+        style={{ 
+          display: 'flex', 
+          alignItems: 'center', 
+          justifyContent: 'center', 
+          gap: 10, 
+          background: '#25D366', 
+          color: 'white',
+          textDecoration: 'none',
+          marginTop: 16,
+          marginBottom: 20,
+          padding: '16px',
+          borderRadius: 'var(--radius-md)',
+          fontWeight: 'bold',
+          fontSize: 16
+        }}
+      >
+        <svg viewBox="0 0 32 32" width="24" height="24" fill="currentColor">
+          <path d="M16 3C8.8 3 3 8.8 3 16c0 2.3.6 4.5 1.7 6.4L3 29l6.8-1.8A13 13 0 0016 29c7.2 0 13-5.8 13-13S23.2 3 16 3zm0 23.7c-2 0-3.9-.6-5.6-1.6l-.4-.2-4 1 1.1-3.9-.3-.4A10.7 10.7 0 1116 26.7zm5.9-8c-.3-.2-1.9-.9-2.2-1-.3-.1-.5-.2-.7.2-.2.3-.8 1-1 1.2-.2.2-.4.2-.7.1-.3-.2-1.4-.5-2.6-1.6-1-.9-1.6-1.9-1.8-2.2-.2-.3 0-.5.1-.7l.5-.6c.2-.2.2-.3.3-.5.1-.2.1-.4 0-.6l-1-2.3c-.2-.6-.5-.5-.7-.5h-.6c-.2 0-.6.1-.9.4-.3.3-1.1 1.1-1.1 2.7s1.2 3.1 1.3 3.3c.2.2 2.3 3.5 5.6 4.9.8.3 1.4.5 1.9.7.8.3 1.5.2 2.1.1.6-.1 1.9-.8 2.2-1.5.3-.8.3-1.4.2-1.5-.1-.2-.3-.3-.6-.4z" />
+        </svg>
+        Contact HekaMama on WhatsApp
+      </a>
     </>
   )
 }
