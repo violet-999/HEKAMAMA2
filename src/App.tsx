@@ -12,11 +12,13 @@ import CycleTracker from './components/CycleTracker'
 import AdminDashboard from './components/AdminDashboard'
 import Challenges from './components/Challenges'
 import PregnancyTracker from './components/PregnancyTracker'
-import Nutrition from './components/Nutrition' // 👈 Import Nutrition
+import Nutrition from './components/Nutrition'
 import SplashScreen from './components/SplashScreen' 
+import Landing from './components/Landing' // 👈 Import Landing Page
 import './theme.css'
 
 export default function App() {
+  const [showLanding, setShowLanding] = useState(true) // 👈 New state
   const [tab, setTab] = useState<Tab>('home')
   const [session, setSession] = useState<any>(null)
   const [showSplash, setShowSplash] = useState(true)
@@ -35,10 +37,17 @@ export default function App() {
     return () => authListener.subscription.unsubscribe()
   }, [])
 
+  // 1. Show Landing Page First
+  if (showLanding) {
+    return <Landing onEnter={() => setShowLanding(false)} />
+  }
+
+  // 2. Then Show Splash Screen
   if (showSplash || loadingAuth) {
     return <SplashScreen onFinish={() => setShowSplash(false)} />
   }
 
+  // 3. Then Auth / App
   if (!session) {
     return <div className="app-container" style={{ justifyContent: 'center', alignItems: 'center' }}><Auth /></div>
   }
@@ -50,17 +59,15 @@ export default function App() {
   return (
     <div className="app-container">
       <Sidebar tab={tab} go={setTab} />
-      
       <main className="main-content">
         {tab === 'home'    && <Home go={setTab} />}
         {tab === 'ai'      && <Assistant />}
         {tab === 'trk'     && <CycleTracker />}
-        {tab === 'bp'      && <Nutrition />} {/* 👈 Route Imirire to Nutrition */}
+        {tab === 'bp'      && <Nutrition />}
         {tab === 'learn'   && <Learn />}
         {tab === 'svc'     && <HomeService />}
         {tab === 'me'      && <Profile go={setTab} />}
       </main>
-
       <BottomNav tab={tab} go={setTab} />
     </div>
   )
