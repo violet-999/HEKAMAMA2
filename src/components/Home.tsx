@@ -1,10 +1,12 @@
 import { useEffect, useState } from 'react'
 import { Ico, Logo } from './Icons'
 import ThemeToggle from './ThemeToggle'
+import Notifications from './Notifications'
 import { todayTip } from '../lib/education'
 import { supabase } from '../lib/supabase'
+import { calculatePregnancyDetails } from '../lib/pregnancy'
 
-export type Tab = 'home' | 'ai' | 'trk' | 'bp' | 'learn' | 'svc' | 'me' | 'admin' | 'challenges'
+export type Tab = 'home' | 'ai' | 'trk' | 'bp' | 'learn' | 'svc' | 'me' | 'admin' | 'challenges' | 'pregnancy'
 
 const SVC: [string, string, string, Tab][] = [
   ['couple', 'Umufasha', 'Baza icyo ushaka', 'ai'],
@@ -19,14 +21,14 @@ export default function Home({ go }: { go: (t: Tab) => void }) {
   const [role, setRole] = useState<string>('')
   const [cycleDay, setCycleDay] = useState<number>(1)
   const [initial, setInitial] = useState<string>('M')
-  
-  // Challenges State for the Graph
+  const [pregnancy, setPregnancy] = useState<any>(null)
+
   const [imikoroProgress, setImikoroProgress] = useState(0)
   const [streak, setStreak] = useState(0)
 
   useEffect(() => {
     supabase.auth.getUser().then(({ data }) => {
-      const userRole = data.user?.user_metadata?.role || 'girl'
+      const userRole = data.user?.user_metadata?.role || 'unknown'
       const userName = data.user?.user_metadata?.display_name || 'Mubyeyi'
       
       setRole(userRole)
@@ -34,7 +36,18 @@ export default function Home({ go }: { go: (t: Tab) => void }) {
 
       if (!data.user) return
 
-      // 1. Fetch Cycle Data
+      // Fetch Pregnancy Data
+      if (userRole === 'mother' || userRole === 'husband') {
+        supabase.from('pregnancy_profiles').select('*').eq('user_id', data.user.id).single()
+          .then(({ data: preg }) => {
+            if (preg) {
+              const details = calculatePregnancyDetails(preg)
+              setPregnancy({ ...preg, ...details })
+            }
+          })
+      }
+
+      // Fetch Cycle Data
       if (userRole === 'girl') {
         supabase.from('cycle_logs')
           .select('start_date')
@@ -45,20 +58,14 @@ export default function Home({ go }: { go: (t: Tab) => void }) {
               const start = new Date(logs[0].start_date)
               const now = new Date()
               const diffDays = Math.floor((now.getTime() - start.getTime()) / (1000 * 3600 * 24))
-              
-              if (diffDays < 0 || diffDays > 28) {
-                setCycleDay(1)
-              } else {
-                setCycleDay(diffDays + 1)
-              }
+              if (diffDays < 0 || diffDays > 28) setCycleDay(1)
+              else setCycleDay(diffDays + 1)
             }
           })
       }
 
-      // 2. Fetch Challenges Data (Today's progress & Streak)
+      // Fetch Challenges
       const today = new Date().toISOString().split('T')[0]
-      
-      // Fetch Today's Progress
       supabase.from('daily_challenges')
         .select('hydration_count, hydration_goal, activity_seconds_done, activity_goal_seconds, ate_veggies, ate_protein, ate_meal')
         .eq('user_id', data.user.id)
@@ -69,14 +76,10 @@ export default function Home({ go }: { go: (t: Tab) => void }) {
             const hProgress = todayData.hydration_count / todayData.hydration_goal
             const aProgress = todayData.activity_seconds_done / todayData.activity_goal_seconds
             const nProgress = [todayData.ate_veggies, todayData.ate_protein, todayData.ate_meal].filter(Boolean).length / 3
-            
-            // Average progress (cap at 100%)
-            const totalProgress = ((Math.min(hProgress, 1) + Math.min(aProgress, 1) + nProgress) / 3) * 100
-            setImikoroProgress(Math.round(totalProgress))
+            setImikoroProgress(Math.round(((Math.min(hProgress, 1) + Math.min(aProgress, 1) + nProgress) / 3) * 100))
           }
         })
 
-      // Fetch Streak History
       supabase.from('daily_challenges')
         .select('challenge_date, hydration_count, activity_seconds_done, ate_veggies, ate_protein, ate_meal')
         .eq('user_id', data.user.id)
@@ -88,17 +91,14 @@ export default function Home({ go }: { go: (t: Tab) => void }) {
             for (let i = 0; i < history.length; i++) {
               const h = history[i]
               const isCompleted = h.hydration_count > 0 || h.activity_seconds_done > 0 || (h.ate_veggies && h.ate_protein && h.ate_meal)
-              
               if (i > 0) {
                 const prevDate = new Date(history[i - 1].challenge_date)
                 const currDate = new Date(h.challenge_date)
                 const diffTime = Math.abs(prevDate.getTime() - currDate.getTime())
-                const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24))
-                if (diffDays > 1) break // Missed a day
+                if (Math.ceil(diffTime / (1000 * 60 * 60 * 24)) > 1) break
               }
-
               if (isCompleted) currentStreak++
-              else if (i === 0) continue // Today might not be complete yet
+              else if (i === 0) continue
               else break
             }
             setStreak(currentStreak)
@@ -112,28 +112,16 @@ export default function Home({ go }: { go: (t: Tab) => void }) {
   const safeCycleDay = Math.max(0, Math.min(cycleDay, 28))
   const strokeDashoffset = circumference - (safeCycleDay / 28) * circumference
 
+  // Calculate Pregnancy Progress %
+  const totalDays = pregnancy ? (pregnancy.weeks * 7) + pregnancy.days : 0
+  const progressPercent = Math.min((totalDays / 280) * 100, 100)
+
   return (
     <>
       {/* Header */}
       <div className="row" style={{ justifyContent: 'space-between', alignItems: 'flex-start' }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
-          <button 
-            onClick={() => go('me')} 
-            style={{ 
-              background: 'var(--surface)', 
-              border: '1px solid var(--border)', 
-              color: 'var(--accent)', 
-              borderRadius: '50%', 
-              width: 44, 
-              height: 44, 
-              display: 'flex', 
-              alignItems: 'center', 
-              justifyContent: 'center', 
-              fontWeight: '800', 
-              fontSize: 18,
-              boxShadow: '0 4px 12px rgba(0,0,0,0.05)'
-            }}
-          >
+          <button onClick={() => go('me')} style={{ background: 'var(--surface)', border: '1px solid var(--border)', color: 'var(--accent)', borderRadius: '50%', width: 44, height: 44, display: 'flex', alignItems: 'center', justifyContent: 'center', fontWeight: '800', fontSize: 18, boxShadow: '0 4px 12px rgba(0,0,0,0.05)' }}>
             {initial}
           </button>
           <div>
@@ -142,9 +130,9 @@ export default function Home({ go }: { go: (t: Tab) => void }) {
           </div>
         </div>
 
-        <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-end', gap: 6 }}>
+        <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+          <Notifications />
           <ThemeToggle />
-          <span style={{ fontSize: 44 }}>👩🏾‍⚕️</span>
         </div>
       </div>
 
@@ -154,19 +142,60 @@ export default function Home({ go }: { go: (t: Tab) => void }) {
         <input placeholder="Baza cyangwa ushake ingingo y’ubuzima…" style={{ border: 0, background: 'transparent', margin: 0, paddingLeft: 10 }} aria-label="Shakisha" onKeyDown={e => e.key === 'Enter' && go('ai')} />
       </label>
 
-      {/* Role Specific Trackers */}
-      {role === 'mother' && (
-        <div className="card" style={{ background: 'var(--surface)', borderLeft: '4px solid var(--accent)' }}>
-          <h3 style={{ margin: '0 0 8px 0' }}>Inda yawe (Trimester)</h3>
-          <div style={{ display: 'flex', gap: 8 }}>
-            <div style={{ flex: 1, background: 'var(--surface2)', padding: 12, borderRadius: 8, textAlign: 'center', fontWeight: 'bold' }}>1</div>
-            <div style={{ flex: 1, background: 'var(--accent)', color: 'white', padding: 12, borderRadius: 8, textAlign: 'center', fontWeight: 'bold' }}>2</div>
-            <div style={{ flex: 1, background: 'var(--surface2)', padding: 12, borderRadius: 8, textAlign: 'center', fontWeight: 'bold' }}>3</div>
+      {/* 👶 PREGNANCY WIDGET */}
+      {(role === 'mother' || role === 'husband') && (
+        <div 
+          className="card" 
+          onClick={() => go('pregnancy')} 
+          style={{ cursor: 'pointer', background: 'var(--surface)', border: '2px solid #ec4899', marginBottom: 16 }}
+        >
+          <div className="row" style={{ marginBottom: 8 }}>
+            <h3 style={{ margin: 0, color: '#ec4899' }}>Urugendo rw'Inda</h3>
+            <span style={{ fontSize: 20 }}>👶🏾</span>
           </div>
-          <p className="mu" style={{ fontSize: 12, marginTop: 8 }}>Ibi ni ibigereranyo. Koresha ikarita yawe yo kwipimisha inda kumenya igihe nyacyo.</p>
+          
+          {pregnancy ? (
+            <div>
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 16 }}>
+                <div>
+                  <b style={{ fontSize: 16, color: 'var(--text-dark)' }}>Ibyumweru {pregnancy.weeks} n'iminsi {pregnancy.days}</b>
+                  <p className="mu" style={{ margin: '4px 0 0', fontSize: 12 }}>Urimo mu gihembwe cya {pregnancy.trimester}</p>
+                </div>
+                <div style={{ background: 'var(--primary-light)', padding: '6px 12px', borderRadius: 12, fontSize: 12, fontWeight: 'bold', color: 'var(--accent)' }}>
+                  Reba urugendo →
+                </div>
+              </div>
+
+              {/* 👇 PREGNANCY PROGRESS LINE 👇 */}
+              <div style={{ position: 'relative', marginTop: 12 }}>
+                <div style={{ height: 10, background: 'var(--surface2)', borderRadius: 5, overflow: 'hidden' }}>
+                  <div 
+                    style={{ 
+                      height: '100%', 
+                      width: `${progressPercent}%`, 
+                      background: 'linear-gradient(90deg, #f472b6, #ec4899)', 
+                      borderRadius: 5,
+                      transition: 'width 1s ease-in-out'
+                    }} 
+                  />
+                </div>
+                <div style={{ display: 'flex', justifyContent: 'space-between', marginTop: 6, fontSize: 10, color: 'var(--muted)', fontWeight: 600 }}>
+                  <span>Ibyumweru 0</span>
+                  <span>{Math.round(progressPercent)}%</span>
+                  <span>Ibyumweru 40</span>
+                </div>
+              </div>
+            </div>
+          ) : (
+            <div>
+              <p className="mu" style={{ margin: '0 0 12px', fontSize: 13 }}>Nta makuru y'inda yawe arandikwa.</p>
+              <button className="btn" style={{ padding: '8px 16px', fontSize: 13, background: '#ec4899' }}>Andika inda yawe</button>
+            </div>
+          )}
         </div>
       )}
 
+      {/* 🌸 CYCLE TRACKER */}
       {role === 'girl' && (
         <div className="card" style={{ display: 'flex', alignItems: 'center', gap: 16 }}>
           <div style={{ position: 'relative', width: 90, height: 90 }}>
@@ -204,15 +233,13 @@ export default function Home({ go }: { go: (t: Tab) => void }) {
         ))}
       </div>
 
-      {/* IMKORO (CHALLENGES) SUMMARY GRAPH */}
+      {/* IMKORO GRAPH */}
       <div className="card" onClick={() => go('challenges')} style={{ cursor: 'pointer', background: 'var(--surface)', marginTop: 24, border: '2px solid var(--accent)' }}>
         <div className="row" style={{ marginBottom: 12 }}>
           <h3 style={{ margin: 0 }}>Imikoro y'Uyu Munsi</h3>
           <span style={{ color: 'var(--accent)', fontWeight: 'bold', fontSize: 13 }}>Reba byose →</span>
         </div>
-        
         <div style={{ display: 'flex', gap: 16, alignItems: 'center' }}>
-          {/* RADIAL PROGRESS GRAPH */}
           <div style={{ position: 'relative', width: 80, height: 80 }}>
             <svg width="80" height="80" style={{ transform: 'rotate(-90deg)' }}>
               <circle cx="40" cy="40" r="34" stroke="var(--surface2)" strokeWidth="8" fill="none" />
@@ -222,11 +249,8 @@ export default function Home({ go }: { go: (t: Tab) => void }) {
               {imikoroProgress}%
             </div>
           </div>
-          
           <div style={{ flex: 1 }}>
-            <p className="mu" style={{ margin: 0, fontSize: 13, lineHeight: 1.4 }}>
-              Kora imikoro yawe ya buri munsi kugira ngo wubake ubuzima bwawe n'ubw'umwana wawe.
-            </p>
+            <p className="mu" style={{ margin: 0, fontSize: 13, lineHeight: 1.4 }}>Kora imikoro yawe ya buri munsi kugira ngo wubake ubuzima bwawe n'ubw'umwana wawe.</p>
             <div style={{ display: 'flex', alignItems: 'center', gap: 6, marginTop: 8 }}>
               <span style={{ fontSize: 20 }}>🔥</span>
               <b style={{ fontSize: 15, color: 'var(--accent)' }}>{streak > 0 ? `${streak} Iminsi` : 'Tangira Uyu Munsi'}</b>
