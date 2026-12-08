@@ -6,11 +6,13 @@ import Learn from './components/Learn'
 import HomeService from './components/HomeService'
 import Profile from './components/Profile'
 import BottomNav from './components/BottomNav'
+import Sidebar from './components/Sidebar'
 import Auth from './components/Auth'
 import CycleTracker from './components/CycleTracker'
 import AdminDashboard from './components/AdminDashboard'
 import Challenges from './components/Challenges'
-import PregnancyTracker from './components/PregnancyTracker' // 👈 Import this!
+import PregnancyTracker from './components/PregnancyTracker'
+import Nutrition from './components/Nutrition' // 👈 Import Nutrition
 import SplashScreen from './components/SplashScreen' 
 import './theme.css'
 
@@ -38,30 +40,26 @@ export default function App() {
   }
 
   if (!session) {
-    return <div className="app-shell"><Auth /></div>
+    return <div className="app-container" style={{ justifyContent: 'center', alignItems: 'center' }}><Auth /></div>
   }
 
-  if (tab === 'admin') {
-    return <div className="app-shell"><AdminDashboard goBack={() => setTab('home')} /></div>
-  }
-
-  if (tab === 'challenges') {
-    return <div className="app-shell"><Challenges goBack={() => setTab('home')} /></div>
-  }
-
-  // 👇 ENSURE THIS ROUTE IS HERE
-  if (tab === 'pregnancy') {
-    return <div className="app-shell"><PregnancyTracker goBack={() => setTab('home')} /></div>
-  }
+  if (tab === 'admin') return <div className="app-container"><Sidebar tab={tab} go={setTab} /><main className="main-content"><AdminDashboard goBack={() => setTab('home')} /></main><BottomNav tab={tab} go={setTab} /></div>
+  if (tab === 'challenges') return <div className="app-container"><Sidebar tab={tab} go={setTab} /><main className="main-content"><Challenges goBack={() => setTab('home')} /></main><BottomNav tab={tab} go={setTab} /></div>
+  if (tab === 'pregnancy') return <div className="app-container"><Sidebar tab={tab} go={setTab} /><main className="main-content"><PregnancyTracker goBack={() => setTab('home')} /></main><BottomNav tab={tab} go={setTab} /></div>
 
   return (
-    <div className="app-shell">
-      {tab === 'home'    && <Home go={setTab} />}
-      {tab === 'ai'      && <Assistant />}
-      {tab === 'trk'     && <CycleTracker />}
-      {tab === 'learn'   && <Learn />}
-      {tab === 'svc'     && <HomeService />}
-      {tab === 'me'      && <Profile go={setTab} />}
+    <div className="app-container">
+      <Sidebar tab={tab} go={setTab} />
+      
+      <main className="main-content">
+        {tab === 'home'    && <Home go={setTab} />}
+        {tab === 'ai'      && <Assistant />}
+        {tab === 'trk'     && <CycleTracker />}
+        {tab === 'bp'      && <Nutrition />} {/* 👈 Route Imirire to Nutrition */}
+        {tab === 'learn'   && <Learn />}
+        {tab === 'svc'     && <HomeService />}
+        {tab === 'me'      && <Profile go={setTab} />}
+      </main>
 
       <BottomNav tab={tab} go={setTab} />
     </div>
