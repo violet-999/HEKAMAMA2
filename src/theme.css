@@ -27,28 +27,9 @@
 }
 
 [data-theme="dark"] {
-  --bg-main: #0F1115;
-  --surface: #1A1F2A;
-  --sidebar-bg: #12151B;
-  --sidebar-hover: rgba(255, 255, 255, 0.05);
-  
-  --text-dark: #F9FAFB;
-  --text-muted: #9CA3AF;
-  --border: #2D2D33;
-  
-  --primary: #60A5FA;
-  --primary-light: #1E3A8A;
-  
-  --pastel-lavender: #3B0764;
-  --pastel-green: #064E3B;
-  
-  /* Darker Danger colors for dark mode */
-  --danger-bg: #450a0a;
-  --danger-border: #dc2626;
-  --danger-text: #fca5a5;
-  
-  --shadow-sm: 0 1px 3px rgba(0,0,0,0.3);
-  --shadow-md: 0 4px 20px rgba(0,0,0,0.3);
+  --text-primary: #FFFFFF; /* Force text to be white */
+  --text-secondary: #9CA3AF; /* Force secondary text to be light grey */
+  --bg-card: #1F2937; /* Ensure background is dark enough */
 }
 
 * { box-sizing: border-box; }
