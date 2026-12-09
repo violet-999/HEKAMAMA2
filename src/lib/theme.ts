@@ -1,19 +1,25 @@
-import { useEffect, useState } from 'react'
-export type Theme = 'light' | 'dark'
-const KEY = 'heka-theme'
+import { useState, useEffect } from 'react';
 
-function initial(): Theme {
-  if (typeof window === 'undefined') return 'light'
-  const saved = localStorage.getItem(KEY) as Theme | null
-  if (saved === 'light' || saved === 'dark') return saved
-  return window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'
-}
+export type Theme = 'light' | 'dark';
 
 export function useTheme() {
-  const [theme, setTheme] = useState<Theme>(initial)
+  const [theme, setTheme] = useState<Theme>(() => {
+    const saved = localStorage.getItem('hekamama-theme') as Theme;
+    if (saved) return saved;
+    if (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) {
+      return 'dark';
+    }
+    return 'light';
+  });
+
   useEffect(() => {
-    document.documentElement.dataset.theme = theme
-    localStorage.setItem(KEY, theme)
-  }, [theme])
-  return { theme, toggle: () => setTheme(t => (t === 'light' ? 'dark' : 'light')) }
+    document.documentElement.setAttribute('data-theme', theme);
+    localStorage.setItem('hekamama-theme', theme);
+  }, [theme]);
+
+  const toggle = () => {
+    setTheme(prev => prev === 'light' ? 'dark' : 'light');
+  };
+
+  return { theme, toggle };
 }

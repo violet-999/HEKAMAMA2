@@ -146,7 +146,7 @@ export default function Home({ go }: { go: (t: Tab) => void }) {
                 <div>
                   <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 10 }}>
                     <b style={{ fontSize: 14 }}>Ibyumweru {pregnancy.weeks} n'iminsi {pregnancy.days}</b>
-                    <div style={{ background: 'white', padding: '4px 10px', borderRadius: 10, fontSize: 11, fontWeight: 'bold' }}>Reba →</div>
+                    <div style={{ background: 'pink', padding: '4px 10px', borderRadius: 10, fontSize: 11, fontWeight: 'bold' }}>Reba →</div>
                   </div>
                   <div style={{ height: 8, background: 'rgba(255,255,255,0.6)', borderRadius: 5, overflow: 'hidden' }}>
                     <div style={{ height: '100%', width: `${progressPercent}%`, background: 'var(--primary)', borderRadius: 5 }} />

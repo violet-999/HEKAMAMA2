@@ -27,9 +27,28 @@
 }
 
 [data-theme="dark"] {
-  --text-primary: #FFFFFF; /* Force text to be white */
-  --text-secondary: #9CA3AF; /* Force secondary text to be light grey */
-  --bg-card: #1F2937; /* Ensure background is dark enough */
+  --bg-main: #0F1115;
+  --surface: #1A1F2A;
+  --sidebar-bg: #12151B;
+  --sidebar-hover: rgba(255, 255, 255, 0.05);
+  
+  --text-dark: #F9FAFB;
+  --text-muted: #9CA3AF;
+  --border: #2D2D33;
+  
+  --primary: #60A5FA;
+  --primary-light: #1E3A8A;
+  
+  --pastel-lavender: #3B0764;
+  --pastel-green: #064E3B;
+  
+  /* Darker Danger colors for dark mode */
+  --danger-bg: #450a0a;
+  --danger-border: #dc2626;
+  --danger-text: #fca5a5;
+  
+  --shadow-sm: 0 1px 3px rgba(0,0,0,0.3);
+  --shadow-md: 0 4px 20px rgba(0,0,0,0.3);
 }
 
 * { box-sizing: border-box; }
@@ -630,4 +649,101 @@ input, select, textarea {
 .social-btn:hover {
   transform: translateY(-3px);
   opacity: 0.9;
+}
+@import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap');
+
+/* =========================================
+   LIGHT THEME VARIABLES (Default)
+   ========================================= */
+:root {
+  --bg-main: #F8F9FA;
+  --surface: #FFFFFF;
+  --sidebar-bg: #1A1D20;
+  --sidebar-hover: rgba(255, 255, 255, 0.08);
+  --text-dark: #111827;
+  --text-muted: #6B7280;
+  --border: #E5E7EB;
+  --primary: #3B82F6;
+  --primary-light: #EFF6FF;
+  --pastel-lavender: #F3E8FF;
+  --pastel-green: #D1FAE5;
+  --danger-bg: #FEF2F2;
+  --danger-border: #F87171;
+  --danger-text: #991B1B;
+}
+
+/* =========================================
+   DARK THEME VARIABLES (The Fix)
+   ========================================= */
+[data-theme="dark"] {
+  --bg-main: #0F172A;
+  --surface: #1E293B;
+  --sidebar-bg: #111827;
+  --sidebar-hover: rgba(255, 255, 255, 0.05);
+  --text-dark: #F8FAFC;
+  --text-muted: #94A3B8;
+  --border: #334155;
+  --primary: #60A5FA;
+  --primary-light: #1E3A8A;
+  --pastel-lavender: #2E1065;
+  --pastel-green: #064E3B;
+  --danger-bg: #450A0A;
+  --danger-border: #7F1D1D;
+  --danger-text: #FCA5A5;
+}
+
+/* =========================================
+   AGGRESSIVE GLOBAL OVERRIDES
+   ========================================= */
+* {
+  box-sizing: border-box;
+}
+
+html, body {
+  background-color: var(--bg-main) !important;
+  color: var(--text-dark) !important;
+  margin: 0;
+  padding: 0;
+  font-family: 'Plus Jakarta Sans', sans-serif;
+  transition: background-color 0.3s ease, color 0.3s ease;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Force App Containers to respect the variables */
+.app-container, 
+.main-content,
+div[class*="dashboard"],
+div[class*="layout"] {
+  background-color: var(--bg-main) !important;
+  color: var(--text-dark) !important;
+  transition: background-color 0.3s ease;
+}
+
+/* Force Cards to respect the variables */
+.card, 
+div[class*="card"],
+div[class*="panel"],
+div[class*="box"] {
+  background-color: var(--surface) !important;
+  border-color: var(--border) !important;
+  color: var(--text-dark) !important;
+  transition: background-color 0.3s ease, border-color 0.3s ease;
+}
+
+/* Force Text Elements to be readable */
+h1, h2, h3, h4, h5, h6, p, span, b, strong {
+  color: var(--text-dark);
+}
+.text-muted, .subtitle {
+  color: var(--text-muted) !important;
+}
+
+/* Sidebar Force */
+.sidebar, 
+div[class*="sidebar"] {
+  background-color: var(--sidebar-bg) !important;
+  color: #FFFFFF !important;
+}
+.sidebar-item:hover, .sidebar-item.active {
+  background-color: var(--sidebar-hover) !important;
 }
