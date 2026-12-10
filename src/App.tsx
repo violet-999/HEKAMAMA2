@@ -23,15 +23,15 @@ export default function App() {
   const [session, setSession] = useState<any>(null)
   const [showSplash, setShowSplash] = useState(true)
   const [loadingAuth, setLoadingAuth] = useState(true)
-  const [isAdminPortal, setIsAdminPortal] = useState(false)
 
   useEffect(() => {
-    // Check if URL has #admin
+    // 1. Check if URL has #admin on initial load
     if (window.location.hash === '#admin') {
-      setIsAdminPortal(true)
+      setTab('admin')
       setShowLanding(false)
     }
 
+    // 2. Auth Listener
     supabase.auth.getSession().then(({ data }) => {
       setSession(data.session)
       setLoadingAuth(false)
@@ -42,11 +42,11 @@ export default function App() {
       if (!newSession) setTab('home')
     })
 
-    // Handle Back Button
+    // 3. Handle Mobile/Browser Back Button
     const handlePopState = () => {
-      setIsAdminPortal(false)
       setShowLanding(true)
       window.location.hash = ''
+      setTab('home')
     }
     window.addEventListener('popstate', handlePopState)
 
@@ -58,9 +58,9 @@ export default function App() {
 
   // 1. Landing Page First
   if (showLanding) {
-    return <Landing onEnter={(mode) => {
+    return <Landing onEnter={() => {
       setShowLanding(false)
-      // Add history state so the back button works to return to landing
+      // Push state so back button works
       window.history.pushState({ page: 'app' }, '', '/')
     }} />
   }
@@ -75,12 +75,15 @@ export default function App() {
     return <div className="app-container" style={{ justifyContent: 'center', alignItems: 'center' }}><Auth /></div>
   }
 
-  // 4. Dedicated Admin Portal
-  if (isAdminPortal) {
+  // 4. Dedicated Admin Portal (Full Screen, No Bottom Nav)
+  if (tab === 'admin') {
     return (
       <div className="app-container" style={{ background: 'var(--bg-main)' }}>
-        <main className="main-content" style={{ margin: '0 auto', width: '100%', maxWidth: '1000px' }}>
-          <AdminDashboard goBack={() => { window.location.hash = ''; setIsAdminPortal(false); setShowLanding(true) }} />
+        <main className="main-content" style={{ margin: '0 auto', width: '100%', maxWidth: '1000px', padding: '20px' }}>
+          <AdminDashboard goBack={() => { 
+            window.location.hash = ''; 
+            setTab('home'); 
+          }} />
         </main>
       </div>
     )
@@ -98,7 +101,7 @@ export default function App() {
         {tab === 'home'    && <Home go={setTab} />}
         {tab === 'ai'      && <Assistant />}
         {tab === 'trk'     && <CycleTracker />}
-        {tab === 'bp'      && <Nutrition />} {/* Imirire mapped here for ALL users */}
+        {tab === 'bp'      && <Nutrition />} {/* Imirire is here */}
         {tab === 'learn'   && <Learn />}
         {tab === 'svc'     && <HomeService />}
         {tab === 'me'      && <Profile go={setTab} />}
