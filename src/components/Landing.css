@@ -426,3 +426,64 @@
   .hm-footer-top { flex-direction: column; }
   .hm-footer-bottom { flex-direction: column; text-align: center; }
 }
+/* =========================================
+   MOBILE RESPONSIVE FIX FOR NAVBAR
+   ========================================= */
+
+@media (max-width: 768px) {
+  /* 1. Hide the middle text links on mobile */
+  .hm-nav-links {
+    display: none !important;
+  }
+
+  /* 2. Fix the main navbar container */
+  .hm-navbar {
+    padding: 10px 16px !important;
+    gap: 10px !important;
+    justify-content: space-between !important;
+  }
+
+  /* 3. Shrink the logo text slightly so it doesn't take too much space */
+  .hm-logo span {
+    font-size: 18px !important;
+  }
+  .hm-logo-img {
+    width: 28px !important;
+    height: 28px !important;
+  }
+
+  /* 4. Align the action buttons perfectly */
+  .hm-nav-actions {
+    display: flex !important;
+    align-items: center !important;
+    gap: 8px !important; /* Tighter gap between buttons */
+  }
+
+  /* 5. Hide the "Login" button on very small screens to save space (Optional) */
+  .hm-btn-login {
+    display: none !important; 
+  }
+
+  /* 6. Make the "Start" (Register) button smaller */
+  .hm-btn-nav-primary {
+    padding: 8px 14px !important;
+    font-size: 13px !important;
+    white-space: nowrap !important;
+  }
+
+  /* 7. Make the language and theme toggles smaller */
+  .hm-lang-btn {
+    font-size: 12px !important;
+    padding: 4px 8px !important;
+  }
+  
+  .hm-theme-switch-track {
+    width: 36px !important;
+    height: 20px !important;
+  }
+  
+  .hm-theme-switch-thumb {
+    width: 16px !important;
+    height: 16px !important;
+  }
+}
