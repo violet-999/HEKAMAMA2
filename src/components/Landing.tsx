@@ -50,7 +50,6 @@ const T = {
     ctaDesc: 'Menya byinshi, wite ku buzima bwawe kandi ukure umwana wawe mu buzima bwiza.',
     ctaBtn: 'Tangira nonaha',
     
-    // Footer
     findUs: 'Aho tubarizwa',
     findUsDesc: 'Kigali, Rwanda',
     callUs: 'Duhamagare',
@@ -184,9 +183,10 @@ export default function Landing({ onEnter }: { onEnter: (mode: 'login' | 'regist
 
             <div className="hm-trusted">
               <div className="hm-avatars">
-                <img src="https://images.unsplash.com/photo-1531123897727-8f129e1688ce?w=100&auto=format&fit=crop" alt="User" />
-                <img src="https://images.unsplash.com/photo-1544005313-94ddf0286df2?w=100&auto=format&fit=crop" alt="User" />
-                <img src="https://images.unsplash.com/photo-1508214751196-bcfd4ca60f91?w=100&auto=format&fit=crop" alt="User" />
+                {/* Reliable Mobile Images */}
+                <img src="https://images.pexels.com/photos/1181686/pexels-photo-1181686.jpeg?auto=compress&cs=tinysrgb&w=100" alt="User" />
+                <img src="https://images.pexels.com/photos/3768149/pexels-photo-3768149.jpeg?auto=compress&cs=tinysrgb&w=100" alt="User" />
+                <img src="https://images.pexels.com/photos/3184394/pexels-photo-3184394.jpeg?auto=compress&cs=tinysrgb&w=100" alt="User" />
               </div>
               <div className="hm-trusted-text">
                 <p>{t.trusted}</p>
@@ -197,8 +197,9 @@ export default function Landing({ onEnter }: { onEnter: (mode: 'login' | 'regist
 
           <div className="hm-hero-right">
             <div className="hm-image-wrapper">
+              {/* Reliable Mobile Image */}
               <img 
-                src="https://images.unsplash.com/photo-1555252375-2cbfcbda077c?q=80&w=800&auto=format&fit=crop" 
+                src="https://images.pexels.com/photos/3768131/pexels-photo-3768131.jpeg?auto=compress&cs=tinysrgb&w=800" 
                 alt="African Mother" 
                 className="hm-hero-img"
               />

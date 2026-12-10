@@ -9,11 +9,11 @@ import { calculatePregnancyDetails } from '../lib/pregnancy'
 export type Tab = 'home' | 'ai' | 'trk' | 'bp' | 'learn' | 'svc' | 'me' | 'admin' | 'challenges' | 'pregnancy'
 
 const SVC: [string, string, string, Tab][] = [
-  ['couple', 'Umufasha', 'Baza', 'ai'],
-  ['barbie', 'Imihango', 'Ukwezi', 'trk'],
-  ['apple', 'Imirire', 'Inyigisho', 'bp'], // 👈 Renamed & New Icon
-  ['book',   'Kwiga',    'Inyigisho', 'learn'],
-  ['moto',   'Serivisi', 'Mu rugo', 'svc'],
+  ['couple', 'Umufasha', 'Baza icyo ushaka', 'ai'],
+  ['barbie', 'Imihango', 'Kurikirana ukwezi', 'trk'],
+  ['apple', 'Imirire', 'Inyigisho z\'imirire', 'bp'], // Mapped here
+  ['book', 'Kwiga', 'Inyigisho z\'ubuzima', 'learn'],
+  ['moto', 'Serivisi', 'Zo mu rugo', 'svc'],
 ]
 
 export default function Home({ go }: { go: (t: Tab) => void }) {
@@ -146,7 +146,7 @@ export default function Home({ go }: { go: (t: Tab) => void }) {
                 <div>
                   <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 10 }}>
                     <b style={{ fontSize: 14 }}>Ibyumweru {pregnancy.weeks} n'iminsi {pregnancy.days}</b>
-                    <div style={{ background: 'pink', padding: '4px 10px', borderRadius: 10, fontSize: 11, fontWeight: 'bold' }}>Reba →</div>
+                    <div style={{ background: 'white', padding: '4px 10px', borderRadius: 10, fontSize: 11, fontWeight: 'bold' }}>Reba →</div>
                   </div>
                   <div style={{ height: 8, background: 'rgba(255,255,255,0.6)', borderRadius: 5, overflow: 'hidden' }}>
                     <div style={{ height: '100%', width: `${progressPercent}%`, background: 'var(--primary)', borderRadius: 5 }} />

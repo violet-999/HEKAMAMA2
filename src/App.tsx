@@ -14,17 +14,24 @@ import Challenges from './components/Challenges'
 import PregnancyTracker from './components/PregnancyTracker'
 import Nutrition from './components/Nutrition'
 import SplashScreen from './components/SplashScreen' 
-import Landing from './components/Landing' // 👈 Import Landing Page
+import Landing from './components/Landing' 
 import './theme.css'
 
 export default function App() {
-  const [showLanding, setShowLanding] = useState(true) // 👈 New state
+  const [showLanding, setShowLanding] = useState(true)
   const [tab, setTab] = useState<Tab>('home')
   const [session, setSession] = useState<any>(null)
   const [showSplash, setShowSplash] = useState(true)
   const [loadingAuth, setLoadingAuth] = useState(true)
+  const [isAdminPortal, setIsAdminPortal] = useState(false)
 
   useEffect(() => {
+    // Check if URL has #admin
+    if (window.location.hash === '#admin') {
+      setIsAdminPortal(true)
+      setShowLanding(false)
+    }
+
     supabase.auth.getSession().then(({ data }) => {
       setSession(data.session)
       setLoadingAuth(false)
@@ -34,28 +41,56 @@ export default function App() {
       setSession(newSession)
       if (!newSession) setTab('home')
     })
-    return () => authListener.subscription.unsubscribe()
+
+    // Handle Back Button
+    const handlePopState = () => {
+      setIsAdminPortal(false)
+      setShowLanding(true)
+      window.location.hash = ''
+    }
+    window.addEventListener('popstate', handlePopState)
+
+    return () => {
+      authListener.subscription.unsubscribe()
+      window.removeEventListener('popstate', handlePopState)
+    }
   }, [])
 
-  // 1. Show Landing Page First
+  // 1. Landing Page First
   if (showLanding) {
-    return <Landing onEnter={() => setShowLanding(false)} />
+    return <Landing onEnter={(mode) => {
+      setShowLanding(false)
+      // Add history state so the back button works to return to landing
+      window.history.pushState({ page: 'app' }, '', '/')
+    }} />
   }
 
-  // 2. Then Show Splash Screen
+  // 2. Splash Screen
   if (showSplash || loadingAuth) {
     return <SplashScreen onFinish={() => setShowSplash(false)} />
   }
 
-  // 3. Then Auth / App
+  // 3. Authentication
   if (!session) {
     return <div className="app-container" style={{ justifyContent: 'center', alignItems: 'center' }}><Auth /></div>
   }
 
-  if (tab === 'admin') return <div className="app-container"><Sidebar tab={tab} go={setTab} /><main className="main-content"><AdminDashboard goBack={() => setTab('home')} /></main><BottomNav tab={tab} go={setTab} /></div>
+  // 4. Dedicated Admin Portal
+  if (isAdminPortal) {
+    return (
+      <div className="app-container" style={{ background: 'var(--bg-main)' }}>
+        <main className="main-content" style={{ margin: '0 auto', width: '100%', maxWidth: '1000px' }}>
+          <AdminDashboard goBack={() => { window.location.hash = ''; setIsAdminPortal(false); setShowLanding(true) }} />
+        </main>
+      </div>
+    )
+  }
+
+  // 5. Full-Screen Views
   if (tab === 'challenges') return <div className="app-container"><Sidebar tab={tab} go={setTab} /><main className="main-content"><Challenges goBack={() => setTab('home')} /></main><BottomNav tab={tab} go={setTab} /></div>
   if (tab === 'pregnancy') return <div className="app-container"><Sidebar tab={tab} go={setTab} /><main className="main-content"><PregnancyTracker goBack={() => setTab('home')} /></main><BottomNav tab={tab} go={setTab} /></div>
 
+  // 6. Main App Shell
   return (
     <div className="app-container">
       <Sidebar tab={tab} go={setTab} />
@@ -63,7 +98,7 @@ export default function App() {
         {tab === 'home'    && <Home go={setTab} />}
         {tab === 'ai'      && <Assistant />}
         {tab === 'trk'     && <CycleTracker />}
-        {tab === 'bp'      && <Nutrition />}
+        {tab === 'bp'      && <Nutrition />} {/* Imirire mapped here for ALL users */}
         {tab === 'learn'   && <Learn />}
         {tab === 'svc'     && <HomeService />}
         {tab === 'me'      && <Profile go={setTab} />}
