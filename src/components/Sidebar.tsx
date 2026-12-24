@@ -4,13 +4,14 @@ import { supabase } from '../lib/supabase'
 import type { Tab } from './Home'
 
 const ITEMS: [Tab, string, string][] = [
-  ['home', 'home', 'Ahabanza'],
-  ['trk', 'barbie', 'Abakobwa'],
-  ['bp', 'apple', 'Imirire'], // 👈 Renamed & New Icon
-  ['ai', 'couple', 'Umufasha'],
-  ['svc', 'moto', 'Serivisi'],
-  ['learn', 'book', 'Kwiga'],
-  ['me', 'user', 'Umwirondoro'],
+  ['home',  'home',   'Ahabanza'],
+  ['trk',   'barbie', 'Abakobwa'],
+  ['bp',    'apple',  'Imirire'],
+  ['ai',    'couple', 'Umufasha'],
+  ['chat',  'chat',   'Inzobere'],
+  ['svc',   'moto',   'Serivisi'],
+  ['learn', 'book',   'Kwiga'],
+  ['me',    'user',   'Umwirondoro'],
 ]
 
 export default function Sidebar({ tab, go }: { tab: Tab; go: (t: Tab) => void }) {
@@ -25,22 +26,19 @@ export default function Sidebar({ tab, go }: { tab: Tab; go: (t: Tab) => void })
 
   return (
     <nav className="sidebar" aria-label="Sidebar Navigation">
-      
-      {/* User Initial & Brand */}
       <div style={{ display: 'flex', alignItems: 'center', gap: 12, marginBottom: 40 }}>
-        <div style={{ 
-          width: 40, height: 40, 
-          background: 'var(--primary)', 
-          borderRadius: '50%', 
-          display: 'flex', alignItems: 'center', justifyContent: 'center', 
-          color: 'white', fontWeight: '800', fontSize: 18 
+        <div style={{
+          width: 40, height: 40,
+          background: 'var(--brand-gradient)',
+          borderRadius: '50%',
+          display: 'flex', alignItems: 'center', justifyContent: 'center',
+          color: 'white', fontWeight: 800, fontSize: 18,
         }}>
           {initial}
         </div>
         <h2 style={{ fontSize: 20, color: 'white', margin: 0 }}>HekaMama</h2>
       </div>
 
-      {/* Navigation Items */}
       <div style={{ display: 'flex', flexDirection: 'column', gap: 8, flex: 1 }}>
         {ITEMS.map(([t, ico, label]) => (
           <button
@@ -51,10 +49,10 @@ export default function Sidebar({ tab, go }: { tab: Tab; go: (t: Tab) => void })
               borderRadius: 12, border: 'none', cursor: 'pointer',
               background: tab === t ? 'var(--sidebar-hover)' : 'transparent',
               color: tab === t ? 'white' : '#9CA3AF',
-              fontWeight: tab === t ? '600' : '500',
+              fontWeight: tab === t ? 600 : 500,
               fontSize: 15,
               transition: 'all 0.2s',
-              textAlign: 'left'
+              textAlign: 'left',
             }}
           >
             <Ico name={ico} size={22} style={{ color: tab === t ? 'var(--primary)' : 'inherit' }} />

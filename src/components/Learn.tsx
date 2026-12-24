@@ -1,205 +1,411 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { supabase } from '../lib/supabase'
 import { Ico } from './Icons'
 
-const AUDIENCES = [
-  { id: 'girl', label: 'Umukobwa', icon: 'barbie' },
-  { id: 'preg', label: 'Utwite', icon: 'health' },
-  { id: 'partner', label: 'Umugabo', icon: 'couple' },
-  { id: 'post', label: 'Wabyaye', icon: 'user' },
-  { id: 'family', label: 'Umuryango', icon: 'home' },
-]
+type Category = {
+  id: string
+  name_rw: string
+  name_en: string | null
+  icon: string
+  color: string
+  sort_order: number
+}
 
 type Article = {
   id: string
-  title: string
-  body: string
-  image_url?: string
-  quiz_question?: string
-  quiz_options?: string[]
-  quiz_answer?: string
-  danger_signs?: string
+  category_id: string | null
+  title_rw: string
+  title_en: string | null
+  body_rw: string | null
+  body_en: string | null
+  media_url: string | null
+  media_type: 'image' | 'video' | 'none' | null
+  audience: string[]
+  stage: string | null
+  status: string
+  clinical_review: boolean
+  published_at: string | null
+  created_at: string
 }
 
 export default function Learn() {
-  const [aud, setAud] = useState('girl')
-  const [rows, setRows] = useState<Article[]>([])
   const [loading, setLoading] = useState(true)
-  const [err, setErr] = useState('')
-
-  const [selectedAnswers, setSelectedAnswers] = useState<Record<string, string>>({})
-  const [submittedQuizzes, setSubmittedQuizzes] = useState<Record<string, boolean>>({})
+  const [categories, setCategories] = useState<Category[]>([])
+  const [articles, setArticles] = useState<Article[]>([])
+  const [activeCat, setActiveCat] = useState<string>('all')
+  const [search, setSearch] = useState('')
+  const [selected, setSelected] = useState<Article | null>(null)
 
   useEffect(() => {
-    let cancelled = false
-    setLoading(true); setErr('')
+    (async () => {
+      const [catsRes, artsRes] = await Promise.all([
+        supabase
+          .from('content_categories')
+          .select('id,name_rw,name_en,icon,color,sort_order')
+          .eq('is_active', true)
+          .order('sort_order'),
+        supabase
+          .from('educational_content')
+          .select('*')
+          .eq('status', 'published')
+          .order('published_at', { ascending: false })
+          .limit(200),
+      ])
 
-    supabase
-      .from('learn_articles')
-      .select('*')
-      .eq('audience', aud)
-      .eq('lang', 'rw')
-      .order('sort', { ascending: true })
-      .then(({ data, error }) => {
-        if (cancelled) return
-        if (error) setErr(error.message)
-        else setRows(data as Article[] ?? [])
-        setLoading(false)
-      })
+      if (catsRes.data) setCategories(catsRes.data as Category[])
+      if (artsRes.data) setArticles(artsRes.data as Article[])
+      setLoading(false)
+    })()
+  }, [])
 
-    return () => { cancelled = true }
-  }, [aud])
+  const filtered = useMemo(() => {
+    const q = search.trim().toLowerCase()
+    return articles.filter(a => {
+      if (activeCat !== 'all' && a.category_id !== activeCat) return false
+      if (q) {
+        const hay = (a.title_rw + ' ' + (a.title_en || '') + ' ' + (a.body_rw || '')).toLowerCase()
+        if (!hay.includes(q)) return false
+      }
+      return true
+    })
+  }, [articles, activeCat, search])
 
-  const handleOptionSelect = (articleId: string, option: string) => {
-    if (submittedQuizzes[articleId]) return
-    setSelectedAnswers(prev => ({ ...prev, [articleId]: option }))
+  const getCategory = (id: string | null) => categories.find(c => c.id === id)
+
+  // ─── DETAIL VIEW ───
+  if (selected) {
+    const cat = getCategory(selected.category_id)
+    const hasMedia = selected.media_url && selected.media_type && selected.media_type !== 'none'
+
+    return (
+      <div style={{ maxWidth: 760, margin: '0 auto' }}>
+        <button onClick={() => setSelected(null)} style={backBtnStyle}>
+          <Ico name="arrow-left" size={16} /> Subira
+        </button>
+
+        <article className="card" style={{ padding: 0, overflow: 'hidden' }}>
+          {hasMedia && selected.media_type === 'image' && (
+            <img
+              src={selected.media_url!}
+              alt={selected.title_rw}
+              style={{ width: '100%', maxHeight: 400, objectFit: 'cover', display: 'block' }}
+            />
+          )}
+          {hasMedia && selected.media_type === 'video' && (
+            <div style={{ position: 'relative', paddingBottom: '56.25%', height: 0, background: '#000' }}>
+              {selected.media_url!.includes('youtube') || selected.media_url!.includes('youtu.be') ? (
+                <iframe
+                  src={selected.media_url!
+                    .replace('watch?v=', 'embed/')
+                    .replace('youtu.be/', 'youtube.com/embed/')}
+                  style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', border: 0 }}
+                  allowFullScreen
+                />
+              ) : (
+                <video
+                  src={selected.media_url!}
+                  controls
+                  style={{ position: 'absolute', inset: 0, width: '100%', height: '100%' }}
+                />
+              )}
+            </div>
+          )}
+
+          <div style={{ padding: 24 }}>
+            {cat && (
+              <span
+                style={{
+                  display: 'inline-flex',
+                  alignItems: 'center',
+                  gap: 6,
+                  fontSize: 12,
+                  fontWeight: 700,
+                  padding: '4px 10px',
+                  borderRadius: 999,
+                  background: `${cat.color}20`,
+                  color: cat.color,
+                  marginBottom: 12,
+                }}
+              >
+                <Ico name={cat.icon} size={12} /> {cat.name_rw}
+              </span>
+            )}
+
+            <h1 style={{ fontSize: 24, fontWeight: 800, lineHeight: 1.25, marginBottom: 12 }}>
+              {selected.title_rw}
+            </h1>
+
+            <div
+              className="mu"
+              style={{ display: 'flex', gap: 12, flexWrap: 'wrap', marginBottom: 20, fontSize: 12 }}
+            >
+              {selected.published_at && (
+                <span style={{ display: 'inline-flex', alignItems: 'center', gap: 5 }}>
+                  <Ico name="calendar" size={12} />
+                  {new Date(selected.published_at).toLocaleDateString('en-GB', {
+                    day: 'numeric',
+                    month: 'short',
+                    year: 'numeric',
+                  })}
+                </span>
+              )}
+              {selected.clinical_review && (
+                <span
+                  style={{
+                    display: 'inline-flex',
+                    alignItems: 'center',
+                    gap: 5,
+                    color: 'var(--success)',
+                    fontWeight: 700,
+                  }}
+                >
+                  <Ico name="shield-check" size={12} /> Byemejwe n'umuganga
+                </span>
+              )}
+            </div>
+
+            {selected.body_rw && (
+              <div
+                style={{
+                  fontSize: 15,
+                  lineHeight: 1.7,
+                  color: 'var(--text-dark)',
+                  whiteSpace: 'pre-wrap',
+                }}
+              >
+                {selected.body_rw}
+              </div>
+            )}
+          </div>
+        </article>
+      </div>
+    )
   }
 
-  const handleQuizSubmit = (articleId: string) => {
-    if (!selectedAnswers[articleId]) return
-    setSubmittedQuizzes(prev => ({ ...prev, [articleId]: true }))
-  }
-
+  // ─── LIST VIEW ───
   return (
-    <div style={{ paddingBottom: 40 }}>
-      <div className="card" style={{ background: 'var(--surface)', textAlign: 'center', padding: '20px 16px', marginBottom: 20 }}>
-        <h2 style={{ color: 'var(--primary)', marginBottom: 8, fontSize: 22 }}>KWIGA</h2>
-        <p style={{ fontSize: 13, fontStyle: 'italic', color: 'var(--text-muted)' }}>
-          "Menya, Wiyiteho, Uburenganzira bwawe."
-        </p>
-      </div>
-
-      {/* Properly designed Chips for categories */}
-      <div className="chips">
-        {AUDIENCES.map(a => (
-          <button
-            key={a.id}
-            onClick={() => setAud(a.id)}
-            className={`chip ${aud === a.id ? 'on' : ''}`}
+    <>
+      {/* Hero */}
+      <div
+        style={{
+          background: 'var(--brand-gradient)',
+          borderRadius: 20,
+          padding: 24,
+          color: 'white',
+          marginBottom: 16,
+        }}
+      >
+        <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+          <div
+            style={{
+              width: 40,
+              height: 40,
+              borderRadius: 12,
+              background: 'rgba(255,255,255,0.2)',
+              display: 'grid',
+              placeItems: 'center',
+            }}
           >
-            <Ico name={a.icon} size={16} />
-            {a.label}
-          </button>
-        ))}
+            <Ico name="book" size={20} />
+          </div>
+          <div>
+            <h1 style={{ color: 'white', fontSize: 22, fontWeight: 800, margin: 0, letterSpacing: '-0.02em' }}>
+              Kwiga
+            </h1>
+            <p style={{ color: 'rgba(255,255,255,0.85)', fontSize: 13, margin: 0 }}>
+              Inyigisho z'ubuzima bw'umubyeyi n'umwana
+            </p>
+          </div>
+        </div>
       </div>
 
-      {loading && <p className="mu" style={{ textAlign: 'center', marginTop: 40 }}>Turashakisha inyigisho...</p>}
-      {err && <p className="mu" style={{ textAlign: 'center', color: 'var(--danger-text)' }}>{err}</p>}
-      {!loading && !err && rows.length === 0 && (
-        <div className="card" style={{ textAlign: 'center', padding: 32 }}>
-          <p className="mu">Nta nyigisho ziraboneka muri iki cyiciro.</p>
+      {/* Search */}
+      <label className="srch" style={{ marginBottom: 12 }}>
+        <Ico name="search" size={18} color="var(--text-muted)" />
+        <input
+          placeholder="Shakisha inyigisho..."
+          value={search}
+          onChange={e => setSearch(e.target.value)}
+          style={{ border: 0, background: 'transparent', margin: 0, paddingLeft: 10, fontSize: 14 }}
+        />
+      </label>
+
+      {/* Category chips */}
+      <div className="chips" style={{ marginBottom: 16 }}>
+        <button
+          className={`chip ${activeCat === 'all' ? 'on' : ''}`}
+          onClick={() => setActiveCat('all')}
+        >
+          <Ico name="list" size={14} /> Byose ({articles.length})
+        </button>
+        {categories.map(c => {
+          const count = articles.filter(a => a.category_id === c.id).length
+          return (
+            <button
+              key={c.id}
+              className={`chip ${activeCat === c.id ? 'on' : ''}`}
+              onClick={() => setActiveCat(c.id)}
+            >
+              <Ico name={c.icon} size={14} /> {c.name_rw}
+              {count > 0 ? ` (${count})` : ''}
+            </button>
+          )
+        })}
+      </div>
+
+      {loading && (
+        <p className="mu" style={{ textAlign: 'center', padding: 32 }}>
+          Turashakisha...
+        </p>
+      )}
+
+      {/* Empty state */}
+      {!loading && filtered.length === 0 && (
+        <div className="card" style={{ textAlign: 'center', padding: 40 }}>
+          <div
+            style={{
+              width: 64,
+              height: 64,
+              borderRadius: '50%',
+              background: 'var(--surface-2)',
+              display: 'grid',
+              placeItems: 'center',
+              margin: '0 auto 16px',
+            }}
+          >
+            <Ico name="book" size={28} style={{ color: 'var(--text-muted)' }} />
+          </div>
+          <h3 style={{ marginBottom: 6, fontSize: 16 }}>Nta nyigisho zirahari</h3>
+          <p className="mu" style={{ fontSize: 13, maxWidth: 320, margin: '0 auto' }}>
+            {search
+              ? "Nta nyigisho zihuye n'ibyo washatse. Gerageza andi majwi."
+              : 'Umuyobozi ari kwandika inyigisho nshya. Ongera uze vuba.'}
+          </p>
         </div>
       )}
 
-      {rows.map(article => (
-        <div key={article.id} className="card" style={{ padding: 0, overflow: 'hidden', marginBottom: 24 }}>
-          
-          <div style={{ width: '100%', height: 180, background: 'var(--surface2)', position: 'relative' }}>
-            {article.image_url ? (
-              <img 
-                src={article.image_url} 
-                alt={article.title} 
-                style={{ width: '100%', height: '100%', objectFit: 'cover', display: 'block' }} 
-                onError={(e) => {
-                  e.currentTarget.style.display = 'none';
-                  const parent = e.currentTarget.parentElement;
-                  if (parent) {
-                    parent.innerHTML = `<div style="width:100%; height:100%; display:flex; align-items:center; justify-content:center; color:var(--text-muted);"><svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path></svg></div>`;
-                  }
+      {/* Article grid */}
+      {!loading && filtered.length > 0 && (
+        <div
+          style={{
+            display: 'grid',
+            gridTemplateColumns: 'repeat(auto-fill, minmax(260px, 1fr))',
+            gap: 14,
+          }}
+        >
+          {filtered.map(a => {
+            const cat = getCategory(a.category_id)
+            const color = cat?.color || '#6366F1'
+            return (
+              <button
+                key={a.id}
+                className="card interactive"
+                onClick={() => setSelected(a)}
+                style={{
+                  padding: 0,
+                  overflow: 'hidden',
+                  textAlign: 'left',
+                  marginBottom: 0,
+                  display: 'flex',
+                  flexDirection: 'column',
                 }}
-              />
-            ) : (
-              <div style={{ width: '100%', height: '100%', display: 'flex', alignItems: 'center', justifyContent: 'center', color: 'var(--text-muted)' }}>
-                <Ico name="book" size={40} />
-              </div>
-            )}
-          </div>
-
-          <div style={{ padding: 20 }}>
-            <h3 style={{ fontSize: 18, marginBottom: 12, color: 'var(--text-dark)' }}>{article.title}</h3>
-            <p style={{ fontSize: 14, lineHeight: 1.6, color: 'var(--text-dark)', marginBottom: 20 }}>
-              {article.body}
-            </p>
-
-            {article.danger_signs && (
-              <div style={{ background: 'var(--danger-bg)', border: '1px solid var(--danger-border)', padding: 16, borderRadius: 12, marginBottom: 20 }}>
-                <h4 style={{ color: 'var(--danger-text)', margin: '0 0 8px 0', display: 'flex', alignItems: 'center', gap: 8, fontSize: 15 }}>
-                  <Ico name="alert" size={18} /> Igihe cyo kujya kwa muganga
-                </h4>
-                <p style={{ color: 'var(--danger-text)', fontSize: 13, margin: 0, lineHeight: 1.5 }}>
-                  {article.danger_signs}
-                </p>
-              </div>
-            )}
-
-            {article.quiz_question && article.quiz_options && (
-              <div style={{ background: 'var(--surface2)', padding: 16, borderRadius: 16 }}>
-                <h4 style={{ margin: '0 0 12px 0', fontSize: 15, color: 'var(--text-dark)' }}>
-                  ❓ Ikibazo: {article.quiz_question}
-                </h4>
-                
-                <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
-                  {article.quiz_options.map((option, idx) => {
-                    const isSelected = selectedAnswers[article.id] === option
-                    const isSubmitted = submittedQuizzes[article.id]
-                    const isCorrect = option === article.quiz_answer
-                    
-                    let bg = 'var(--surface)'
-                    let border = '1px solid var(--border)'
-                    let color = 'var(--text-dark)'
-
-                    if (isSelected && !isSubmitted) {
-                      bg = 'var(--primary-light)'
-                      border = '1px solid var(--primary)'
-                    } else if (isSubmitted) {
-                      if (isCorrect) {
-                        bg = 'var(--pastel-green)'
-                        border = '1px solid #10b981'
-                        color = '#166534'
-                      } else if (isSelected && !isCorrect) {
-                        bg = 'var(--danger-bg)'
-                        border = '1px solid var(--danger-border)'
-                        color = 'var(--danger-text)'
-                      }
-                    }
-
-                    return (
-                      <div
-                        key={idx}
-                        onClick={() => handleOptionSelect(article.id, option)}
-                        style={{
-                          padding: 12, borderRadius: 8, background: bg, border: border, color: color,
-                          cursor: isSubmitted ? 'default' : 'pointer', fontSize: 13, fontWeight: 500,
-                          transition: 'all 0.2s', display: 'flex', justifyContent: 'space-between', alignItems: 'center'
-                        }}
-                      >
-                        {option}
-                        {isSubmitted && isCorrect && <Ico name="check" size={16} />}
-                        {isSubmitted && isSelected && !isCorrect && <span>❌</span>}
-                      </div>
-                    )
-                  })}
-                </div>
-
-                {!submittedQuizzes[article.id] ? (
-                  <button 
-                    className="btn" 
-                    style={{ marginTop: 16, padding: 10, opacity: selectedAnswers[article.id] ? 1 : 0.5 }}
-                    disabled={!selectedAnswers[article.id]}
-                    onClick={() => handleQuizSubmit(article.id)}
+              >
+                <div style={{ height: 4, background: color }} />
+                <div style={{ padding: 18, flex: 1, display: 'flex', flexDirection: 'column' }}>
+                  {cat && (
+                    <span
+                      style={{
+                        display: 'inline-flex',
+                        alignItems: 'center',
+                        gap: 6,
+                        fontSize: 11,
+                        fontWeight: 700,
+                        padding: '3px 8px',
+                        borderRadius: 999,
+                        background: `${cat.color}20`,
+                        color: cat.color,
+                        marginBottom: 10,
+                        alignSelf: 'flex-start',
+                      }}
+                    >
+                      <Ico name={cat.icon} size={11} /> {cat.name_rw}
+                    </span>
+                  )}
+                  <h3
+                    style={{
+                      fontSize: 15,
+                      fontWeight: 800,
+                      lineHeight: 1.35,
+                      marginBottom: 8,
+                      color: 'var(--text-dark)',
+                    }}
                   >
-                    Emeza Igisubizo
-                  </button>
-                ) : (
-                  <p style={{ marginTop: 16, fontWeight: 'bold', color: selectedAnswers[article.id] === article.quiz_answer ? '#10b981' : 'var(--danger-text)', textAlign: 'center', fontSize: 14 }}>
-                    {selectedAnswers[article.id] === article.quiz_answer ? '✅ Ni ukuri!' : '❌ Si ukuri.'}
-                  </p>
-                )}
-              </div>
-            )}
-          </div>
+                    {a.title_rw}
+                  </h3>
+                  {a.body_rw && (
+                    <p
+                      className="mu"
+                      style={{
+                        fontSize: 13,
+                        lineHeight: 1.5,
+                        marginBottom: 12,
+                        display: '-webkit-box',
+                        WebkitLineClamp: 3,
+                        WebkitBoxOrient: 'vertical',
+                        overflow: 'hidden',
+                      }}
+                    >
+                      {a.body_rw}
+                    </p>
+                  )}
+                  <div
+                    style={{
+                      marginTop: 'auto',
+                      display: 'flex',
+                      alignItems: 'center',
+                      justifyContent: 'space-between',
+                      fontSize: 12,
+                      fontWeight: 700,
+                      color: 'var(--brand-purple)',
+                    }}
+                  >
+                    <span style={{ display: 'inline-flex', alignItems: 'center', gap: 4 }}>
+                      Soma <Ico name="arrow-right" size={12} />
+                    </span>
+                    {a.clinical_review && (
+                      <span
+                        style={{
+                          display: 'inline-flex',
+                          alignItems: 'center',
+                          gap: 4,
+                          color: 'var(--success)',
+                        }}
+                        title="Byemejwe n'umuganga"
+                      >
+                        <Ico name="shield-check" size={13} />
+                      </span>
+                    )}
+                  </div>
+                </div>
+              </button>
+            )
+          })}
         </div>
-      ))}
-    </div>
+      )}
+    </>
   )
+}
+
+const backBtnStyle: React.CSSProperties = {
+  background: 'transparent',
+  border: 0,
+  color: 'var(--brand-purple)',
+  fontWeight: 700,
+  display: 'inline-flex',
+  alignItems: 'center',
+  gap: 6,
+  marginBottom: 16,
+  cursor: 'pointer',
+  fontSize: 13,
+  padding: 4,
 }

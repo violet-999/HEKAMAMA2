@@ -2,8 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { supabase } from '../lib/supabase'
 import { Ico } from './Icons'
 
-type Props = { userId: string }
-
+type Props = { userId: string; onPhotoUpdated?: () => void }
 type Category = { id: string; name_rw: string; icon: string; color: string }
 
 const PROVINCES = ['Kigali', 'Amajyepfo', 'Amajyaruguru', 'Iburasirazuba', 'Iburengerazuba']
@@ -14,7 +13,7 @@ const DAY_RW: Record<string, string> = {
 }
 const LANGS = ['Ikinyarwanda', 'English', 'Français', 'Kiswahili']
 
-export default function ProviderProfileSection({ userId }: Props) {
+export default function ProviderProfileSection({ userId, onPhotoUpdated }: Props) {
   const [loading, setLoading] = useState(true)
   const [saving, setSaving] = useState(false)
   const [msg, setMsg] = useState('')
@@ -24,23 +23,22 @@ export default function ProviderProfileSection({ userId }: Props) {
   const [proId, setProId] = useState<string | null>(null)
   const [proStatus, setProStatus] = useState<string>('pending')
 
-  // Basic info
+  const [photoUrl, setPhotoUrl] = useState<string | null>(null)
+  const [uploadingPhoto, setUploadingPhoto] = useState(false)
+
   const [bio, setBio] = useState('')
   const [years, setYears] = useState(0)
   const [languages, setLanguages] = useState<string[]>(['Ikinyarwanda'])
   const [licenseNumber, setLicenseNumber] = useState('')
   const [licenseUrl, setLicenseUrl] = useState<string | null>(null)
 
-  // Availability
   const [availStart, setAvailStart] = useState('08:00')
   const [availEnd, setAvailEnd] = useState('18:00')
   const [availDays, setAvailDays] = useState<string[]>(['Mon', 'Tue', 'Wed', 'Thu', 'Fri'])
 
-  // Coverage
   const [coverage, setCoverage] = useState<{ id?: string; province: string; district: string; sector: string }[]>([])
   const [newLoc, setNewLoc] = useState({ province: 'Kigali', district: '', sector: '' })
 
-  // Services
   const [categories, setCategories] = useState<Category[]>([])
   const [services, setServices] = useState<any[]>([])
   const [newSvc, setNewSvc] = useState({ category_id: 'pregnancy', name: '', description: '', duration: '30', price: '', items: '' })
@@ -48,10 +46,8 @@ export default function ProviderProfileSection({ userId }: Props) {
 
   const [uploading, setUploading] = useState(false)
   const fileRef = useRef<HTMLInputElement>(null)
+  const photoRef = useRef<HTMLInputElement>(null)
 
-  // ============================================================
-  // LOAD
-  // ============================================================
   useEffect(() => {
     (async () => {
       const { data: pro } = await supabase
@@ -63,6 +59,7 @@ export default function ProviderProfileSection({ userId }: Props) {
       if (pro) {
         setProId(pro.id)
         setProStatus(pro.status)
+        setPhotoUrl(pro.photo_url || null)
         setBio(pro.bio || '')
         setYears(pro.years_experience || 0)
         setLanguages(pro.languages || ['Ikinyarwanda'])
@@ -86,9 +83,46 @@ export default function ProviderProfileSection({ userId }: Props) {
     })()
   }, [userId])
 
-  // ============================================================
-  // SAVE BASIC
-  // ============================================================
+  // ─── PHOTO UPLOAD ───
+  const uploadPhoto = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0]
+    if (!file || !proId) return
+
+    if (!file.type.startsWith('image/')) {
+      setError('Hitamo ifoto (JPG, PNG cyangwa WEBP).')
+      return
+    }
+    if (file.size > 5 * 1024 * 1024) {
+      setError('Ifoto ni nini cyane. Ntarengwe 5MB.')
+      return
+    }
+
+    setUploadingPhoto(true); setMsg(''); setError('')
+    try {
+      const ext = file.name.split('.').pop() || 'jpg'
+      const fileName = `${userId}-photo-${Date.now()}.${ext}`
+
+      const { error: upErr } = await supabase.storage.from('avatars').upload(fileName, file, { upsert: true })
+      if (upErr) throw upErr
+
+      const { data } = supabase.storage.from('avatars').getPublicUrl(fileName)
+      const newUrl = data.publicUrl
+
+      const { error: updErr } = await supabase.from('professionals').update({ photo_url: newUrl }).eq('id', proId)
+      if (updErr) throw updErr
+
+      setPhotoUrl(newUrl)
+      setMsg('Ifoto yahinduwe!')
+      setTimeout(() => setMsg(''), 3000)
+      onPhotoUpdated?.()
+    } catch (err: any) {
+      setError(err.message || 'Habaye ikibazo mu kohereza ifoto.')
+    } finally {
+      setUploadingPhoto(false)
+    }
+  }
+
+  // ─── SAVE BASIC ───
   const saveBasic = async () => {
     if (!proId) return
     setSaving(true); setMsg(''); setError('')
@@ -107,9 +141,7 @@ export default function ProviderProfileSection({ userId }: Props) {
     else setMsg('Amakuru yabitswe!')
   }
 
-  // ============================================================
-  // LICENSE UPLOAD
-  // ============================================================
+  // ─── LICENSE UPLOAD ───
   const uploadLicense = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0]
     if (!file || !proId) return
@@ -122,11 +154,9 @@ export default function ProviderProfileSection({ userId }: Props) {
       const { error: upErr } = await supabase.storage.from('licenses').upload(path, file, { upsert: true })
       if (upErr) throw upErr
 
-      const { data: signed } = await supabase.storage.from('licenses').createSignedUrl(path, 60 * 60 * 24 * 365)
-
       await supabase.from('professionals').update({ license_document_url: path }).eq('id', proId)
       setLicenseUrl(path)
-      setMsg('Inyandiko yoherejwe. Utegereje kwemezwa n\'umuyobozi.')
+      setMsg("Inyandiko yoherejwe. Utegereje kwemezwa n'umuyobozi.")
       setTimeout(() => setMsg(''), 4000)
     } catch (err: any) {
       setError(err.message)
@@ -135,9 +165,7 @@ export default function ProviderProfileSection({ userId }: Props) {
     }
   }
 
-  // ============================================================
-  // COVERAGE
-  // ============================================================
+  // ─── COVERAGE ───
   const addLocation = async () => {
     if (!proId || !newLoc.district.trim()) return
     const { data, error } = await supabase.from('provider_locations').insert({
@@ -158,9 +186,7 @@ export default function ProviderProfileSection({ userId }: Props) {
     setCoverage(prev => prev.filter(l => l.id !== id))
   }
 
-  // ============================================================
-  // SERVICES
-  // ============================================================
+  // ─── SERVICES ───
   const addService = async () => {
     if (!proId) return
     if (proStatus !== 'approved') {
@@ -168,7 +194,7 @@ export default function ProviderProfileSection({ userId }: Props) {
       return
     }
     if (!newSvc.name.trim() || !newSvc.price) {
-      setError('Uzuza izina n\'igiciro.')
+      setError("Uzuza izina n'igiciro.")
       return
     }
     setAddingSvc(true); setError('')
@@ -209,9 +235,6 @@ export default function ProviderProfileSection({ userId }: Props) {
     setServices(prev => prev.filter(s => s.id !== id))
   }
 
-  // ============================================================
-  // RENDER
-  // ============================================================
   if (loading) return <div className="card">Turashakisha...</div>
   if (!proId) return <div className="card"><p className="mu">Nta professional profile ibonetse.</p></div>
 
@@ -233,16 +256,48 @@ export default function ProviderProfileSection({ userId }: Props) {
 
   return (
     <div className="card" style={{ padding: 20 }}>
-      <div style={{ display: 'flex', alignItems: 'center', gap: 12, marginBottom: 16 }}>
-        <div style={{ width: 40, height: 40, borderRadius: 12, background: 'var(--brand-gradient)', color: 'white', display: 'grid', placeItems: 'center' }}>
-          <Ico name="user" size={20} />
+      {/* ─── AVATAR + HEADER ─── */}
+      <div style={{ display: 'flex', alignItems: 'center', gap: 16, marginBottom: 20 }}>
+        <div style={{ position: 'relative', flexShrink: 0 }}>
+          <img
+            src={photoUrl || '/logo.png'}
+            alt="Profile"
+            style={{
+              width: 88, height: 88, borderRadius: '50%', objectFit: 'cover',
+              border: '3px solid var(--border)', background: 'var(--surface-2)', display: 'block',
+            }}
+          />
+          <label
+            style={{
+              position: 'absolute', bottom: 0, right: 0,
+              width: 30, height: 30, borderRadius: '50%',
+              background: 'var(--brand-gradient)', color: '#fff',
+              display: 'grid', placeItems: 'center', cursor: 'pointer',
+              border: '2px solid var(--surface)', boxShadow: '0 2px 8px rgba(0,0,0,0.15)',
+              opacity: uploadingPhoto ? 0.5 : 1, pointerEvents: uploadingPhoto ? 'none' : 'auto',
+            }}
+            title="Hindura ifoto"
+          >
+            <Ico name="camera" size={13} />
+            <input
+              ref={photoRef}
+              type="file"
+              accept="image/*"
+              onChange={uploadPhoto}
+              style={{ display: 'none' }}
+              disabled={uploadingPhoto}
+            />
+          </label>
         </div>
-        <div>
+        <div style={{ minWidth: 0 }}>
           <h3 style={{ margin: 0, fontSize: 16 }}>Professional Profile</h3>
           <p className="mu" style={{ margin: 0, fontSize: 12 }}>
             Status: <b style={{ color: proStatus === 'approved' ? 'var(--success)' : 'var(--warning)' }}>
               {proStatus === 'approved' ? 'Yemejwe' : 'Itegereje kwemezwa'}
             </b>
+          </p>
+          <p className="mu" style={{ margin: '4px 0 0', fontSize: 11 }}>
+            Kanda akantu kari ku ifoto kugira ngo uyihindure
           </p>
         </div>
       </div>
@@ -260,7 +315,6 @@ export default function ProviderProfileSection({ userId }: Props) {
         </div>
       )}
 
-      {/* BASIC INFO */}
       <SectionHeader id="basic" title="Amakuru y'ibanze" icon="user" />
       {expanded === 'basic' && (
         <div style={{ paddingTop: 16 }}>
@@ -274,13 +328,7 @@ export default function ProviderProfileSection({ userId }: Props) {
           />
 
           <label>Imyaka y'uburambe</label>
-          <input
-            type="number"
-            min={0}
-            max={60}
-            value={years}
-            onChange={e => setYears(Number(e.target.value))}
-          />
+          <input type="number" min={0} max={60} value={years} onChange={e => setYears(Number(e.target.value))} />
 
           <label>Indimi uvuga</label>
           <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8, marginBottom: 12 }}>
@@ -298,27 +346,11 @@ export default function ProviderProfileSection({ userId }: Props) {
           </div>
 
           <label>Nomero ya license</label>
-          <input
-            value={licenseNumber}
-            onChange={e => setLicenseNumber(e.target.value)}
-            placeholder="e.g. RNC-12345"
-          />
+          <input value={licenseNumber} onChange={e => setLicenseNumber(e.target.value)} placeholder="e.g. RNC-12345" />
 
           <label>Inyandiko ya license (document)</label>
-          <input
-            ref={fileRef}
-            type="file"
-            accept="image/*,application/pdf"
-            onChange={uploadLicense}
-            style={{ display: 'none' }}
-          />
-          <button
-            type="button"
-            className="btn secondary"
-            onClick={() => fileRef.current?.click()}
-            disabled={uploading}
-            style={{ marginBottom: 8 }}
-          >
+          <input ref={fileRef} type="file" accept="image/*,application/pdf" onChange={uploadLicense} style={{ display: 'none' }} />
+          <button type="button" className="btn secondary" onClick={() => fileRef.current?.click()} disabled={uploading} style={{ marginBottom: 8 }}>
             <Ico name="mail" size={16} />
             {uploading ? 'Kohereza...' : (licenseUrl ? 'Hindura inyandiko' : 'Ohereza inyandiko')}
           </button>
@@ -330,7 +362,6 @@ export default function ProviderProfileSection({ userId }: Props) {
         </div>
       )}
 
-      {/* AVAILABILITY */}
       <SectionHeader id="avail" title="Igihe uboneka" icon="clock" />
       {expanded === 'avail' && (
         <div style={{ paddingTop: 16 }}>
@@ -361,7 +392,6 @@ export default function ProviderProfileSection({ userId }: Props) {
         </div>
       )}
 
-      {/* COVERAGE */}
       <SectionHeader id="coverage" title="Aho ukorera" icon="location" />
       {expanded === 'coverage' && (
         <div style={{ paddingTop: 16 }}>
@@ -372,11 +402,7 @@ export default function ProviderProfileSection({ userId }: Props) {
                 <span style={{ flex: 1, fontSize: 13, fontWeight: 600 }}>
                   {l.province}, {l.district}{l.sector ? `, ${l.sector}` : ''}
                 </span>
-                <button
-                  type="button"
-                  onClick={() => removeLocation(l.id)}
-                  style={{ background: 'transparent', border: 0, color: 'var(--danger)', cursor: 'pointer', padding: 4 }}
-                >
+                <button type="button" onClick={() => removeLocation(l.id)} style={{ background: 'transparent', border: 0, color: 'var(--danger)', cursor: 'pointer', padding: 4 }}>
                   <Ico name="x" size={16} />
                 </button>
               </div>
@@ -401,7 +427,6 @@ export default function ProviderProfileSection({ userId }: Props) {
         </div>
       )}
 
-      {/* SERVICES */}
       <SectionHeader id="services" title={`Serivisi utanga (${services.length})`} icon="list" />
       {expanded === 'services' && (
         <div style={{ paddingTop: 16 }}>
@@ -415,21 +440,12 @@ export default function ProviderProfileSection({ userId }: Props) {
             <div key={s.id} style={{ display: 'flex', alignItems: 'center', gap: 12, padding: 12, background: s.is_active ? 'var(--surface-2)' : 'var(--danger-bg)', borderRadius: 10, marginBottom: 8 }}>
               <div style={{ flex: 1, minWidth: 0 }}>
                 <b style={{ fontSize: 14, display: 'block' }}>{s.name}</b>
-                <small className="mu" style={{ fontSize: 12 }}>{s.price_rwf.toLocaleString()} RWF · {s.duration_minutes || '-'} min</small>
+                <small className="mu" style={{ fontSize: 12 }}>{Number(s.price_rwf || 0).toLocaleString()} RWF · {s.duration_minutes || '-'} min</small>
               </div>
-              <button
-                type="button"
-                onClick={() => toggleService(s.id, s.is_active)}
-                style={{ background: 'transparent', border: '1px solid var(--border)', borderRadius: 6, padding: 6, cursor: 'pointer' }}
-                title={s.is_active ? 'Hagarika' : 'Komeza'}
-              >
+              <button type="button" onClick={() => toggleService(s.id, s.is_active)} style={{ background: 'transparent', border: '1px solid var(--border)', borderRadius: 6, padding: 6, cursor: 'pointer' }} title={s.is_active ? 'Hagarika' : 'Komeza'}>
                 <Ico name={s.is_active ? 'pause' : 'play'} size={14} />
               </button>
-              <button
-                type="button"
-                onClick={() => deleteService(s.id)}
-                style={{ background: 'transparent', border: '1px solid var(--border)', borderRadius: 6, padding: 6, cursor: 'pointer', color: 'var(--danger)' }}
-              >
+              <button type="button" onClick={() => deleteService(s.id)} style={{ background: 'transparent', border: '1px solid var(--border)', borderRadius: 6, padding: 6, cursor: 'pointer', color: 'var(--danger)' }}>
                 <Ico name="trash" size={14} />
               </button>
             </div>
@@ -483,12 +499,7 @@ export default function ProviderProfileSection({ userId }: Props) {
         </div>
       )}
 
-      <button
-        className="btn"
-        onClick={saveBasic}
-        disabled={saving}
-        style={{ marginTop: 20 }}
-      >
+      <button className="btn" onClick={saveBasic} disabled={saving} style={{ marginTop: 20 }}>
         {saving ? 'Turabika...' : <><Ico name="check-circle" size={16} /> Bika amakuru</>}
       </button>
     </div>
