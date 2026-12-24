@@ -3,6 +3,7 @@ import { supabase } from '../lib/supabase'
 import { requireUserId } from '../lib/auth'
 import { Cycle, fdRw } from '../lib/cycle'
 import { Ico } from './Icons'
+import ProviderProfileSection from './ProviderProfileSection'
 
 export default function Profile({ go }: { go: (t: any) => void }) {
   const [user, setUser] = useState<any>(null)
@@ -29,7 +30,7 @@ export default function Profile({ go }: { go: (t: any) => void }) {
         const isGirl = role === 'girl' || role === 'mother'
 
         if (isPro) {
-          supabase.from('professionals').select('photo_url, status').eq('user_id', data.user.id).single()
+          supabase.from('professionals').select('photo_url, status').eq('user_id', data.user.id).maybeSingle()
             .then(({ data: pro }) => {
               if (pro) {
                 setPhotoUrl(pro.photo_url)
@@ -38,9 +39,7 @@ export default function Profile({ go }: { go: (t: any) => void }) {
             })
         }
 
-        if (isGirl) {
-          loadCycles(data.user.id)
-        }
+        if (isGirl) loadCycles(data.user.id)
       }
 
       setLoading(false)
@@ -189,6 +188,10 @@ export default function Profile({ go }: { go: (t: any) => void }) {
         <p className="mu" style={{ fontSize: 12, opacity: 0.7 }}>{user.email} · {district}</p>
       </div>
 
+      {/* ─── PROVIDER PROFILE COMPLETION (only for pros) ─── */}
+      {isPro && <ProviderProfileSection userId={user.id} />}
+
+      {/* ─── MENSTRUAL CYCLE (girls/mothers) ─── */}
       {isGirl && (
         <div className="card">
           <div className="row" style={{ marginBottom: 16 }}>
