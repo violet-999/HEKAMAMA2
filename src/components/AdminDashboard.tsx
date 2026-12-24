@@ -2,21 +2,21 @@ import { useEffect, useState } from 'react'
 import { supabase } from '../lib/supabase'
 import { Ico } from './Icons'
 
-type Pro = { 
+type Pro = {
   id: string
   name: string
   occupation: string
   phone: string
   photo_url: string
   price: number
-  status?: string 
+  status?: string
 }
 
 export default function AdminDashboard({ goBack }: { goBack: () => void }) {
   const [pros, setPros] = useState<Pro[]>([])
   const [loading, setLoading] = useState(true)
   const [errorMsg, setErrorMsg] = useState('')
-  
+
   const [showAddForm, setShowAddForm] = useState(false)
   const [newName, setNewName] = useState('')
   const [newRole, setNewRole] = useState('nurse')
@@ -26,7 +26,6 @@ export default function AdminDashboard({ goBack }: { goBack: () => void }) {
   const [adding, setAdding] = useState(false)
 
   useEffect(() => {
-    // SILENT REDIRECT: If not admin, instantly go back. No error screen.
     supabase.auth.getUser().then(({ data }) => {
       if (data.user?.email === 'imheritier9@gmail.com') {
         load()
@@ -100,9 +99,9 @@ export default function AdminDashboard({ goBack }: { goBack: () => void }) {
       }
 
       const { error } = await supabase.from('professionals').insert({
-        name: newName, occupation: newRole, phone: newPhone, price: Number(newPrice), status: 'approved', photo_url: photo_url
+        name: newName, occupation: newRole, phone: newPhone, price: Number(newPrice), status: 'approved', photo_url,
       })
-      
+
       if (error) throw error
       setNewName(''); setNewPhone(''); setNewPrice(''); setNewFile(null); setShowAddForm(false)
       load()
@@ -120,15 +119,16 @@ export default function AdminDashboard({ goBack }: { goBack: () => void }) {
     <div className="card" style={{ marginTop: 20 }}>
       <div className="row" style={{ marginBottom: 16 }}>
         <h2 style={{ margin: 0, fontSize: 22 }}>Admin Portal</h2>
-        <button onClick={() => supabase.auth.signOut()} style={{ background: 'var(--danger-bg)', color: 'var(--danger-text)', border: 0, padding: '8px 16px', borderRadius: 8, fontWeight: 'bold', fontSize: 13 }}>
-          Sohoka (Sign Out)
+        <button onClick={() => supabase.auth.signOut()} style={{ background: 'var(--danger-bg)', color: 'var(--danger-text)', border: 0, padding: '8px 16px', borderRadius: 8, fontWeight: 'bold', fontSize: 13, display: 'inline-flex', alignItems: 'center', gap: 6 }}>
+          <Ico name="x" size={14} /> Sohoka
         </button>
       </div>
 
       <div className="row" style={{ marginBottom: 20 }}>
         <p className="mu" style={{ margin: 0 }}>Gucunga abaganga n'abaforomo.</p>
-        <button onClick={() => setShowAddForm(!showAddForm)} style={{ background: 'var(--primary)', color: 'white', border: 0, padding: '8px 16px', borderRadius: 8, fontWeight: 'bold', fontSize: 13 }}>
-          {showAddForm ? 'Funga' : '+ Ongeraho'}
+        <button onClick={() => setShowAddForm(!showAddForm)} style={{ background: 'var(--brand-gradient)', color: 'white', border: 0, padding: '8px 16px', borderRadius: 8, fontWeight: 'bold', fontSize: 13, display: 'inline-flex', alignItems: 'center', gap: 6 }}>
+          <Ico name={showAddForm ? 'x' : 'plus'} size={14} />
+          {showAddForm ? 'Funga' : 'Ongeraho'}
         </button>
       </div>
 
@@ -165,8 +165,12 @@ export default function AdminDashboard({ goBack }: { goBack: () => void }) {
                   </div>
                 </div>
                 <div style={{ display: 'flex', gap: 8 }}>
-                  <button onClick={() => handleApprove(p.id)} style={{ background: '#10b981', color: 'white', border: 0, padding: '6px 12px', borderRadius: 6, fontWeight: 'bold', fontSize: 13 }}>Emeza</button>
-                  <button onClick={() => handleDelete(p.id)} style={{ background: '#ef4444', color: 'white', border: 0, padding: '6px 12px', borderRadius: 6 }}><Ico name="trash" size={16} /></button>
+                  <button onClick={() => handleApprove(p.id)} style={{ background: '#10b981', color: 'white', border: 0, padding: '6px 12px', borderRadius: 6, fontWeight: 'bold', fontSize: 13, display: 'inline-flex', alignItems: 'center', gap: 4 }}>
+                    <Ico name="check" size={14} /> Emeza
+                  </button>
+                  <button onClick={() => handleDelete(p.id)} style={{ background: '#ef4444', color: 'white', border: 0, padding: '6px 10px', borderRadius: 6 }}>
+                    <Ico name="trash" size={16} />
+                  </button>
                 </div>
               </div>
             </div>
@@ -176,7 +180,7 @@ export default function AdminDashboard({ goBack }: { goBack: () => void }) {
 
       <h3 style={{ fontSize: 18, marginBottom: 16 }}>Abaganga bemejwe ({approvedPros.length})</h3>
       {!loading && approvedPros.length === 0 && <p className="mu">Nta baganga bemejwe baraza.</p>}
-      
+
       {approvedPros.map(p => (
         <div className="row" key={p.id} style={{ padding: '16px 0', borderBottom: '1px solid var(--border)' }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
@@ -189,8 +193,12 @@ export default function AdminDashboard({ goBack }: { goBack: () => void }) {
             </div>
           </div>
           <div style={{ display: 'flex', gap: 8 }}>
-            <button onClick={() => handleEditPrice(p.id, p.price)} style={{ background: 'var(--bg-main)', border: '1px solid var(--border)', borderRadius: 6, padding: '8px 12px', cursor: 'pointer', fontSize: 16 }}>✏️</button>
-            <button onClick={() => handleDelete(p.id)} style={{ background: 'var(--danger-bg)', border: '1px solid var(--danger-border)', color: 'var(--danger-text)', borderRadius: 6, padding: '8px 12px', cursor: 'pointer' }}><Ico name="trash" size={18} /></button>
+            <button onClick={() => handleEditPrice(p.id, p.price)} style={{ background: 'var(--bg-main)', border: '1px solid var(--border)', borderRadius: 6, padding: '8px 10px', cursor: 'pointer', display: 'inline-flex', alignItems: 'center' }}>
+              <Ico name="edit" size={16} />
+            </button>
+            <button onClick={() => handleDelete(p.id)} style={{ background: 'var(--danger-bg)', border: '1px solid var(--danger-border)', color: 'var(--danger-text)', borderRadius: 6, padding: '8px 10px', cursor: 'pointer', display: 'inline-flex', alignItems: 'center' }}>
+              <Ico name="trash" size={16} />
+            </button>
           </div>
         </div>
       ))}

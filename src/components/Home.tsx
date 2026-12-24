@@ -11,8 +11,8 @@ export type Tab = 'home' | 'ai' | 'trk' | 'bp' | 'learn' | 'svc' | 'me' | 'admin
 const SVC: [string, string, string, Tab][] = [
   ['couple', 'Umufasha', 'Baza icyo ushaka', 'ai'],
   ['barbie', 'Imihango', 'Kurikirana ukwezi', 'trk'],
-  ['apple', 'Imirire', 'Inyigisho z\'imirire', 'bp'], // Mapped here
-  ['book', 'Kwiga', 'Inyigisho z\'ubuzima', 'learn'],
+  ['apple', 'Imirire', "Inyigisho z'imirire", 'bp'],
+  ['book', 'Kwiga', "Inyigisho z'ubuzima", 'learn'],
   ['moto', 'Serivisi', 'Zo mu rugo', 'svc'],
 ]
 
@@ -29,7 +29,7 @@ export default function Home({ go }: { go: (t: Tab) => void }) {
     supabase.auth.getUser().then(({ data }) => {
       const userRole = data.user?.user_metadata?.role || 'unknown'
       const userName = data.user?.user_metadata?.display_name || 'Mubyeyi'
-      
+
       setRole(userRole)
       setInitial(userName.charAt(0).toUpperCase())
 
@@ -114,7 +114,7 @@ export default function Home({ go }: { go: (t: Tab) => void }) {
     <>
       <div className="row" style={{ justifyContent: 'space-between', alignItems: 'center', marginBottom: 20 }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-          <button onClick={() => go('me')} style={{ background: 'var(--surface)', border: '1px solid var(--border)', color: 'var(--primary)', borderRadius: '50%', width: 40, height: 40, display: 'flex', alignItems: 'center', justifyContent: 'center', fontWeight: '800', fontSize: 16 }}>
+          <button onClick={() => go('me')} style={{ background: 'var(--surface)', border: '1px solid var(--border)', color: 'var(--primary)', borderRadius: '50%', width: 40, height: 40, display: 'flex', alignItems: 'center', justifyContent: 'center', fontWeight: '800', fontSize: 16, cursor: 'pointer' }}>
             {initial}
           </button>
           <div>
@@ -130,32 +130,34 @@ export default function Home({ go }: { go: (t: Tab) => void }) {
 
       <div className="dashboard-grid">
         <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
-          
-          <label className="srch" style={{ display: 'flex', background: 'var(--surface)', padding: '10px 16px', borderRadius: 30, border: '1px solid var(--border)', alignItems: 'center' }}>
+
+          <label className="srch">
             <Ico name="search" size={18} color="var(--text-muted)" />
             <input placeholder="Shakisha ingingo..." style={{ border: 0, background: 'transparent', margin: 0, paddingLeft: 10, fontSize: 13 }} />
           </label>
 
           {(role === 'mother' || role === 'husband') && (
-            <div className="card" onClick={() => go('pregnancy')} style={{ cursor: 'pointer', background: 'var(--pastel-lavender)', border: 'none', padding: 16 }}>
+            <div className="card interactive" onClick={() => go('pregnancy')} style={{ background: 'var(--pastel-lavender)', border: 'none', padding: 16 }}>
               <div className="row" style={{ marginBottom: 12 }}>
                 <h3 style={{ margin: 0, fontSize: 16 }}>Urugendo rw'Inda</h3>
-                <span style={{ fontSize: 18 }}>👶🏾</span>
+                <Ico name="baby" size={20} style={{ color: 'var(--brand-pink)' }} />
               </div>
               {pregnancy ? (
                 <div>
                   <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 10 }}>
                     <b style={{ fontSize: 14 }}>Ibyumweru {pregnancy.weeks} n'iminsi {pregnancy.days}</b>
-                    <div style={{ background: 'white', padding: '4px 10px', borderRadius: 10, fontSize: 11, fontWeight: 'bold' }}>Reba →</div>
+                    <div style={{ background: 'white', padding: '4px 10px', borderRadius: 10, fontSize: 11, fontWeight: 'bold', display: 'inline-flex', alignItems: 'center', gap: 4 }}>
+                      Reba <Ico name="arrow-right" size={12} />
+                    </div>
                   </div>
                   <div style={{ height: 8, background: 'rgba(255,255,255,0.6)', borderRadius: 5, overflow: 'hidden' }}>
-                    <div style={{ height: '100%', width: `${progressPercent}%`, background: 'var(--primary)', borderRadius: 5 }} />
+                    <div style={{ height: '100%', width: `${progressPercent}%`, background: 'var(--brand-gradient)', borderRadius: 5, transition: 'width 0.6s ease' }} />
                   </div>
                 </div>
               ) : (
                 <div style={{ textAlign: 'center', padding: '12px 0' }}>
                   <p className="mu" style={{ fontSize: 12, marginBottom: 10 }}>Nta makuru y'inda yawe arandikwa.</p>
-                  <button className="btn" style={{ padding: '8px 16px', width: 'auto', margin: '0 auto', background: 'var(--primary)', fontSize: 13 }}>
+                  <button className="btn" style={{ padding: '8px 16px', width: 'auto', margin: '0 auto', fontSize: 13 }}>
                     Tangira Urugendo
                   </button>
                 </div>
@@ -165,8 +167,11 @@ export default function Home({ go }: { go: (t: Tab) => void }) {
 
           <section className="card" style={{ display: 'flex', flexDirection: 'column', gap: 6, padding: 16 }}>
             <Logo size={28} />
-            <small className="mu" style={{ textTransform: 'uppercase', fontSize: 10 }}>Inyigisho y’uyu munsi</small>
-            <h2 style={{ fontSize: 16, margin: '2px 0' }}>{tip.emoji} {tip.title}</h2>
+            <small className="mu" style={{ textTransform: 'uppercase', fontSize: 10, letterSpacing: '0.05em' }}>Inyigisho y'uyu munsi</small>
+            <h2 style={{ fontSize: 16, margin: '2px 0', display: 'flex', alignItems: 'center', gap: 8 }}>
+              <Ico name={tip.icon} size={18} style={{ color: 'var(--brand-purple)', flexShrink: 0 }} />
+              {tip.title}
+            </h2>
             <p style={{ margin: 0, fontSize: 13, lineHeight: 1.5 }}>{tip.body}</p>
           </section>
         </div>
@@ -176,8 +181,8 @@ export default function Home({ go }: { go: (t: Tab) => void }) {
             <h3 style={{ marginBottom: 10, fontSize: 15 }}>Serivisi zacu</h3>
             <div className="services-grid">
               {SVC.map(([i, t, s, g]) => (
-                <button key={t} onClick={() => go(g)} style={{ background: 'var(--surface)', border: '1px solid var(--border)', borderRadius: 12, padding: '12px 6px', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 6, cursor: 'pointer', color: 'inherit' }}>
-                  <i style={{ color: 'var(--primary)', background: 'var(--primary-light)', padding: 8, borderRadius: '50%' }}><Ico name={i} size={18} /></i>
+                <button key={t} onClick={() => go(g)} style={{ background: 'var(--surface)', border: '1px solid var(--border)', borderRadius: 12, padding: '12px 6px', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 6, cursor: 'pointer', color: 'inherit', transition: 'all 0.2s' }}>
+                  <i style={{ color: 'var(--brand-purple)', background: 'var(--primary-light)', padding: 8, borderRadius: '50%', display: 'inline-flex' }}><Ico name={i} size={18} /></i>
                   <b style={{ fontSize: 11 }}>{t}</b>
                   <small className="mu" style={{ fontSize: 9, textAlign: 'center' }}>{s}</small>
                 </button>
@@ -185,16 +190,24 @@ export default function Home({ go }: { go: (t: Tab) => void }) {
             </div>
           </div>
 
-          <div className="card" onClick={() => go('challenges')} style={{ cursor: 'pointer', background: 'var(--pastel-green)', border: 'none', padding: 16 }}>
+          <div className="card interactive" onClick={() => go('challenges')} style={{ background: 'var(--pastel-green)', border: 'none', padding: 16 }}>
             <div className="row" style={{ marginBottom: 10 }}>
               <h3 style={{ margin: 0, fontSize: 15 }}>Imikoro</h3>
-              <span style={{ color: 'var(--primary)', fontWeight: 'bold', fontSize: 11 }}>Reba →</span>
+              <span style={{ color: 'var(--primary)', fontWeight: 'bold', fontSize: 11, display: 'inline-flex', alignItems: 'center', gap: 4 }}>
+                Reba <Ico name="arrow-right" size={12} />
+              </span>
             </div>
             <div style={{ display: 'flex', gap: 12, alignItems: 'center' }}>
               <div style={{ position: 'relative', width: 50, height: 50 }}>
                 <svg width="50" height="50" style={{ transform: 'rotate(-90deg)' }}>
                   <circle cx="25" cy="25" r="21" stroke="rgba(255,255,255,0.5)" strokeWidth="5" fill="none" />
-                  <circle cx="25" cy="25" r="21" stroke="var(--primary)" strokeWidth="5" fill="none" strokeDasharray={2 * Math.PI * 21} strokeDashoffset={(1 - imikoroProgress / 100) * 2 * Math.PI * 21} strokeLinecap="round" />
+                  <circle cx="25" cy="25" r="21" stroke="url(#imikoroGrad)" strokeWidth="5" fill="none" strokeDasharray={2 * Math.PI * 21} strokeDashoffset={(1 - imikoroProgress / 100) * 2 * Math.PI * 21} strokeLinecap="round" />
+                  <defs>
+                    <linearGradient id="imikoroGrad" x1="0" y1="0" x2="1" y2="1">
+                      <stop offset="0%" stopColor="#3B82F6" />
+                      <stop offset="100%" stopColor="#EC4899" />
+                    </linearGradient>
+                  </defs>
                 </svg>
                 <div style={{ position: 'absolute', top: 0, left: 0, width: '100%', height: '100%', display: 'flex', alignItems: 'center', justifyContent: 'center', fontWeight: '800', fontSize: 12 }}>
                   {imikoroProgress}%
@@ -203,7 +216,7 @@ export default function Home({ go }: { go: (t: Tab) => void }) {
               <div style={{ flex: 1 }}>
                 <p className="mu" style={{ margin: 0, fontSize: 11, lineHeight: 1.3 }}>Kora imikoro yawe buri munsi.</p>
                 <div style={{ display: 'flex', alignItems: 'center', gap: 4, marginTop: 4 }}>
-                  <span style={{ fontSize: 16 }}>🔥</span>
+                  <Ico name="flame" size={16} style={{ color: streak > 0 ? '#F59E0B' : 'var(--text-muted)' }} />
                   <b style={{ fontSize: 13 }}>{streak > 0 ? `${streak} Iminsi` : 'Tangira'}</b>
                 </div>
               </div>

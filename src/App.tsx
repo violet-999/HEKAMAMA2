@@ -13,8 +13,9 @@ import AdminDashboard from './components/AdminDashboard'
 import Challenges from './components/Challenges'
 import PregnancyTracker from './components/PregnancyTracker'
 import Nutrition from './components/Nutrition'
-import SplashScreen from './components/SplashScreen' 
-import Landing from './components/Landing' 
+import SplashScreen from './components/SplashScreen'
+import Landing from './components/Landing'
+import ResetPassword from './components/ResetPassword'
 import './theme.css'
 
 export default function App() {
@@ -23,27 +24,47 @@ export default function App() {
   const [session, setSession] = useState<any>(null)
   const [showSplash, setShowSplash] = useState(true)
   const [loadingAuth, setLoadingAuth] = useState(true)
+  const [showResetPassword, setShowResetPassword] = useState(false)
 
   useEffect(() => {
-    // 1. Check if URL has #admin on initial load
+    // 0. Detect recovery link FIRST — highest priority
+    if (window.location.hash.includes('type=recovery')) {
+      setShowResetPassword(true)
+      setShowLanding(false)
+      setShowSplash(false)
+    }
+
+    // 1. #admin hash shortcut
     if (window.location.hash === '#admin') {
       setTab('admin')
       setShowLanding(false)
     }
 
-    // 2. Auth Listener
+    // 2. Auth session
     supabase.auth.getSession().then(({ data }) => {
       setSession(data.session)
       setLoadingAuth(false)
     })
-    
-    const { data: authListener } = supabase.auth.onAuthStateChange((_event, newSession) => {
+
+    const { data: authListener } = supabase.auth.onAuthStateChange((event, newSession) => {
       setSession(newSession)
-      if (!newSession) setTab('home')
+
+      if (event === 'PASSWORD_RECOVERY') {
+        setShowResetPassword(true)
+        setShowLanding(false)
+        setShowSplash(false)
+      }
+
+      if (event === 'SIGNED_OUT') {
+        if (!showResetPassword) {
+          setTab('home')
+        }
+      }
     })
 
-    // 3. Handle Mobile/Browser Back Button
+    // 3. Back button
     const handlePopState = () => {
+      if (showResetPassword) return
       setShowLanding(true)
       window.location.hash = ''
       setTab('home')
@@ -54,15 +75,30 @@ export default function App() {
       authListener.subscription.unsubscribe()
       window.removeEventListener('popstate', handlePopState)
     }
-  }, [])
+  }, [showResetPassword])
+
+  // 0. Password reset takes priority — before landing, splash, or auth
+  if (showResetPassword) {
+    return (
+      <div
+        className="app-container"
+        style={{ justifyContent: 'center', alignItems: 'center', padding: '24px' }}
+      >
+        <ResetPassword />
+      </div>
+    )
+  }
 
   // 1. Landing Page First
   if (showLanding) {
-    return <Landing onEnter={() => {
-      setShowLanding(false)
-      // Push state so back button works
-      window.history.pushState({ page: 'app' }, '', '/')
-    }} />
+    return (
+      <Landing
+        onEnter={() => {
+          setShowLanding(false)
+          window.history.pushState({ page: 'app' }, '', '/')
+        }}
+      />
+    )
   }
 
   // 2. Splash Screen
@@ -72,39 +108,72 @@ export default function App() {
 
   // 3. Authentication
   if (!session) {
-    return <div className="app-container" style={{ justifyContent: 'center', alignItems: 'center' }}><Auth /></div>
+    return (
+      <div
+        className="app-container"
+        style={{ justifyContent: 'center', alignItems: 'center', padding: '24px' }}
+      >
+        <Auth />
+      </div>
+    )
   }
 
-  // 4. Dedicated Admin Portal (Full Screen, No Bottom Nav)
+  // 4. Dedicated Admin Portal (full-screen, no nav)
   if (tab === 'admin') {
     return (
       <div className="app-container" style={{ background: 'var(--bg-main)' }}>
-        <main className="main-content" style={{ margin: '0 auto', width: '100%', maxWidth: '1000px', padding: '20px' }}>
-          <AdminDashboard goBack={() => { 
-            window.location.hash = ''; 
-            setTab('home'); 
-          }} />
+        <main
+          className="main-content"
+          style={{ margin: '0 auto', width: '100%', maxWidth: '1000px', padding: '20px' }}
+        >
+          <AdminDashboard
+            goBack={() => {
+              window.location.hash = ''
+              setTab('home')
+            }}
+          />
         </main>
       </div>
     )
   }
 
-  // 5. Full-Screen Views
-  if (tab === 'challenges') return <div className="app-container"><Sidebar tab={tab} go={setTab} /><main className="main-content"><Challenges goBack={() => setTab('home')} /></main><BottomNav tab={tab} go={setTab} /></div>
-  if (tab === 'pregnancy') return <div className="app-container"><Sidebar tab={tab} go={setTab} /><main className="main-content"><PregnancyTracker goBack={() => setTab('home')} /></main><BottomNav tab={tab} go={setTab} /></div>
+  // 5. Full-screen views
+  if (tab === 'challenges') {
+    return (
+      <div className="app-container">
+        <Sidebar tab={tab} go={setTab} />
+        <main className="main-content">
+          <Challenges goBack={() => setTab('home')} />
+        </main>
+        <BottomNav tab={tab} go={setTab} />
+      </div>
+    )
+  }
 
-  // 6. Main App Shell
+  if (tab === 'pregnancy') {
+    return (
+      <div className="app-container">
+        <Sidebar tab={tab} go={setTab} />
+        <main className="main-content">
+          <PregnancyTracker goBack={() => setTab('home')} />
+        </main>
+        <BottomNav tab={tab} go={setTab} />
+      </div>
+    )
+  }
+
+  // 6. Main app shell
   return (
     <div className="app-container">
       <Sidebar tab={tab} go={setTab} />
       <main className="main-content">
-        {tab === 'home'    && <Home go={setTab} />}
-        {tab === 'ai'      && <Assistant />}
-        {tab === 'trk'     && <CycleTracker />}
-        {tab === 'bp'      && <Nutrition />} {/* Imirire is here */}
-        {tab === 'learn'   && <Learn />}
-        {tab === 'svc'     && <HomeService />}
-        {tab === 'me'      && <Profile go={setTab} />}
+        {tab === 'home' && <Home go={setTab} />}
+        {tab === 'ai' && <Assistant />}
+        {tab === 'trk' && <CycleTracker />}
+        {tab === 'bp' && <Nutrition />}
+        {tab === 'learn' && <Learn />}
+        {tab === 'svc' && <HomeService />}
+        {tab === 'me' && <Profile go={setTab} />}
       </main>
       <BottomNav tab={tab} go={setTab} />
     </div>

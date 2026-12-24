@@ -1,145 +1,425 @@
 import { useState } from 'react'
 import { supabase } from '../lib/supabase'
+import ForgotPassword from './ForgotPassword'
+import { Ico } from './Icons'
 
-const ROLES = [
+type Mode = 'login' | 'signup' | 'forgot'
+
+const ROLES: { value: string; label: string }[] = [
   { value: 'mother', label: 'Umubyeyi (Mother)' },
   { value: 'girl', label: 'Umukobwa (Girl)' },
   { value: 'husband', label: 'Umugabo (Husband)' },
-  { value: 'nurse', label: 'Umuganga / Infermiye (Nurse)' },
-  { value: 'midwife', label: 'Umuforomo w\'inda (Midwife)' },
+  { value: 'nurse', label: 'Infermiye (Nurse)' },
+  { value: 'midwife', label: "Umuforomo w'inda (Midwife)" },
   { value: 'doctor', label: 'Muganga (Doctor)' },
   { value: 'moto', label: 'Umushoferi wa Moto (Moto Driver)' },
 ]
 
-const DISTRICTS = ['Gasabo', 'Kicukiro', 'Nyarugenge', 'Burera', 'Gakenke', 'Gicumbi', 'Musanze', 'Rulindo', 'Gisagara', 'Huye', 'Kamonyi', 'Muhanga', 'Nyamagabe', 'Nyanza', 'Nyaruguru', 'Ruhango', 'Bugesera', 'Gatsibo', 'Kayonza', 'Kirehe', 'Ngoma', 'Nyagatare', 'Rwamagana', 'Karongi', 'Ngororero', 'Nyabihu', 'Nyamasheke', 'Rubavu', 'Rusizi', 'Rutsiro']
-
-const ERR_MAP: [RegExp, string][] = [
-  [/invalid login credentials/i, 'Imeyili cyangwa ijambobanga ntibyemewe.'],
-  [/email not confirmed/i, 'Wemeze imeyili yawe mbere yo kwinjira.'],
-  [/user already registered/i, 'Iyi imeyili isanzwe ifite konti.'],
-  [/password should be at least/i, 'Ijambobanga rigomba kuba nibura inyuguti 8.'],
-]
-
-function friendly(message: string) {
-  for (const [re, rw] of ERR_MAP) if (re.test(message)) return rw
-  return message
-}
+const PROFESSIONAL_ROLES = ['nurse', 'midwife', 'doctor']
+const isProfessional = (role: string) => PROFESSIONAL_ROLES.includes(role)
 
 export default function Auth() {
+  const [mode, setMode] = useState<Mode>('login')
+
+  // Login
+  const [loginEmail, setLoginEmail] = useState('')
+  const [loginPassword, setLoginPassword] = useState('')
+  const [showLoginPw, setShowLoginPw] = useState(false)
+
+  // Signup
   const [email, setEmail] = useState('')
-  const [pw, setPw] = useState('')
-  const [name, setName] = useState('')
-  const [phone, setPhone] = useState('')
+  const [password, setPassword] = useState('')
+  const [confirmPassword, setConfirmPassword] = useState('')
+  const [showSignupPw, setShowSignupPw] = useState(false)
+  const [displayName, setDisplayName] = useState('')
   const [role, setRole] = useState('mother')
-  const [district, setDistrict] = useState('Gasabo')
-  const [up, setUp] = useState(false)
-  const [msg, setMsg] = useState('')
-  const [ok, setOk] = useState('')
-  const [busy, setBusy] = useState(false)
-  
-  const [file, setFile] = useState<File | null>(null)
-  const [preview, setPreview] = useState<string | null>(null)
+  const [phone, setPhone] = useState('')
+  const [district, setDistrict] = useState('')
 
-  const isPro = ['nurse', 'midwife', 'doctor'].includes(role)
+  const [loading, setLoading] = useState(false)
+  const [error, setError] = useState('')
+  const [success, setSuccess] = useState('')
 
-  const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const selected = e.target.files?.[0] || null
-    setFile(selected)
-    if (selected) setPreview(URL.createObjectURL(selected))
-    else setPreview(null)
+  const clearMessages = () => {
+    setError('')
+    setSuccess('')
   }
 
-  async function submit(e: React.FormEvent) {
+  // ─── Login ────────────────────────────────────────────
+  const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault()
-    setMsg(''); setOk(''); setBusy(true)
+    clearMessages()
+    setLoading(true)
 
-    try {
-      let avatar_url = ''
+    const { error } = await supabase.auth.signInWithPassword({
+      email: loginEmail.trim(),
+      password: loginPassword,
+    })
 
-      if (up && isPro && file) {
-        const fileExt = file.name.split('.').pop()
-        const fileName = `${Date.now()}-${Math.random()}.${fileExt}`
-        const { error: uploadError } = await supabase.storage.from('avatars').upload(fileName, file)
-        if (uploadError) throw new Error(`Ifoto ntiyashyizweho: ${uploadError.message}`)
-        const { data } = supabase.storage.from('avatars').getPublicUrl(fileName)
-        avatar_url = data.publicUrl
-      }
-
-      const r = up
-        ? await supabase.auth.signUp({
-            email, password: pw,
-            options: { data: { display_name: name, role: role, district: district, phone: phone, avatar_url: avatar_url } },
-          })
-        : await supabase.auth.signInWithPassword({ email, password: pw })
-
-      if (r.error) throw r.error
-
-      if (up && !r.data.session) {
-        setOk('Konti yawe yafunguwe! Twakohereje imeyili. Jemeza imeyili yawe kugira ngo winjire.')
-        setUp(false)
-      } else if (up) {
-        setOk('Konti yawe yafunguwe. Urakiyinjira…')
-      }
-    } catch (err: any) {
-      setMsg(friendly(err.message))
-    } finally {
-      setBusy(false)
-    }
+    setLoading(false)
+    if (error) setError(error.message)
   }
 
-  return (
-    <form className="card" onSubmit={submit} style={{ maxWidth: 380, margin: '40px auto' }}>
-      <h2 style={{ textAlign: 'center', fontSize: 20, marginBottom: 20 }}>{up ? 'Fungura konti nshya' : 'Injira mu konti yawe'}</h2>
-      
-      {up && (
-        <>
-          <label style={{ display: 'block', marginBottom: 6, fontSize: 13 }}>Izina ryawe</label>
-          <input placeholder="Izina" value={name} onChange={e => setName(e.target.value)} required style={{ fontSize: 14 }} />
+  // ─── Sign up ──────────────────────────────────────────
+  const handleSignup = async (e: React.FormEvent) => {
+    e.preventDefault()
+    clearMessages()
 
-          <label style={{ display: 'block', marginBottom: 6, fontSize: 13 }}>Uri nde?</label>
-          <select value={role} onChange={e => setRole(e.target.value)} style={{ marginBottom: 12, fontSize: 14 }}>
-            {ROLES.map(r => <option key={r.value} value={r.value}>{r.label}</option>)}
-          </select>
+    if (password.length < 8) {
+      setError('Ijambobanga rigomba kuba nibura inyuguti 8.')
+      return
+    }
+    if (password !== confirmPassword) {
+      setError('Amagambo abiri yanditswe ntahuye.')
+      return
+    }
+    if (isProfessional(role) && !phone.trim()) {
+      setError("Abaganga n'abaforomo bagomba kwandika nimero ya telefoni.")
+      return
+    }
 
-          {isPro && (
-            <>
-              <label style={{ display: 'block', marginBottom: 6, fontSize: 13 }}>Nimero ya telefoni</label>
-              <input type="tel" placeholder="078..." value={phone} onChange={e => setPhone(e.target.value)} required style={{ fontSize: 14 }} />
+    setLoading(true)
 
-              <label style={{ display: 'block', marginBottom: 6, fontSize: 13 }}>Ifoto yawe (Profile Picture)</label>
-              <input type="file" accept="image/*" onChange={handleFileChange} style={{ border: 'none', background: 'transparent', padding: 0, marginBottom: 8, fontSize: 13 }} required={!preview} />
-              
-              {preview && (
-                <div style={{ display: 'flex', justifyContent: 'center', marginBottom: 12 }}>
-                  <img src={preview} alt="Preview" style={{ width: 70, height: 70, borderRadius: '50%', objectFit: 'cover', border: '2px solid var(--primary)' }} />
-                </div>
+    const metadata: Record<string, any> = {
+      display_name: displayName.trim() || 'Umukoresha',
+      role,
+      district: district.trim() || 'Rwanda',
+    }
+    if (phone.trim()) metadata.phone = phone.trim()
+
+    const { error } = await supabase.auth.signUp({
+      email: email.trim(),
+      password,
+      options: { data: metadata },
+    })
+
+    setLoading(false)
+
+    if (error) {
+      setError(error.message)
+      return
+    }
+
+    if (isProfessional(role)) {
+      setSuccess(
+        "Konti yawe yarakozwe! Utegereje kwemezwa n'umuyobozi. Ushobora kwinjira nonaha ariko ntuzabona abarwayi kugeza bemejwe."
+      )
+    } else {
+      setSuccess(
+        'Konti yawe yarakozwe! Reba imeyili yawe kugira ngo wemeze, hanyuma winjire.'
+      )
+    }
+
+    setEmail('')
+    setPassword('')
+    setConfirmPassword('')
+    setDisplayName('')
+    setPhone('')
+    setDistrict('')
+
+    setTimeout(() => {
+      setMode('login')
+      setSuccess('')
+    }, 4000)
+  }
+
+  // ─── Forgot password ──────────────────────────────────
+  if (mode === 'forgot') {
+    return (
+      <ForgotPassword
+        onBack={() => {
+          setMode('login')
+          clearMessages()
+        }}
+      />
+    )
+  }
+
+  // ─── Sign up view ─────────────────────────────────────
+  if (mode === 'signup') {
+    return (
+      <div className="hauth-wrap">
+        <div className="hauth-glow" />
+        <div className="hauth-card">
+          <div className="hauth-icon-badge">
+            <img src="/logo.png" alt="HekaMama" />
+          </div>
+
+          <h2 className="hauth-title">Fungura konti</h2>
+          <p className="hauth-subtitle">Iyandikishe kuri HekaMama.</p>
+
+          <form onSubmit={handleSignup}>
+            <div className="hauth-input-wrap">
+              <span className="hauth-input-icon">
+                <Ico name="user" size={18} />
+              </span>
+              <input
+                className="hauth-input"
+                required
+                value={displayName}
+                onChange={(e) => setDisplayName(e.target.value)}
+                placeholder="Uwase Aline"
+                autoComplete="name"
+              />
+            </div>
+
+            <div className="hauth-input-wrap">
+              <span className="hauth-input-icon">
+                <Ico name="mail" size={18} />
+              </span>
+              <input
+                className="hauth-input"
+                type="email"
+                required
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+                placeholder="you@example.com"
+                autoComplete="email"
+              />
+            </div>
+
+            <div className="hauth-input-wrap">
+              <span className="hauth-input-icon">
+                <Ico name="heart" size={18} />
+              </span>
+              <select
+                className="hauth-input"
+                value={role}
+                onChange={(e) => setRole(e.target.value)}
+              >
+                {ROLES.map((r) => (
+                  <option key={r.value} value={r.value}>
+                    {r.label}
+                  </option>
+                ))}
+              </select>
+            </div>
+
+            {isProfessional(role) && (
+              <div className="hauth-input-wrap">
+                <span className="hauth-input-icon">
+                  <Ico name="sos" size={18} />
+                </span>
+                <input
+                  className="hauth-input"
+                  type="tel"
+                  required
+                  value={phone}
+                  onChange={(e) => setPhone(e.target.value)}
+                  placeholder="078..."
+                  autoComplete="tel"
+                />
+              </div>
+            )}
+
+            <div className="hauth-input-wrap">
+              <span className="hauth-input-icon">
+                <Ico name="location" size={18} />
+              </span>
+              <input
+                className="hauth-input"
+                value={district}
+                onChange={(e) => setDistrict(e.target.value)}
+                placeholder="Kigali, Gasabo..."
+              />
+            </div>
+
+            <div className="hauth-input-wrap with-toggle">
+              <span className="hauth-input-icon">
+                <Ico name="lock" size={18} />
+              </span>
+              <input
+                className="hauth-input"
+                type={showSignupPw ? 'text' : 'password'}
+                required
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+                placeholder="••••••••"
+                minLength={8}
+                autoComplete="new-password"
+              />
+              <button
+                type="button"
+                className="hauth-input-toggle"
+                onClick={() => setShowSignupPw((v) => !v)}
+                aria-label={showSignupPw ? 'Hisha' : 'Erekana'}
+              >
+                <Ico name={showSignupPw ? 'eye-off' : 'eye'} size={18} />
+              </button>
+            </div>
+
+            <div className="hauth-input-wrap with-toggle">
+              <span className="hauth-input-icon">
+                <Ico name="lock" size={18} />
+              </span>
+              <input
+                className="hauth-input"
+                type={showSignupPw ? 'text' : 'password'}
+                required
+                value={confirmPassword}
+                onChange={(e) => setConfirmPassword(e.target.value)}
+                placeholder="••••••••"
+                minLength={8}
+                autoComplete="new-password"
+              />
+            </div>
+
+            {error && (
+              <div className="hauth-banner error">
+                <Ico name="alert-circle" size={16} style={{ flexShrink: 0 }} />
+                <span>{error}</span>
+              </div>
+            )}
+            {success && (
+              <div className="hauth-banner success">
+                <Ico name="check-circle" size={16} style={{ flexShrink: 0 }} />
+                <span>{success}</span>
+              </div>
+            )}
+
+            <button className="hauth-btn" disabled={loading} style={{ marginTop: 8 }}>
+              {loading ? (
+                <>
+                  <span className="hauth-spinner" />
+                  Turiko...
+                </>
+              ) : (
+                <>
+                  <Ico name="sparkles" size={16} />
+                  Fungura konti
+                </>
               )}
-            </>
+            </button>
+          </form>
+
+          <div className="hauth-divider">cyangwa</div>
+
+          <button
+            type="button"
+            className="hauth-link"
+            onClick={() => {
+              setMode('login')
+              clearMessages()
+            }}
+          >
+            <Ico name="arrow-left" size={16} />
+            Usanzwe ufite konti? Injira
+          </button>
+
+          <div className="hauth-secure">
+            <Ico name="shield-check" size={14} />
+            <span>Amakuru yawe arinzwe</span>
+          </div>
+        </div>
+      </div>
+    )
+  }
+
+  // ─── Login view ───────────────────────────────────────
+  return (
+    <div className="hauth-wrap">
+      <div className="hauth-glow" />
+      <div className="hauth-card">
+        <div className="hauth-icon-badge">
+          <img src="/logo.png" alt="HekaMama" />
+        </div>
+
+        <h2 className="hauth-title">Injira muri HekaMama</h2>
+        <p className="hauth-subtitle">Ikaze! Injira kugira ngo ukomeze.</p>
+
+        <form onSubmit={handleLogin}>
+          <div className="hauth-input-wrap">
+            <span className="hauth-input-icon">
+              <Ico name="mail" size={18} />
+            </span>
+            <input
+              className="hauth-input"
+              type="email"
+              required
+              value={loginEmail}
+              onChange={(e) => setLoginEmail(e.target.value)}
+              placeholder="you@example.com"
+              autoComplete="email"
+            />
+          </div>
+
+          <div className="hauth-input-wrap with-toggle">
+            <span className="hauth-input-icon">
+              <Ico name="lock" size={18} />
+            </span>
+            <input
+              className="hauth-input"
+              type={showLoginPw ? 'text' : 'password'}
+              required
+              value={loginPassword}
+              onChange={(e) => setLoginPassword(e.target.value)}
+              placeholder="••••••••"
+              autoComplete="current-password"
+            />
+            <button
+              type="button"
+              className="hauth-input-toggle"
+              onClick={() => setShowLoginPw((v) => !v)}
+              aria-label={showLoginPw ? 'Hisha' : 'Erekana'}
+            >
+              <Ico name={showLoginPw ? 'eye-off' : 'eye'} size={18} />
+            </button>
+          </div>
+
+          {error && (
+            <div className="hauth-banner error">
+              <Ico name="alert-circle" size={16} style={{ flexShrink: 0 }} />
+              <span>{error}</span>
+            </div>
           )}
 
-          <label style={{ display: 'block', marginBottom: 6, fontSize: 13 }}>Akarere utuyemo</label>
-          <select value={district} onChange={e => setDistrict(e.target.value)} style={{ marginBottom: 12, fontSize: 14 }}>
-            {DISTRICTS.map(d => <option key={d} value={d}>{d}</option>)}
-          </select>
-        </>
-      )}
+          <button className="hauth-btn" disabled={loading} style={{ marginTop: 8 }}>
+            {loading ? (
+              <>
+                <span className="hauth-spinner" />
+                Turacyinjira...
+              </>
+            ) : (
+              <>
+                <Ico name="shield-check" size={16} />
+                Injira
+              </>
+            )}
+          </button>
 
-      <label style={{ display: 'block', marginBottom: 6, fontSize: 13 }}>Imeyili</label>
-      <input type="email" required placeholder="Imeyili" value={email} onChange={e => setEmail(e.target.value)} style={{ fontSize: 14 }} />
+          <button
+            type="button"
+            onClick={() => {
+              setMode('forgot')
+              clearMessages()
+            }}
+            className="hauth-link"
+            style={{ marginTop: 4 }}
+          >
+            <Ico name="key" size={15} />
+            Wibagiwe ijambobanga?
+          </button>
+        </form>
 
-      <label style={{ display: 'block', marginBottom: 6, fontSize: 13 }}>Ijambobanga</label>
-      <input type="password" required minLength={8} placeholder="Ijambobanga" value={pw} onChange={e => setPw(e.target.value)} style={{ fontSize: 14 }} />
+        <div className="hauth-divider">cyangwa</div>
 
-      <button className="btn" disabled={busy} style={{ marginTop: 8, padding: 12 }}>
-        {busy ? 'Turacyakora…' : up ? 'Iyandikishe' : 'Injira'}
-      </button>
+        <button
+          type="button"
+          className="hauth-link"
+          onClick={() => {
+            setMode('signup')
+            clearMessages()
+          }}
+        >
+          <Ico name="sparkles" size={16} />
+          Nta konti ufite? Fungura konti
+        </button>
 
-      <button type="button" className="btn" style={{ background: 'transparent', color: 'var(--primary)', marginTop: 8, width: '100%', fontSize: 13 }} onClick={() => { setUp(!up); setMsg(''); setOk('') }}>
-        {up ? 'Mfite konti! Injira' : 'Nta konti mfite. Fungura konti'}
-      </button>
-
-      {msg && <p style={{ color: 'var(--danger-text)', fontSize: 13, marginTop: 12, textAlign: 'center' }}>{msg}</p>}
-      {ok && <p style={{ color: '#10b981', fontSize: 13, marginTop: 12, textAlign: 'center' }}>{ok}</p>}
-    </form>
+        <div className="hauth-secure">
+          <Ico name="shield-check" size={14} />
+          <span>Amakuru yawe arinzwe</span>
+        </div>
+      </div>
+    </div>
   )
 }

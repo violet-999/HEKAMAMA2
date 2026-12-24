@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import type { Tab } from './Home'
 import { processMessage } from '../lib/assistant'
+import { Ico } from './Icons'
 
 export default function ChatbotButton({ go, tab }: { go: (t: Tab) => void, tab: Tab }) {
   const [open, setOpen] = useState(false)
@@ -8,7 +9,6 @@ export default function ChatbotButton({ go, tab }: { go: (t: Tab) => void, tab: 
   const [chat, setChat] = useState<{ role: string, text: string }[]>([])
   const [typing, setTyping] = useState(false)
 
-  // Hide the floating button if we are already on the full Assistant page
   if (tab === 'ai') return null
 
   const handleSend = (e: React.FormEvent) => {
@@ -30,10 +30,14 @@ export default function ChatbotButton({ go, tab }: { go: (t: Tab) => void, tab: 
   return (
     <>
       {open && (
-        <div className="cbp" role="dialog" aria-label="Mini Chat" style={{ position: 'fixed', bottom: 150, left: 20, width: 320, background: 'var(--surface)', borderRadius: 16, boxShadow: '0 8px 24px rgba(0,0,0,0.2)', border: '1px solid var(--border)', display: 'flex', flexDirection: 'column', overflow: 'hidden', zIndex: 100 }}>
-          <div style={{ background: 'var(--accent)', color: 'white', padding: '12px 16px', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-            <b style={{ fontSize: 14 }}>Impuguke Heritier</b>
-            <button onClick={() => setOpen(false)} style={{ background: 'transparent', border: 0, color: 'white', cursor: 'pointer', fontSize: 18 }}>×</button>
+        <div className="cbp" role="dialog" aria-label="Mini Chat" style={{ position: 'fixed', bottom: 150, left: 20, width: 320, background: 'var(--surface)', borderRadius: 20, boxShadow: 'var(--shadow-lg)', border: '1px solid var(--border)', display: 'flex', flexDirection: 'column', overflow: 'hidden', zIndex: 100 }}>
+          <div style={{ background: 'var(--brand-gradient)', color: 'white', padding: '12px 16px', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+            <b style={{ fontSize: 14, display: 'inline-flex', alignItems: 'center', gap: 8 }}>
+              <Ico name="sparkles" size={16} /> HekaMama
+            </b>
+            <button onClick={() => setOpen(false)} style={{ background: 'transparent', border: 0, color: 'white', cursor: 'pointer', padding: 4, display: 'inline-flex' }}>
+              <Ico name="x" size={18} />
+            </button>
           </div>
 
           <div style={{ height: 200, overflowY: 'auto', padding: 12, display: 'flex', flexDirection: 'column', gap: 8 }}>
@@ -47,26 +51,25 @@ export default function ChatbotButton({ go, tab }: { go: (t: Tab) => void, tab: 
           </div>
 
           <form onSubmit={handleSend} style={{ padding: 8, borderTop: '1px solid var(--border)', display: 'flex', gap: 6 }}>
-            <input value={msg} onChange={e => setMsg(e.target.value)} placeholder="Baza ikibazo..." style={{ margin: 0, padding: 8, fontSize: 13, borderRadius: 20 }} />
-            <button type="submit" className="btn" style={{ width: 'auto', padding: '8px 12px', borderRadius: 20 }}>➤</button>
+            <input value={msg} onChange={e => setMsg(e.target.value)} placeholder="Baza ikibazo..." style={{ margin: 0, padding: 10, fontSize: 13, borderRadius: 20 }} />
+            <button type="submit" className="btn" style={{ width: 'auto', padding: '10px 12px', borderRadius: 20 }}>
+              <Ico name="send" size={16} />
+            </button>
           </form>
 
-          <button onClick={() => { setOpen(false); go('ai') }} style={{ background: 'var(--surface2)', border: 0, padding: 8, fontSize: 12, color: 'var(--accent)', cursor: 'pointer', fontWeight: 'bold' }}>
-            Fungura chat yuzuye ↗
+          <button onClick={() => { setOpen(false); go('ai') }} style={{ background: 'var(--surface-2)', border: 0, padding: 10, fontSize: 12, color: 'var(--accent)', cursor: 'pointer', fontWeight: 'bold', display: 'inline-flex', alignItems: 'center', justifyContent: 'center', gap: 6 }}>
+            Fungura chat yuzuye <Ico name="arrow-up-right" size={14} />
           </button>
         </div>
       )}
-      
-      {/* Button is moved up to align with WhatsApp */}
-      <button 
-        className="cb" 
-        aria-label="Fungura chatbot" 
+
+      <button
+        className="cb"
+        aria-label="Fungura chatbot"
         onClick={() => setOpen(!open)}
-        style={{ left: 20, right: 'auto', bottom: 150 }} 
+        style={{ left: 20, right: 'auto', bottom: 150 }}
       >
-        <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-          <path d="M6 3H4v6a5 5 0 0010 0V3h-2" /><path d="M9 14v1.5a4.5 4.5 0 009 0V13" /><circle cx="18" cy="11" r="2" />
-        </svg>
+        <Ico name="chat" size={24} strokeWidth={2.2} />
       </button>
     </>
   )
