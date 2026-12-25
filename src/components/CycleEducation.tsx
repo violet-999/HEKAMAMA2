@@ -15,11 +15,11 @@ type Article = {
 
 const TOPICS = [
   { id: 'menstruation', label: 'Kumva imihango', icon: 'droplet' },
-  { id: 'cycle', label: 'Uruzinduko', icon: 'refresh' },
+  { id: 'cycle', label: 'Imihango', icon: 'refresh' },
   { id: 'puberty', label: 'Gukura', icon: 'sparkles' },
   { id: 'hygiene', label: 'Isuku', icon: 'water' },
   { id: 'reproductive', label: 'Imyororokere', icon: 'heart' },
-  { id: 'abnormal', label: 'Bidasanzwe', icon: 'alert-triangle' },
+  { id: 'abnormal', label: 'ibidasanzwe', icon: 'alert-triangle' },
   { id: 'nutrition', label: 'Imirire', icon: 'salad' },
   { id: 'ovulation', label: 'Gusama', icon: 'star' },
   { id: 'when_to_seek', label: 'Kwa muganga', icon: 'health' },

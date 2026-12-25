@@ -30,9 +30,9 @@ type Tab = 'overview' | 'log' | 'calendar' | 'history' | 'education' | 'reminder
 
 const TABS: { id: Tab; label: string; icon: string }[] = [
   { id: 'overview',  label: 'Incamake', icon: 'dashboard' },
-  { id: 'log',       label: 'Amateka',  icon: 'list' },
+  { id: 'log',       label: 'Ibyakozwe',  icon: 'list' },
   { id: 'calendar',  label: 'Kalendari',icon: 'calendar' },
-  { id: 'history',   label: 'Check-ins',icon: 'heart' },
+  { id: 'history',   label: 'Amateka',icon: 'heart' },
   { id: 'education', label: 'Kwiga',    icon: 'book' },
   { id: 'reminders', label: 'Ibibutsa', icon: 'bell' },
 ]
@@ -568,7 +568,7 @@ export default function CycleTracker() {
 
             <div className="row" style={{ marginBottom: 16 }}>
               <h3 style={{ fontSize: 17, fontWeight: 800, margin: 0 }}>
-                {editingId ? 'Hindura imihango' : 'Andika imihango'}
+                {editingId ? 'Hindura Ukwezi kwawe!' : 'Andika ukwezi'}
               </h3>
               <button
                 onClick={() => setShowPeriodForm(false)}
