@@ -325,7 +325,7 @@ export default function CycleTracker() {
                     </b>
                   </div>
                   <p style={{ fontSize: 12, color: 'var(--warning-text)', margin: 0, lineHeight: 1.5 }}>
-                    {fdRw(state.fertileStart)} – {fdRw(state.fertileEnd)}. Ni igereranyo — ntibikwiye kwizigirwa nk’uburyo bwo kuboneza urubyaro.
+                    {fdRw(state.fertileStart)} – {fdRw(state.fertileEnd)}. Ni ikigereranyo ntibikwiye kwizigirwa nk’uburyo bwo kuboneza urubyaro, Zirikana gukoresha agakingirizo!.
                   </p>
                 </div>
               )}

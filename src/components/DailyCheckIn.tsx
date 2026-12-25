@@ -8,19 +8,19 @@ const SYMPTOMS = [
   { key: 'cramps', label: 'Kubabara', icon: 'fever' },
   { key: 'headache', label: 'Umutwe', icon: 'head' },
   { key: 'back_pain', label: 'Umugongo', icon: 'activity' },
-  { key: 'breast_tenderness', label: 'Amabere', icon: 'heart' },
+  { key: 'breast_tenderness', label: 'Uburibwe bwo mumabere', icon: 'heart' },
   { key: 'fatigue', label: 'Umunaniro', icon: 'moon' },
   { key: 'nausea', label: 'Isereri', icon: 'alert-circle' },
-  { key: 'acne', label: 'Ubutumbi', icon: 'sparkles' },
+  { key: 'acne', label: 'Gufurutwa', icon: 'sparkles' },
   { key: 'bloating', label: 'Kubyimba', icon: 'droplet' },
 ]
 
 const MOODS = [
-  { key: 'happy', label: 'Nishimye', icon: 'sun', color: '#F59E0B' },
+  { key: 'happy', label: 'Ndshimye', icon: 'sun', color: '#F59E0B' },
   { key: 'sad', label: 'Ndababaye', icon: 'moon', color: '#3B82F6' },
   { key: 'anxious', label: 'Impungenge', icon: 'alert-triangle', color: '#EC4899' },
-  { key: 'irritable', label: 'Narakaye', icon: 'flame', color: '#EF4444' },
-  { key: 'calm', label: 'Nituje', icon: 'leaf', color: '#10B981' },
+  { key: 'irritable', label: 'Ndarakaye', icon: 'flame', color: '#EF4444' },
+  { key: 'calm', label: 'Ndatuje', icon: 'leaf', color: '#10B981' },
   { key: 'stressed', label: 'Nahangayitse', icon: 'activity', color: '#8B5CF6' },
 ]
 
@@ -413,7 +413,7 @@ export default function DailyCheckIn({
             <div style={{ display: 'flex', gap: 10 }}>
               <button className="btn" onClick={save} disabled={saving} style={{ flex: 1 }}>
                 <Ico name="check-circle" size={16} />
-                {saving ? 'Turabika...' : 'Bika check-in'}
+                {saving ? 'Turabika...' : 'Bika'}
               </button>
               <button
                 className="btn secondary"
