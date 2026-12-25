@@ -113,12 +113,12 @@ export default function Landing({ onEnter }: { onEnter: () => void }) {
 
               <h1 className="hm-hero-title">
                 Ubuzima bwiza ku babyeyi <br />
-                <span className="hm-text-gradient">n'abana, muri Rwanda.</span>
+                <span className="hm-text-gradient">n'abana, mu Rwanda.</span>
               </h1>
 
               <p className="hm-hero-desc">
                 HekaMama ikorana n'ababyeyi, abakobwa, abaganga n'abajyanama mu buzima bwo mu Rwanda.
-                Kurikirana inda, imikoro y'ubuzima, imihango, imirire, serivisi zo mu rugo — byose mu
+                Kurikirana inda, imikoro y'ubuzima, imihango, imirire, serivisi zo mu rugo  byose mu
                 Kinyarwanda, kuri telefone yawe.
               </p>
 
@@ -210,7 +210,7 @@ export default function Landing({ onEnter }: { onEnter: () => void }) {
             <div className="hm-section-header">
               <h2 className="hm-section-title">Ibyo HekaMama ikorera umuryango wawe</h2>
               <p className="hm-section-desc">
-                Serivisi zigezweho, zoroshye kandi zubahiriza umuco nyarwanda — kuva ku gutwita kugeza
+                Serivisi zigezweho, zoroshye kandi zubahiriza umuco nyarwanda, kuva ku gutwita kugeza
                 ku kubyara no gukurira kw'umwana.
               </p>
             </div>
@@ -231,9 +231,9 @@ export default function Landing({ onEnter }: { onEnter: () => void }) {
                 <div className="hm-service-icon-wrapper">
                   <Ico name="droplet" size={22} />
                 </div>
-                <h3>Abakobwa — Imihango</h3>
+                <h3>Abakobwa bari Mukwezi</h3>
                 <p>
-                  Kurikirana uruzinduko rw'imihango, kwandika ibimenyetso by'umubiri n'ubuzima bwa buri
+                  Kurikirana ukwezi kwawe, andika ibimenyetso by'umubiri n'ubuzima bwa buri
                   munsi.
                 </p>
               </article>
@@ -244,8 +244,7 @@ export default function Landing({ onEnter }: { onEnter: () => void }) {
                 </div>
                 <h3>Imikoro y'Ubuzima</h3>
                 <p>
-                  Imikoro mito ya buri munsi: kunywa amazi, imyitozo yoroheje, indyo yuzuye n'ubutaha
-                  bwa buri munsi.
+                  Imikoro mito ya buri munsi: kunywa amazi, imyitozo yoroheje, indyo yuzuye n'ibindi bigufasha kumera neza
                 </p>
               </article>
 
@@ -253,9 +252,9 @@ export default function Landing({ onEnter }: { onEnter: () => void }) {
                 <div className="hm-service-icon-wrapper">
                   <Ico name="salad" size={22} />
                 </div>
-                <h3>Imirire n'Amashereka</h3>
+                <h3>Imirire</h3>
                 <p>
-                  Inyigisho z'imirire ku batwite, abonsa n'abana — ibiryo bikunda kuboneka mu Rwanda.
+                  Inyigisho z'imirire ku batwite, abonsa n'abana ndetse nimitekere y'ibiryo bikunda kuboneka mu Rwanda.
                 </p>
               </article>
 
@@ -265,7 +264,7 @@ export default function Landing({ onEnter }: { onEnter: () => void }) {
                 </div>
                 <h3>Serivisi zo mu Rugo</h3>
                 <p>
-                  Shakisha abaganga, abaforomo, ibitaro biri hafi cyangwa ubike isura ryo mu rugo rwawe.
+                  Shakisha abaganga, abaforomo, ibitaro biri hafi cyangwa ufate randevu yo gusurwa mu rugo rwawe.
                 </p>
               </article>
 
@@ -274,7 +273,7 @@ export default function Landing({ onEnter }: { onEnter: () => void }) {
                   <Ico name="chat" size={22} />
                 </div>
                 <h3>Umufasha w'Ubuzima</h3>
-                <p>Baza ibibazo ku buzima bw'umubyeyi n'umwana — mu Kinyarwanda, umunsi n'ijoro.</p>
+                <p>Baza ibibazo ku buzima bw'umubyeyi n'umwana mu Kinyarwanda.</p>
               </article>
             </div>
           </section>
@@ -284,7 +283,7 @@ export default function Landing({ onEnter }: { onEnter: () => void }) {
             <div className="hm-section-header">
               <h2 className="hm-section-title">Kuki HekaMama yihariye</h2>
               <p className="hm-section-desc">
-                Yakorewe u Rwanda, ikorera abanyarwanda — mu rurimi rwacu, ku buzima bwacu.
+                Yakorewe mu Rwanda, ikorera abanyarwanda ikorwa mu rurimi rwacu, kandi ku buzima bwacu.
               </p>
             </div>
 
@@ -295,7 +294,7 @@ export default function Landing({ onEnter }: { onEnter: () => void }) {
                 </div>
                 <h3>Byizewe kandi byihariye</h3>
                 <p>
-                  Amakuru yawe ni yihariye. Nta muntu utabishatse abona amakuru ku buzima bwawe.
+                  Amakuru yawe arihariye. Nta muntu abona amakuru ku buzima bwawe utamuhaye uburenganzira.
                 </p>
               </article>
 
@@ -305,7 +304,7 @@ export default function Landing({ onEnter }: { onEnter: () => void }) {
                 </div>
                 <h3>Umuryango wose</h3>
                 <p>
-                  Ababyeyi, abagabo n'abakobwa bose bashobora gukoresha HekaMama — buri wese akabona
+                  Ababyeyi, abagabo n'abakobwa bose bashobora gukoresha HekaMama, buri wese akabona
                   ibimukwiye.
                 </p>
               </article>
@@ -345,14 +344,14 @@ export default function Landing({ onEnter }: { onEnter: () => void }) {
                 <Ico name="phone" size={22} className="hm-f-icon" />
                 <div>
                   <h5>Hamagara</h5>
-                  <p>+250 788 000 000</p>
+                  <p>+250 783 694 911</p>
                 </div>
               </div>
               <div className="hm-contact-item">
                 <Ico name="mail" size={22} className="hm-f-icon" />
                 <div>
                   <h5>Imeyili</h5>
-                  <p>hello@hekamama.rw</p>
+                  <p>hekamamainnitiatives@gmail.com</p>
                 </div>
               </div>
               <div className="hm-contact-item">
@@ -373,7 +372,7 @@ export default function Landing({ onEnter }: { onEnter: () => void }) {
                 </div>
                 <p className="hm-brand-desc">
                   HekaMama ni porogaramu y'ubuzima bw'umubyeyi n'umwana mu Rwanda. Ikorana n'ababyeyi,
-                  abakobwa, abaganga n'abajyanama mu buzima bwo mu Rwanda — mu Kinyarwanda.
+                  abakobwa, abaganga n'abajyanama mu buzima bwo mu Rwanda kandi mu Kinyarwanda.
                 </p>
                 <h4 className="hm-social-title">Dukurikire</h4>
                 <div className="hm-social-links">

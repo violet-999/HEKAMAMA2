@@ -1370,7 +1370,7 @@ export default function HomeService() {
           <Ico name="list" size={14} /> Serivisi
         </button>
         <button className={`chip ${topTab === 'appointments' ? 'on' : ''}`} onClick={() => setTopTab('appointments')}>
-          <Ico name="calendar" size={14} /> Amateraniro ({bookings.length})
+          <Ico name="calendar" size={14} /> Gusurwa Murugo ({bookings.length})
         </button>
         <button className={`chip ${topTab === 'support' ? 'on' : ''}`} onClick={() => setTopTab('support')}>
           <Ico name="chat" size={14} /> Ubufasha

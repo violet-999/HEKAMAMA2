@@ -368,7 +368,7 @@ export default function ChatWithProfessional() {
         <div style={{ display: 'flex', alignItems: 'flex-start', gap: 10 }}>
           <Ico name="alert-triangle" size={18} style={{ color: 'var(--danger)', flexShrink: 0, marginTop: 2 }} />
           <p style={{ fontSize: 12, color: 'var(--danger-text)', fontWeight: 600, margin: 0, lineHeight: 1.5 }}>
-            Iyi chat NTI ikoreshwa mu bihutirwa. Niba ufite ikibazo gikomeye, hamagara SAMU 912 cyangwa RBC 114.
+            Niba ufite ikibazo gikomeye, hamagara 912 cyangwa RBC 114.
           </p>
         </div>
       </div>
