@@ -292,17 +292,20 @@
 }
 
 .hm-text-gradient {
+  color: #7b9acc;
   background: linear-gradient(135deg, #ffffff 20%, #7b9acc 100%);
-  
+  -webkit-background-clip: text;
+  background-clip: text;
   -webkit-text-fill-color: transparent;
 }
 
 .hm-landing-root[data-theme='light'] .hm-text-gradient {
+  color: #4a90e2;
   background: linear-gradient(135deg, #101d46 20%, #4a90e2 100%);
- 
+  -webkit-background-clip: text;
+  background-clip: text;
   -webkit-text-fill-color: transparent;
 }
-
 .hm-hero-desc {
   font-size: 17px;
   color: var(--hm-text-muted-dark);
