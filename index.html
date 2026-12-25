@@ -1,20 +1,86 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="rw">
   <head>
     <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-    <title>HekaMama - Ubuzima Bwiza</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+
+    <title>HekaMama — Ubuzima bw'Umubyeyi n'Umwana mu Rwanda</title>
+    <meta
+      name="description"
+      content="HekaMama ni porogaramu y'ubuzima bw'umubyeyi n'umwana mu Rwanda: kurikirana inda, imikoro y'ubuzima, imihango, imirire, serivisi zo mu rugo n'umufasha w'ubuzima mu Kinyarwanda."
+    />
+    <meta
+      name="keywords"
+      content="HekaMama, ubuzima bw'umubyeyi, inda, imihango, imirire, serivisi zo mu rugo, Rwanda maternal health, pregnancy tracker Rwanda, Kinyarwanda health app"
+    />
+    <meta name="author" content="HekaMama" />
+    <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1" />
+    <meta name="googlebot" content="index, follow" />
+    <meta name="theme-color" content="#0F172A" />
+
+    <link rel="canonical" href="https://hekamaman.netlify.app/" />
+    <meta http-equiv="content-language" content="rw, en" />
+
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="HekaMama" />
+    <meta property="og:title" content="HekaMama — Ubuzima bw'Umubyeyi n'Umwana mu Rwanda" />
+    <meta
+      property="og:description"
+      content="Kurikirana inda, imihango, imirire, imikoro ya buri munsi n'ubufasha bw'abaganga — mu Kinyarwanda."
+    />
+    <meta property="og:url" content="https://hekamaman.netlify.app/" />
+    <meta property="og:image" content="https://hekamaman.netlify.app/landing-hero.jpg" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:locale" content="rw_RW" />
+    <meta property="og:locale:alternate" content="en_US" />
+
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="HekaMama — Ubuzima bw'Umubyeyi n'Umwana" />
+    <meta name="twitter:description" content="Porogaramu y'ubuzima bw'umubyeyi n'umwana mu Rwanda." />
+    <meta name="twitter:image" content="https://hekamaman.netlify.app/landing-hero.jpg" />
+
     <link rel="icon" type="image/png" href="/logo.png" />
-    <script>
-      try {
-        var t = localStorage.getItem('heka-theme')
-          || (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
-        document.documentElement.dataset.theme = t;
-      } catch (e) {}
+    <link rel="apple-touch-icon" href="/logo.png" />
+
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "MobileApplication",
+        "name": "HekaMama",
+        "alternateName": "Heka Mama",
+        "url": "https://hekamaman.netlify.app/",
+        "description": "Porogaramu y'ubuzima bw'umubyeyi n'umwana mu Rwanda: kurikirana inda, imikoro y'ubuzima, imihango, imirire, serivisi zo mu rugo n'umufasha w'ubuzima mu Kinyarwanda.",
+        "applicationCategory": "HealthApplication",
+        "operatingSystem": "Web, Android, iOS",
+        "inLanguage": ["rw", "en"],
+        "image": "https://hekamaman.netlify.app/landing-hero.jpg",
+        "publisher": {
+          "@type": "Organization",
+          "name": "HekaMama",
+          "logo": {
+            "@type": "ImageObject",
+            "url": "https://hekamaman.netlify.app/logo.png"
+          }
+        },
+        "offers": {
+          "@type": "Offer",
+          "price": "0",
+          "priceCurrency": "RWF"
+        }
+      }
     </script>
   </head>
   <body>
     <div id="root"></div>
+    <noscript>
+      <h1>HekaMama — Ubuzima bw'Umubyeyi n'Umwana mu Rwanda</h1>
+      <p>
+        HekaMama ni porogaramu y'ubuzima bw'umubyeyi n'umwana mu Rwanda: kurikirana inda, imikoro
+        y'ubuzima, imihango, imirire, serivisi zo mu rugo n'umufasha w'ubuzima mu Kinyarwanda.
+      </p>
+      <p>Ugomba gukoresha JavaScript kugira ngo ukoreshe HekaMama.</p>
+    </noscript>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>

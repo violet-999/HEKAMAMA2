@@ -1,0 +1,214 @@
+hekamama/
+├── public/
+│   ├── landing-hero.jpg          ← hero photo on landing page
+│   ├── logo.png                  ← app logo (splash, auth, sidebar)
+│   ├── favicon.png
+│   ├── robots.txt                ← Google indexing
+│   ├── sitemap.xml
+│   └── _redirects                ← Netlify SPA fallback
+│
+├── supabase/
+│   └── functions/
+│       ├── notify-new-order-whatsapp/index.ts
+│       └── send-custom-email/index.ts
+│
+├── src/
+│   ├── main.tsx                  ← ErrorBoundary + createRoot
+│   ├── App.tsx                   ← role router
+│   ├── theme.css                 ← design system + portal + auth CSS
+│   ├── styles.css                ← minimal reset
+│   │
+│   ├── lib/
+│   │   ├── supabase.ts           ← client
+│   │   ├── auth.ts               ← requireUserId()
+│   │   ├── role.ts               ← getCurrentRole(), isAdminRole(), isProfessionalRole(), isDriverRole()
+│   │   ├── theme.ts              ← useTheme() light/dark
+│   │   ├── pregnancy.ts          ← calculatePregnancyDetails()
+│   │   ├── cycle.ts              ← stats(), fdRw()
+│   │   ├── menstrual.ts          ← calculateCycleState(), fdRw()
+│   │   ├── ikibatsi.ts           ← challenge engine + streak + offline cache
+│   │   ├── education.ts          ← todayTip()
+│   │   ├── assistant.ts          ← processMessage() local NLU
+│   │   ├── kb.json               ← Kinyarwanda KB + triage rules
+│   │   ├── nutritionData.ts      ← legacy (unused after Nutrition → DB)
+│   │   ├── bp.ts                 ← classifyBP()
+│   │   └── systemPrompt.ts       ← LLM prompt (reserved)
+│   │
+│   └── components/
+│       ├── Landing.tsx           ← public marketing page (Google-indexable)
+│       ├── Landing.css
+│       ├── SplashScreen.tsx      ← animated logo
+│       ├── Auth.tsx              ← login / signup / forgot password
+│       ├── ForgotPassword.tsx
+│       ├── ResetPassword.tsx
+│       │
+│       ├── Home.tsx              ← mother / girl / husband dashboard
+│       ├── Sidebar.tsx           ← desktop nav
+│       ├── BottomNav.tsx         ← mobile nav (5 items)
+│       ├── ThemeToggle.tsx
+│       ├── Notifications.tsx
+│       │
+│       ├── PregnancyTracker.tsx  ← Urugendo rw'Inda (Journey + Monitor)
+│       ├── CycleTracker.tsx      ← Abakobwa (overview/log/calendar/history/education/reminders)
+│       ├── CycleCircle.tsx       ← SVG cycle ring
+│       ├── DailyCheckIn.tsx      ← daily symptoms modal
+│       ├── CycleEducation.tsx    ← girl health education
+│       ├── ReminderSettings.tsx  ← notification prefs
+│       ├── Challenges.tsx        ← Ikibatsi (daily challenges + streak)
+│       ├── Nutrition.tsx         ← Imirire (recipes from DB)
+│       ├── Learn.tsx             ← Kwiga (articles from CMS)
+│       ├── Assistant.tsx         ← full chat page
+│       ├── ChatbotButton.tsx     ← floating chat (disabled)
+│       ├── HomeService.tsx       ← Serivisi (marketplace + bookings + support)
+│       ├── ChatWithProfessional.tsx ← Inzobere (patient side)
+│       ├── Profile.tsx           ← user profile + cycle CRUD + provider section
+│       ├── ProviderProfileSection.tsx ← pro profile editor
+│       │
+│       ├── AdminControlCentre.tsx ← super admin portal (12 sections)
+│       ├── AdminRecipes.tsx      ← admin recipe CRUD
+│       ├── AdminDashboard.tsx    ← legacy admin (kept for compatibility)
+│       ├── ProfessionalDashboard.tsx ← nurse/midwife portal (bottom nav on mobile)
+│       ├── DriverDashboard.tsx   ← moto driver portal
+│       ├── Icons.tsx             ← 60+ SVG icons
+│       ├── Logo / WhatsApp / PremiumEmoji (legacy)
+│       └── BloodPressure.tsx (legacy)
+│
+└── index.html                    ← SEO + OG + JSON-LD + root div
+
+
+index.html
+   └── src/main.tsx
+        └── <ErrorBoundary><App/></ErrorBoundary>
+             └── App.tsx
+                  │
+                  ├─ 1. showResetPassword?        → <ResetPassword/>
+                  ├─ 2. showLanding?              → <Landing onEnter/>
+                  ├─ 3. splash / loadingAuth?     → <SplashScreen/>
+                  ├─ 4. no session?               → <Auth/>
+                  │
+                  ├─ 5. getCurrentRole() → role dispatch:
+                  │     ├─ admin | super_admin    → <AdminControlCentre/>
+                  │     ├─ nurse|midwife|doctor|chw → <ProfessionalDashboard/>
+                  │     ├─ moto|motorcycle_driver → <DriverDashboard/>
+                  │     └─ mother|girl|husband    → ordinary portal ↓
+                  │
+                  └─ 6. Ordinary portal shell:
+                        <Sidebar/> + <main> tab view + <BottomNav/>
+
+
+home        → Home.tsx                  Ahabanza (dashboard, pregnancy card, tip, Imikoro card)
+trk         → CycleTracker.tsx          Abakobwa (cycle tracker)
+bp          → Nutrition.tsx             Imirire (recipes)
+learn       → Learn.tsx                 Kwiga (education articles)
+svc         → HomeService.tsx           Serivisi (bookings + marketplace + support)
+ai          → Assistant.tsx             Umufasha (AI chat)
+chat        → ChatWithProfessional.tsx  Inzobere (chat with pro)
+me          → Profile.tsx               Umwirondoro (profile + cycle + provider profile)
+challenges  → Challenges.tsx            Imikoro (full Ikibatsi page)
+pregnancy   → PregnancyTracker.tsx      Urugendo rw'Inda (full page)
+
+
+Tabs: overview | log | calendar | history | education | reminders
+├─ overview   → CycleCircle + phase card + next period + ovulation + fertile + confidence
+├─ log        → period CRUD list
+├─ calendar   → month grid (recorded/predicted/fertile/ovulation/today)
+├─ history    → daily check-in list
+├─ education  → CycleEducation
+└─ reminders  → ReminderSettings
+
+
+Top tabs: services | appointments | support
+├─ services
+│    ├─ browse (search, filters, categories, swipeable providers)
+│    ├─ category (filtered providers)
+│    ├─ provider (profile + services)
+│    └─ booking (form + price summary)
+├─ appointments → booking list + cancel
+└─ support → emergency (912/114), WhatsApp, email, feedback, nearby hospitals
+
+
+Hero: liquid flame orb + streak + points + level bar + 7-day bubbles + 3 stats
+Core habits: water (8 cups) · activity timer (15 min) · nutrition (3 items)
+Restrictions notice (if user has any)
+Daily challenges: category chips + cards (from challenge_catalog, personalized)
+
+12 sidebar sections + topbar (search + theme + refresh)
+overview      → 8 stat cards + user breakdown
+users         → table with inline role change
+professionals → pending/approved/rejected/suspended tabs + approve/reject/suspend/delete
+bookings      → pending review queue + all table
+chats         → pending chat requests + all
+transport     → assign driver form + all requests table
+content       → CMS article form + filter (published/draft/all) + announcements
+services      → service categories toggle
+recipes       → AdminRecipes component
+finance       → revenue stats + commission setting + payouts table
+audit         → audit log table
+settings      → commission + info
+
+
+Desktop: sidebar + header
+Mobile : topbar (title + theme + refresh) + bottom nav (5 tabs)
+Tabs: overview | bookings | chats | availability | profile
+chats  → full-screen overlay on mobile, in-page on desktop
+
+auth.users                     Supabase auth
+user_roles                     role + granted_by (source of truth)
+profiles                       display_name
+
+pregnancy_profiles             dating_method, LMP/EDD, confirmed
+pregnancy_health_logs          type, value(jsonb), source, log_date
+pregnancy_documents            ultrasound/lab uploads (private bucket)
+pregnancy_weekly_content       weeks 1–40 seed (title, baby_dev, mother_changes, tip)
+pregnancy_appointments         ANC visits
+
+cycle_logs                     start_date, end_date, flow, pain, notes
+menstrual_profiles             avg_cycle_length, avg_period_length
+daily_health_logs              symptoms, mood, energy, sleep, discharge, notes
+cycle_settings                 reminders, privacy
+
+daily_challenges               legacy (hydration, activity, nutrition)
+challenge_catalog              21 seeded challenges (7 categories)
+user_challenge_completions     per-day completions
+ikibatsi_daily_summary         daily goal_met, points
+user_streaks                   current_streak, longest, total_points
+user_health_restrictions       no_exercise, pelvic_rest, etc.
+
+service_categories             6 categories
+professionals                  name, occupation, bio, status, license, availability
+services                       provider offerings (name, price, duration)
+provider_locations             coverage areas
+professional_availability_blocks
+bookings                       status, admin_status, fee breakdown
+reviews                        rating, comment
+platform_settings              commission_pct
+
+
+chat_requests                  pending/accepted/rejected
+conversations                  patient ↔ pro
+conversation_messages          realtime
+
+transport_requests
+driver_assignments
+
+content_categories             7 categories
+educational_content            articles (draft/pending/published, media, clinical_review)
+recipes                        Imirire (title, ingredients, steps, benefits, safety)
+announcements                  admin broadcasts
+
+avatars           (public)  profile photos
+licenses          (private) professional documents
+pregnancy_docs    (private) ultrasound / lab uploads
+
+admin_overview_stats()           → all KPI numbers (admin only)
+admin_list_users()               → user table with roles
+admin_approve_booking(id, notes) → move booking to pro
+admin_reject_booking(id, reason) → reject booking
+pro_complete_booking(id)         → mark service completed
+accept_chat_request(id)          → create conversation
+reject_chat_request(id)          → reject chat request
+driver_accept_assignment(id)
+driver_complete_assignment(id)
+ikibatsi_refresh_streak(user_id) → recompute streak from summaries
+handle_new_user() / handle_new_user_role() / handle_new_professional() → auth triggers
+

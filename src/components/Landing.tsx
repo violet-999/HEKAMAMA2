@@ -1,365 +1,427 @@
-import { useState } from 'react'
-import { 
-  ArrowRight, Activity, HeartPulse, Apple, BookOpen, 
-  Baby, Hospital, Sun, Moon, Send, CheckCircle2,
-  MapPin, Phone, Mail
-} from 'lucide-react'
-import { useTheme } from '../lib/theme'
+import { useEffect, useState } from 'react'
+import { Ico, Logo } from './Icons'
 import './Landing.css'
 
-// Social Icons
-const InstagramIcon = () => (
-  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><rect x="2" y="2" width="20" height="20" rx="5" ry="5"></rect><path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"></path><line x1="17.5" y1="6.5" x2="17.51" y2="6.5"></line></svg>
-);
-const WhatsAppIcon = () => (
-  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"></path></svg>
-);
-const FacebookIcon = () => (
-  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z"></path></svg>
-);
+export default function Landing({ onEnter }: { onEnter: () => void }) {
+  const [theme, setTheme] = useState<'dark' | 'light'>('dark')
 
-const T = {
-  rw: {
-    nav: ['Ahabanza', "Urugendo rw'inda", 'Imirire', 'Kwiga', 'Serivisi'],
-    login: 'Kwinjira',
-    register: 'Tangira',
-    heroTop: 'Ubuzima, mu buryo bwa digitale.',
-    heroTitle1: 'HekaMama, urugendo',
-    heroTitle2: "rw'ubuzima bw'umubyeyi.",
-    heroDesc: "HekaMama ni umufasha wawe mu rugendo rwo gutwita, kubyara no kurera. Menya uko witaho, uko urya neza n'uko ukurikirana imikurire y'umwana wawe.",
-    btnStart: 'Tangira urugendo',
-    btnLearn: 'Menya HekaMama',
-    trusted: 'Yizewe n\'ababyeyi 12,000+ mu Rwanda',
-    
-    w1Title: "Urugendo rw'inda",
-    w1Status: 'Umubiri wawe uhagaze neza',
-    w2Title: 'Umufasha AI',
-    w2Msg: 'Muraho! Nshobora kugufasha iki uyu munsi?',
-    w2Input: 'Andika ikibazo cyawe...',
+  useEffect(() => {
+    document.documentElement.setAttribute('data-hm-theme', theme)
+  }, [theme])
 
-    srvTitle: 'Serivisi zacu',
-    srvDesc: 'Ibintu byose ukeneye mu rugendo rw\'ububyeyi, ahantu hamwe.',
-    srv1: "Urugendo rw'inda", srv1d: 'Kurikirana aho ugeze mu nda no kubona amasomo y\'icyumweru.',
-    srv2: 'Imirire myiza', srv2d: 'Menya ibiryo byiza n\'ifunguro rya buri munsi rikwiye umubiri wawe.',
-    srv3: 'Kwiga', srv3d: 'Bona amasomo ku buzima bw\'umubyeyi n\'umwana mu buryo bworoshye.',
-    srv4: 'Konsa no kwita ku mwana', srv4d: 'Menya uko wonsa neza n\'uko wita ku mwana wawe mu gihe cy\'ubusore.',
-    srv5: "Serivisi z'ubuvuzi", srv5d: 'Menya ibigo nderabuzima biri hafi yawe n\'abaganga baboneka.',
-    srv6: 'Imikoro ya buri munsi', srv6d: 'Kora imyitozo yoroshye yo kwita ku buzima bwawe buri munsi.',
-
-    ctaTitle: 'Tangira urugendo rwawe na HekaMama.',
-    ctaDesc: 'Menya byinshi, wite ku buzima bwawe kandi ukure umwana wawe mu buzima bwiza.',
-    ctaBtn: 'Tangira nonaha',
-    
-    findUs: 'Aho tubarizwa',
-    findUsDesc: 'Kigali, Rwanda',
-    callUs: 'Duhamagare',
-    mailUs: 'Twandikire',
-    footDesc: 'Dukorera hamwe kubuzima bwiza bw\'ababyeyi n\'abana mu Rwanda.',
-    followUs: 'Dukurikire',
-    usefulLinks: 'Amahuza y\'Ingirakamaro',
-    link1: 'Ahabanza', link2: 'Ibyerekeye', link3: 'Serivisi', link4: 'Amasomo', link5: 'Twandikire', link6: 'Politiki y\'Ibanga',
-    subscribe: 'Iyandikishe',
-    subDesc: 'Ntuzacikwe n\'amakuru mashya, yuzuza ifishi iri hepfo.',
-    rights: 'Copyright © 2024 HekaMama Inc. Uburenganzira bwose burafitwe.',
-    terms: 'Amabwiriza', privacy: 'Politiki', contact: 'Twandikire'
-  },
-  en: {
-    nav: ['Home', 'Pregnancy', 'Nutrition', 'Learn', 'Services'],
-    login: 'Login',
-    register: 'Start',
-    heroTop: 'Life, in sync.',
-    heroTitle1: 'HekaMama, the journey',
-    heroTitle2: 'of motherhood.',
-    heroDesc: 'HekaMama is your companion through pregnancy, childbirth, and parenting. Learn how to care for yourself, eat well, and track your child\'s growth.',
-    btnStart: 'Start Journey',
-    btnLearn: 'Learn about HekaMama',
-    trusted: 'Trusted by 12,000+ mothers in Rwanda',
-    
-    w1Title: 'Pregnancy Journey',
-    w1Status: 'Steady & Healthy',
-    w2Title: 'AI Assistant',
-    w2Msg: 'Hello! How can I help you today?',
-    w2Input: 'Type your question...',
-
-    srvTitle: 'Our Services',
-    srvDesc: 'Everything you need for your motherhood journey, in one place.',
-    srv1: 'Pregnancy Journey', srv1d: 'Track your progress and receive weekly educational lessons.',
-    srv2: 'Healthy Nutrition', srv2d: 'Discover healthy foods and practical daily meal plans.',
-    srv3: 'Learn', srv3d: 'Access maternal and child health education in a simple way.',
-    srv4: 'Breastfeeding & Care', srv4d: 'Learn how to breastfeed and care for your newborn.',
-    srv5: 'Health Services', srv5d: 'Find nearby healthcare facilities and available doctors.',
-    srv6: 'Daily Wellness', srv6d: 'Participate in simple daily activities to care for your health.',
-
-    ctaTitle: 'Start your journey with HekaMama.',
-    ctaDesc: 'Learn more, care for your health, and raise your child in good health.',
-    ctaBtn: 'Start Now',
-
-    findUs: 'Find us',
-    findUsDesc: 'Kigali, Rwanda',
-    callUs: 'Call us',
-    mailUs: 'Mail us',
-    footDesc: 'Working together for the health of mothers and children in Rwanda.',
-    followUs: 'Follow us',
-    usefulLinks: 'Useful Links',
-    link1: 'Home', link2: 'About', link3: 'Services', link4: 'Learn', link5: 'Contact', link6: 'Privacy Policy',
-    subscribe: 'Subscribe',
-    subDesc: "Don't miss to subscribe to our new feeds, kindly fill the form below.",
-    rights: 'Copyright © 2024 HekaMama Inc. All rights reserved.',
-    terms: 'Terms', privacy: 'Policy', contact: 'Contact'
+  const scrollTo = (id: string) => {
+    const el = document.getElementById(id)
+    if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' })
   }
-}
-
-export default function Landing({ onEnter }: { onEnter: (mode: 'login' | 'register') => void }) {
-  const [lang, setLang] = useState<'rw' | 'en'>('rw')
-  const { theme, toggle } = useTheme()
-  const t = T[lang]
 
   return (
     <div className="hm-landing-root" data-theme={theme}>
       <div className="hm-main-container">
-        
-        {/* Ambient Background Glows */}
-        <div className="hm-glow hm-glow-blue"></div>
-        <div className="hm-glow hm-glow-pink"></div>
+        <div className="hm-glow hm-glow-blue" />
+        <div className="hm-glow hm-glow-pink" />
 
-        {/* FLOATING NAVBAR */}
-        <nav className="hm-nav-wrapper">
-          <div className="hm-navbar">
-            <div className="hm-logo">
+        {/* NAVBAR */}
+        <header className="hm-nav-wrapper">
+          <nav className="hm-navbar" aria-label="Landing navigation">
+            <a
+              className="hm-logo"
+              href="/"
+              onClick={e => {
+                e.preventDefault()
+                window.scrollTo({ top: 0, behavior: 'smooth' })
+              }}
+            >
               <img src="/logo.png" alt="HekaMama" className="hm-logo-img" />
               <span>HekaMama</span>
-            </div>
+            </a>
 
             <div className="hm-nav-links">
-              {t.nav.map((link, i) => (
-                <a key={i} href={`#hm-sec-${i}`} className="hm-nav-link">{link}</a>
-              ))}
-            </div>
-
-            <div className="hm-nav-actions">
-              <button onClick={() => setLang(lang === 'rw' ? 'en' : 'rw')} className="hm-lang-btn">
-                {lang === 'rw' ? 'EN' : 'RW'}
-              </button>
-
-              {/* Theme Toggle */}
-              <button onClick={toggle} className="hm-theme-switch" aria-label="Toggle Theme">
-                <div className="hm-theme-switch-track">
-                  <div className={`hm-theme-switch-thumb ${theme === 'light' ? 'translate-x' : ''}`}>
-                    {theme === 'dark' ? <Moon size={12} /> : <Sun size={12} />}
-                  </div>
-                </div>
-              </button>
-
-              <button onClick={() => onEnter('login')} className="hm-btn-login">
-                {t.login}
-              </button>
-              <button onClick={() => onEnter('register')} className="hm-btn-nav-primary">
-                {t.register}
-              </button>
-            </div>
-          </div>
-        </nav>
-
-        {/* HERO SECTION */}
-        <header className="hm-hero">
-          <div className="hm-hero-left">
-            <div className="hm-hero-label">
-              <span className="hm-line"></span> {t.heroTop}
-            </div>
-            <h1 className="hm-hero-title">
-              {t.heroTitle1} <br />
-              <span className="hm-text-gradient">{t.heroTitle2}</span>
-            </h1>
-            <p className="hm-hero-desc">{t.heroDesc}</p>
-            
-            <div className="hm-hero-btns">
-              <button onClick={() => onEnter('register')} className="hm-btn-hero-primary">
-                {t.btnStart} <ArrowRight size={18} />
-              </button>
-              <a href="#hm-sec-1" className="hm-btn-hero-outline">
-                {t.btnLearn}
+              <a
+                className="hm-nav-link"
+                href="#features"
+                onClick={e => {
+                  e.preventDefault()
+                  scrollTo('features')
+                }}
+              >
+                Ibyo dukora
+              </a>
+              <a
+                className="hm-nav-link"
+                href="#services"
+                onClick={e => {
+                  e.preventDefault()
+                  scrollTo('services')
+                }}
+              >
+                Serivisi
+              </a>
+              <a
+                className="hm-nav-link"
+                href="#why"
+                onClick={e => {
+                  e.preventDefault()
+                  scrollTo('why')
+                }}
+              >
+                Kuki HekaMama
+              </a>
+              <a
+                className="hm-nav-link"
+                href="#contact"
+                onClick={e => {
+                  e.preventDefault()
+                  scrollTo('contact')
+                }}
+              >
+                Twandikire
               </a>
             </div>
 
-            <div className="hm-trusted">
-              <div className="hm-avatars">
-                {/* Reliable Mobile Images */}
-                <img src="https://images.pexels.com/photos/1181686/pexels-photo-1181686.jpeg?auto=compress&cs=tinysrgb&w=100" alt="User" />
-                <img src="https://images.pexels.com/photos/3768149/pexels-photo-3768149.jpeg?auto=compress&cs=tinysrgb&w=100" alt="User" />
-                <img src="https://images.pexels.com/photos/3184394/pexels-photo-3184394.jpeg?auto=compress&cs=tinysrgb&w=100" alt="User" />
-              </div>
-              <div className="hm-trusted-text">
-                <p>{t.trusted}</p>
-                <a href="#hm-sec-0">SEE THEIR STORIES →</a>
-              </div>
-            </div>
-          </div>
+            <div className="hm-nav-actions">
+              <button
+                type="button"
+                className="hm-theme-switch"
+                onClick={() => setTheme(t => (t === 'dark' ? 'light' : 'dark'))}
+                aria-label="Hindura ibara"
+              >
+                <span className="hm-theme-switch-track">
+                  <span className={`hm-theme-switch-thumb ${theme === 'light' ? 'translate-x' : ''}`}>
+                    <Ico name={theme === 'dark' ? 'moon' : 'sun'} size={11} />
+                  </span>
+                </span>
+              </button>
 
-          <div className="hm-hero-right">
-            <div className="hm-image-wrapper">
-              {/* Reliable Mobile Image */}
-              <img 
-                src="https://images.pexels.com/photos/3768131/pexels-photo-3768131.jpeg?auto=compress&cs=tinysrgb&w=800" 
-                alt="African Mother" 
-                className="hm-hero-img"
-              />
+              <button type="button" className="hm-btn-login" onClick={onEnter}>
+                Injira
+              </button>
+              <button type="button" className="hm-btn-nav-primary" onClick={onEnter}>
+                Tangira
+              </button>
             </div>
-
-            {/* Floating Widget 1 */}
-            <div className="hm-widget hm-widget-preg">
-              <div className="hm-widget-header">
-                <span className="hm-dot-pink"></span> {t.w1Title}
-              </div>
-              <div className="hm-widget-num">
-                24 <span>weeks</span>
-              </div>
-              <div className="hm-chart">
-                <div className="hm-bar" style={{height: '40%'}}></div>
-                <div className="hm-bar" style={{height: '60%'}}></div>
-                <div className="hm-bar" style={{height: '50%'}}></div>
-                <div className="hm-bar" style={{height: '80%'}}></div>
-                <div className="hm-bar hm-bar-active" style={{height: '100%'}}></div>
-              </div>
-              <div className="hm-widget-footer">
-                <CheckCircle2 size={12} className="text-green" /> {t.w1Status}
-              </div>
-            </div>
-
-            {/* Floating Widget 2 */}
-            <div className="hm-widget hm-widget-ai">
-              <div className="hm-widget-header">
-                <span className="hm-dot-blue"></span> {t.w2Title}
-              </div>
-              <div className="hm-ai-msg">"{t.w2Msg}"</div>
-              <div className="hm-ai-input">
-                <span>{t.w2Input}</span>
-                <Send size={14} />
-              </div>
-            </div>
-          </div>
+          </nav>
         </header>
 
-        {/* SERVICES SECTION */}
-        <section className="hm-section" id="hm-sec-1">
-          <div className="hm-section-header">
-            <h2 className="hm-section-title">{t.srvTitle}</h2>
-            <p className="hm-section-desc">{t.srvDesc}</p>
-          </div>
-          
-          <div className="hm-services-grid">
-            {[
-              { icon: Activity, title: t.srv1, desc: t.srv1d },
-              { icon: Apple, title: t.srv2, desc: t.srv2d },
-              { icon: BookOpen, title: t.srv3, desc: t.srv3d },
-              { icon: Baby, title: t.srv4, desc: t.srv4d },
-              { icon: Hospital, title: t.srv5, desc: t.srv5d },
-              { icon: HeartPulse, title: t.srv6, desc: t.srv6d }
-            ].map((srv, i) => (
-              <div key={i} className="hm-service-card">
-                <div className="hm-service-icon-wrapper">
-                  <srv.icon size={24} />
-                </div>
-                <h3>{srv.title}</h3>
-                <p>{srv.desc}</p>
+        <main>
+          {/* HERO */}
+          <section className="hm-hero">
+            <div className="hm-hero-left">
+              <p className="hm-hero-label">
+                <span className="hm-line" />
+                UBUZIMA BW'UMUBYEYI N'UMWANA • RWANDA
+              </p>
+
+              <h1 className="hm-hero-title">
+                Ubuzima bwiza ku babyeyi <br />
+                <span className="hm-text-gradient">n'abana, muri Rwanda.</span>
+              </h1>
+
+              <p className="hm-hero-desc">
+                HekaMama ikorana n'ababyeyi, abakobwa, abaganga n'abajyanama mu buzima bwo mu Rwanda.
+                Kurikirana inda, imikoro y'ubuzima, imihango, imirire, serivisi zo mu rugo — byose mu
+                Kinyarwanda, kuri telefone yawe.
+              </p>
+
+              <div className="hm-hero-btns">
+                <button type="button" className="hm-btn-hero-primary" onClick={onEnter}>
+                  Tangira HekaMama
+                  <Ico name="arrow-right" size={18} />
+                </button>
+                <button
+                  type="button"
+                  className="hm-btn-hero-outline"
+                  onClick={() => scrollTo('services')}
+                >
+                  Reba serivisi
+                </button>
               </div>
-            ))}
-          </div>
-        </section>
 
-        {/* CTA SECTION */}
-        <section className="hm-cta">
-          <div className="hm-cta-box">
-            <h2>{t.ctaTitle}</h2>
-            <p>{t.ctaDesc}</p>
-            <button onClick={() => onEnter('register')} className="hm-btn-hero-primary">
-              {t.ctaBtn} <ArrowRight size={18} />
-            </button>
-          </div>
-        </section>
+              <div className="hm-trusted">
+                <div className="hm-avatars" aria-hidden="true">
+                  <img src="/logo.png" alt="" />
+                  <img src="/logo.png" alt="" />
+                  <img src="/logo.png" alt="" />
+                </div>
+                <div className="hm-trusted-text">
+                  <p>Yakorewe ku babyeyi n'abaganga mu Rwanda</p>
+                  <a
+                    href="#why"
+                    onClick={e => {
+                      e.preventDefault()
+                      scrollTo('why')
+                    }}
+                  >
+                    KUKI HEKAMAMA →
+                  </a>
+                </div>
+              </div>
+            </div>
 
-        {/* NEW DARK FOOTER (Based on your image) */}
-        <footer className="hm-dark-footer">
+            <div className="hm-hero-right">
+              <div className="hm-image-wrapper">
+                <img
+                  src="/landing-hero.jpg?v=3"
+                  alt="Umukobwa uri kwerekana porogaramu ya HekaMama kuri terefone ye, yambaye umupira w'igihugu cya Rwanda"
+                  className="hm-hero-img"
+                  loading="eager"
+                  decoding="async"
+                />
+
+                <div className="hm-widget hm-widget-preg" aria-hidden="true">
+                  <div className="hm-widget-header">
+                    <span className="hm-dot-pink" />
+                    Urugendo rw'Inda
+                  </div>
+                  <div className="hm-widget-num">
+                    28 <span>ibyumweru</span>
+                  </div>
+                  <div className="hm-chart">
+                    <div className="hm-bar" style={{ height: '40%' }} />
+                    <div className="hm-bar" style={{ height: '55%' }} />
+                    <div className="hm-bar hm-bar-active" style={{ height: '70%' }} />
+                    <div className="hm-bar" style={{ height: '60%' }} />
+                    <div className="hm-bar" style={{ height: '85%' }} />
+                    <div className="hm-bar hm-bar-active" style={{ height: '100%' }} />
+                  </div>
+                  <div className="hm-widget-footer">
+                    <span className="text-green">Igice cya 3</span> · 84% byarangiye
+                  </div>
+                </div>
+
+                <div className="hm-widget hm-widget-ai" aria-hidden="true">
+                  <div className="hm-widget-header">
+                    <span className="hm-dot-blue" />
+                    Umufasha HekaMama
+                  </div>
+                  <div className="hm-ai-msg">
+                    Muraho! Ndi HekaMama. Ni iki nshobora kugufashamo uyu munsi ku buzima bw'umubyeyi?
+                  </div>
+                  <div className="hm-ai-input">
+                    Andika ikibazo...
+                    <Ico name="send" size={12} />
+                  </div>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          {/* FEATURES */}
+          <section id="features" className="hm-section">
+            <div className="hm-section-header">
+              <h2 className="hm-section-title">Ibyo HekaMama ikorera umuryango wawe</h2>
+              <p className="hm-section-desc">
+                Serivisi zigezweho, zoroshye kandi zubahiriza umuco nyarwanda — kuva ku gutwita kugeza
+                ku kubyara no gukurira kw'umwana.
+              </p>
+            </div>
+
+            <div id="services" className="hm-services-grid">
+              <article className="hm-service-card">
+                <div className="hm-service-icon-wrapper">
+                  <Ico name="baby" size={22} />
+                </div>
+                <h3>Urugendo rw'Inda</h3>
+                <p>
+                  Kurikirana ibyumweru, amasura (ANC), ubuzima bw'umwana n'ibimenyetso by'akaga mu gihe
+                  cyo gutwita.
+                </p>
+              </article>
+
+              <article className="hm-service-card">
+                <div className="hm-service-icon-wrapper">
+                  <Ico name="droplet" size={22} />
+                </div>
+                <h3>Abakobwa — Imihango</h3>
+                <p>
+                  Kurikirana uruzinduko rw'imihango, kwandika ibimenyetso by'umubiri n'ubuzima bwa buri
+                  munsi.
+                </p>
+              </article>
+
+              <article className="hm-service-card">
+                <div className="hm-service-icon-wrapper">
+                  <Ico name="flame" size={22} />
+                </div>
+                <h3>Imikoro y'Ubuzima</h3>
+                <p>
+                  Imikoro mito ya buri munsi: kunywa amazi, imyitozo yoroheje, indyo yuzuye n'ubutaha
+                  bwa buri munsi.
+                </p>
+              </article>
+
+              <article className="hm-service-card">
+                <div className="hm-service-icon-wrapper">
+                  <Ico name="salad" size={22} />
+                </div>
+                <h3>Imirire n'Amashereka</h3>
+                <p>
+                  Inyigisho z'imirire ku batwite, abonsa n'abana — ibiryo bikunda kuboneka mu Rwanda.
+                </p>
+              </article>
+
+              <article className="hm-service-card">
+                <div className="hm-service-icon-wrapper">
+                  <Ico name="moto" size={22} />
+                </div>
+                <h3>Serivisi zo mu Rugo</h3>
+                <p>
+                  Shakisha abaganga, abaforomo, ibitaro biri hafi cyangwa ubike isura ryo mu rugo rwawe.
+                </p>
+              </article>
+
+              <article className="hm-service-card">
+                <div className="hm-service-icon-wrapper">
+                  <Ico name="chat" size={22} />
+                </div>
+                <h3>Umufasha w'Ubuzima</h3>
+                <p>Baza ibibazo ku buzima bw'umubyeyi n'umwana — mu Kinyarwanda, umunsi n'ijoro.</p>
+              </article>
+            </div>
+          </section>
+
+          {/* WHY */}
+          <section id="why" className="hm-section">
+            <div className="hm-section-header">
+              <h2 className="hm-section-title">Kuki HekaMama yihariye</h2>
+              <p className="hm-section-desc">
+                Yakorewe u Rwanda, ikorera abanyarwanda — mu rurimi rwacu, ku buzima bwacu.
+              </p>
+            </div>
+
+            <div className="hm-services-grid">
+              <article className="hm-service-card">
+                <div className="hm-service-icon-wrapper">
+                  <Ico name="shield-check" size={22} />
+                </div>
+                <h3>Byizewe kandi byihariye</h3>
+                <p>
+                  Amakuru yawe ni yihariye. Nta muntu utabishatse abona amakuru ku buzima bwawe.
+                </p>
+              </article>
+
+              <article className="hm-service-card">
+                <div className="hm-service-icon-wrapper">
+                  <Ico name="users" size={22} />
+                </div>
+                <h3>Umuryango wose</h3>
+                <p>
+                  Ababyeyi, abagabo n'abakobwa bose bashobora gukoresha HekaMama — buri wese akabona
+                  ibimukwiye.
+                </p>
+              </article>
+
+              <article className="hm-service-card">
+                <div className="hm-service-icon-wrapper">
+                  <Ico name="health" size={22} />
+                </div>
+                <h3>Bikorana n'abaganga</h3>
+                <p>
+                  Vugana n'abaforomo n'abaganga bemejwe. Ubufasha bwihutirwa buhari amasaha 24.
+                </p>
+              </article>
+            </div>
+          </section>
+
+          {/* CTA */}
+          <section className="hm-cta">
+            <div className="hm-cta-box">
+              <h2>Tangira urugendo rwawe uyu munsi</h2>
+              <p>
+                Konti ni ubuntu. Injira ukoreshe HekaMama ku telefone yawe cyangwa kuri mudasobwa.
+              </p>
+              <button type="button" className="hm-btn-hero-primary" onClick={onEnter}>
+                Fungura HekaMama
+                <Ico name="arrow-right" size={18} />
+              </button>
+            </div>
+          </section>
+        </main>
+
+        {/* FOOTER */}
+        <footer id="contact" className="hm-dark-footer">
           <div className="hm-footer-container">
-            
-            {/* Top Row: Contact Info */}
             <div className="hm-footer-top">
               <div className="hm-contact-item">
-                <MapPin className="hm-f-icon" size={24} />
+                <Ico name="phone" size={22} className="hm-f-icon" />
                 <div>
-                  <h5>{t.findUs}</h5>
-                  <p>{t.findUsDesc}</p>
+                  <h5>Hamagara</h5>
+                  <p>+250 788 000 000</p>
                 </div>
               </div>
               <div className="hm-contact-item">
-                <Phone className="hm-f-icon" size={24} />
+                <Ico name="mail" size={22} className="hm-f-icon" />
                 <div>
-                  <h5>{t.callUs}</h5>
-                  <p>+250 783 694 911</p>
+                  <h5>Imeyili</h5>
+                  <p>hello@hekamama.rw</p>
                 </div>
               </div>
               <div className="hm-contact-item">
-                <Mail className="hm-f-icon" size={24} />
+                <Ico name="location" size={22} className="hm-f-icon" />
                 <div>
-                  <h5>{t.mailUs}</h5>
-                  <p>imheritier9@gmail.com</p>
+                  <h5>Aho turi</h5>
+                  <p>Kigali, Rwanda</p>
                 </div>
               </div>
             </div>
 
-            <div className="hm-footer-divider"></div>
+            <div className="hm-footer-divider" />
 
-            {/* Middle Row: Brand, Links, Subscribe */}
             <div className="hm-footer-middle">
-              {/* Brand Column */}
-              <div className="hm-footer-brand">
-                <div className="hm-logo hm-footer-logo">
-                  <img src="/logo.png" alt="HekaMama" className="hm-logo-img" />
-                  <span>HekaMama</span>
+              <div>
+                <div className="hm-footer-logo">
+                  <Logo size={36} white />
                 </div>
-                <p className="hm-brand-desc">{t.footDesc}</p>
-                <h4 className="hm-social-title">{t.followUs}</h4>
+                <p className="hm-brand-desc">
+                  HekaMama ni porogaramu y'ubuzima bw'umubyeyi n'umwana mu Rwanda. Ikorana n'ababyeyi,
+                  abakobwa, abaganga n'abajyanama mu buzima bwo mu Rwanda — mu Kinyarwanda.
+                </p>
+                <h4 className="hm-social-title">Dukurikire</h4>
                 <div className="hm-social-links">
-                  <a href="#" className="hm-social-btn hm-fb"><FacebookIcon /></a>
-                  <a href="#" className="hm-social-btn hm-tw"><InstagramIcon /></a>
-                  <a href="https://wa.me/250783694911" target="_blank" rel="noreferrer" className="hm-social-btn hm-wa"><WhatsAppIcon /></a>
+                  <a href="#" className="hm-social-btn hm-fb" aria-label="Facebook">
+                    <Ico name="users" size={14} />
+                  </a>
+                  <a href="#" className="hm-social-btn hm-tw" aria-label="Instagram">
+                    <Ico name="camera" size={14} />
+                  </a>
+                  <a href="#" className="hm-social-btn hm-wa" aria-label="WhatsApp">
+                    <Ico name="chat" size={14} />
+                  </a>
                 </div>
               </div>
 
-              {/* Links Column */}
-              <div className="hm-footer-links-col">
-                <h4 className="hm-col-title">{t.usefulLinks}</h4>
+              <div>
+                <h4 className="hm-col-title">Ibyo dukora</h4>
                 <div className="hm-links-grid">
-                  <a href="#">{t.link1}</a>
-                  <a href="#">{t.link2}</a>
-                  <a href="#">{t.link3}</a>
-                  <a href="#">{t.link4}</a>
-                  <a href="#">{t.link5}</a>
-                  <a href="#">{t.link6}</a>
+                  <a href="#features">Urugendo rw'Inda</a>
+                  <a href="#features">Imihango</a>
+                  <a href="#features">Imikoro</a>
+                  <a href="#features">Imirire</a>
+                  <a href="#features">Serivisi</a>
+                  <a href="#features">Umufasha AI</a>
                 </div>
               </div>
 
-              {/* Subscribe Column */}
-              <div className="hm-footer-sub-col">
-                <h4 className="hm-col-title">{t.subscribe}</h4>
-                <p className="hm-sub-desc">{t.subDesc}</p>
-                <div className="hm-subscribe-form">
-                  <input type="email" placeholder="Email Address" />
-                  <button type="button"><Send size={16} /></button>
-                </div>
+              <div>
+                <h4 className="hm-col-title">Menyesha ukoresheje imeyili</h4>
+                <p className="hm-sub-desc">
+                  Andika imeyili yawe kugira ngo ubone amakuru mashya ku HekaMama.
+                </p>
+                <form className="hm-subscribe-form" onSubmit={e => e.preventDefault()}>
+                  <input type="email" placeholder="you@example.com" aria-label="Imeyili" />
+                  <button type="submit" aria-label="Ohereza">
+                    <Ico name="send" size={16} />
+                  </button>
+                </form>
               </div>
             </div>
 
-            {/* Bottom Row: Copyright & Links */}
             <div className="hm-footer-bottom">
-              <p>{t.rights}</p>
+              <p>© {new Date().getFullYear()} HekaMama. Byose birafitwe. Yakorewe mu Rwanda.</p>
               <div className="hm-bottom-links">
-                <a href="#">Home</a>
-                <a href="#">{t.terms}</a>
-                <a href="#">{t.privacy}</a>
-                <a href="#">{t.contact}</a>
+                <a href="#why">Amabwiriza y'ubuzima bwite</a>
+                <a href="#why">Amabwiriza y'ikoreshwa</a>
               </div>
             </div>
-
           </div>
         </footer>
       </div>
