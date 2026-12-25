@@ -36,9 +36,15 @@ type ContentRow = {
   media_type: string | null; status: string; clinical_review: boolean
   created_at: string
 }
-type CategoryRow = { id: string; name_rw: string; name_en: string | null; description_rw: string | null; icon: string; color: string; is_active: boolean; sort_order: number }
+type CategoryRow = {
+  id: string; name_rw: string; name_en: string | null; description_rw: string | null
+  icon: string; color: string; is_active: boolean; sort_order: number
+}
 type AnnouncementRow = { id: string; title: string; body: string; severity: string; created_at: string }
-type AuditRow = { id: string; actor_email: string | null; action: string; target_type: string | null; target_id: string | null; created_at: string; metadata: any }
+type AuditRow = {
+  id: string; actor_email: string | null; action: string
+  target_type: string | null; target_id: string | null; created_at: string; metadata: any
+}
 
 const ROLE_LABELS: Record<string, string> = {
   super_admin: 'Super Admin', admin: 'Admin',
@@ -63,6 +69,7 @@ export default function AdminControlCentre({ onSignOut }: { onSignOut: () => voi
   const [loading, setLoading] = useState(true)
   const [search, setSearch] = useState('')
   const [myId, setMyId] = useState<string | null>(null)
+  const [sidebarOpen, setSidebarOpen] = useState(false)
 
   const [stats, setStats] = useState<any>(null)
   const [users, setUsers] = useState<UserRow[]>([])
@@ -127,7 +134,6 @@ export default function AdminControlCentre({ onSignOut }: { onSignOut: () => voi
 
   useEffect(() => { loadAll() }, [])
 
-  // ─── Actions ───
   const approveBooking = async (id: string) => {
     const notes = prompt('Inyandiko (si itegeko):') || null
     const { error } = await supabase.rpc('admin_approve_booking', { p_booking_id: id, p_notes: notes })
@@ -269,7 +275,6 @@ export default function AdminControlCentre({ onSignOut }: { onSignOut: () => voi
     loadAll()
   }
 
-  // ─── Derived ───
   const q = search.toLowerCase()
   const filteredUsers = users.filter(u => !q || (u.email + ' ' + u.display_name + ' ' + u.role).toLowerCase().includes(q))
   const filteredPros = pros.filter(p => !q || (p.name + ' ' + p.occupation).toLowerCase().includes(q))
@@ -295,726 +300,740 @@ export default function AdminControlCentre({ onSignOut }: { onSignOut: () => voi
     { id: 'settings', label: 'Settings', icon: 'settings' },
   ]
 
+  const currentLabel = sidebarItems.find(i => i.id === section)?.label || 'Admin'
+
+  const navigate = (id: Section) => {
+    setSection(id)
+    setSidebarOpen(false)
+  }
+
   return (
-    <div style={{ display: 'flex', minHeight: '100vh', background: 'var(--bg-main)' }}>
-      <aside style={{
-        width: 250, background: 'var(--sidebar-bg)', color: '#fff',
-        padding: '20px 12px', display: 'flex', flexDirection: 'column',
-        position: 'sticky', top: 0, height: '100vh', overflowY: 'auto', flexShrink: 0,
-      }}>
-        <div style={{ display: 'flex', alignItems: 'center', gap: 10, padding: '0 8px 20px', borderBottom: '1px solid rgba(255,255,255,0.08)', marginBottom: 16 }}>
+    <div className="portal-shell">
+      {/* Mobile drawer overlay */}
+      {sidebarOpen && (
+        <div className="portal-overlay" onClick={() => setSidebarOpen(false)} />
+      )}
+
+      <aside className={`portal-sidebar ${sidebarOpen ? 'open' : ''}`}>
+        <div className="portal-sidebar-head">
           <Logo white size={34} />
           <div>
             <div style={{ fontWeight: 800, fontSize: 15 }}>HekaMama</div>
             <div style={{ fontSize: 11, color: '#94A3B8', fontWeight: 600 }}>Control Centre</div>
           </div>
+          <button
+            type="button"
+            className="portal-close-btn"
+            onClick={() => setSidebarOpen(false)}
+            aria-label="Funga menu"
+          >
+            <Ico name="x" size={18} />
+          </button>
         </div>
 
-        <nav style={{ display: 'flex', flexDirection: 'column', gap: 3, flex: 1 }}>
+        <nav className="portal-nav">
           {sidebarItems.map(item => (
             <button
               key={item.id}
-              onClick={() => setSection(item.id)}
-              style={{
-                display: 'flex', alignItems: 'center', gap: 10,
-                padding: '10px 12px', borderRadius: 10, border: 0,
-                background: section === item.id ? 'rgba(139,92,246,0.22)' : 'transparent',
-                color: section === item.id ? '#fff' : '#94A3B8',
-                fontWeight: section === item.id ? 700 : 500,
-                fontSize: 13.5, cursor: 'pointer', textAlign: 'left',
-              }}
+              type="button"
+              onClick={() => navigate(item.id)}
+              className={`portal-nav-item ${section === item.id ? 'on' : ''}`}
             >
-              <Ico name={item.icon} size={17} style={{ color: section === item.id ? '#A78BFA' : 'inherit', flexShrink: 0 }} />
+              <Ico name={item.icon} size={17} style={{ flexShrink: 0 }} />
               <span style={{ flex: 1 }}>{item.label}</span>
               {item.badge && item.badge > 0 ? (
-                <span style={{
-                  background: '#EF4444', color: '#fff', fontSize: 10, fontWeight: 800,
-                  padding: '2px 7px', borderRadius: 999, minWidth: 20, textAlign: 'center',
-                }}>{item.badge}</span>
+                <span className="portal-nav-badge">{item.badge}</span>
               ) : null}
             </button>
           ))}
         </nav>
 
-        <button
-          onClick={onSignOut}
-          style={{
-            display: 'flex', alignItems: 'center', gap: 10,
-            padding: '11px 12px', borderRadius: 10, border: 0,
-            background: 'rgba(239,68,68,0.12)', color: '#FCA5A5',
-            fontSize: 14, fontWeight: 600, cursor: 'pointer', marginTop: 12,
-          }}
-        >
+        <button type="button" onClick={onSignOut} className="portal-signout">
           <Ico name="x" size={16} /> Sign out
         </button>
       </aside>
 
-      <main style={{ flex: 1, padding: '24px 28px', maxWidth: '100%', minWidth: 0 }}>
-        <div className="row" style={{ marginBottom: 24 }}>
-          <h1 style={{ fontSize: 24, fontWeight: 800, letterSpacing: '-0.02em' }}>
-            {sidebarItems.find(i => i.id === section)?.label}
-          </h1>
+      <div className="portal-content">
+        {/* Mobile topbar */}
+        <div className="portal-topbar">
+          <button
+            type="button"
+            className="portal-icon-btn"
+            onClick={() => setSidebarOpen(true)}
+            aria-label="Fungura menu"
+          >
+            <Ico name="list" size={18} />
+          </button>
+          <div className="portal-topbar-title">{currentLabel}</div>
+          <ThemeToggle />
+          <button
+            type="button"
+            className="portal-icon-btn"
+            onClick={loadAll}
+            aria-label="Ongera usuzume"
+          >
+            <Ico name="refresh" size={16} />
+          </button>
+        </div>
 
-          <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-            <label className="srch" style={{ width: 260 }}>
+        <main className="portal-main">
+          {/* Desktop header */}
+          <div className="portal-header-row">
+            <h1 className="portal-header-title">{currentLabel}</h1>
+
+            <div className="portal-header-actions">
+              <label className="portal-search">
+                <Ico name="search" size={16} color="var(--text-muted)" />
+                <input
+                  placeholder="Shakisha..."
+                  value={search}
+                  onChange={e => setSearch(e.target.value)}
+                />
+              </label>
+              <ThemeToggle />
+              <button
+                type="button"
+                className="portal-icon-btn"
+                onClick={loadAll}
+                aria-label="Refresh"
+              >
+                <Ico name="refresh" size={16} />
+              </button>
+            </div>
+          </div>
+
+          {/* Mobile search */}
+          <div style={{ marginBottom: 14 }}>
+            <label className="portal-search" style={{ maxWidth: 'none', display: 'flex' }}>
               <Ico name="search" size={16} color="var(--text-muted)" />
               <input
                 placeholder="Shakisha..."
                 value={search}
                 onChange={e => setSearch(e.target.value)}
-                style={{ border: 0, background: 'transparent', margin: 0, paddingLeft: 8, fontSize: 13 }}
               />
             </label>
-            <ThemeToggle />
-            <button
-              onClick={loadAll}
-              style={{ background: 'var(--surface)', border: '1px solid var(--border)', borderRadius: 10, width: 40, height: 40, display: 'grid', placeItems: 'center', cursor: 'pointer' }}
-              aria-label="Refresh"
-            >
-              <Ico name="refresh" size={16} />
-            </button>
           </div>
-        </div>
 
-        {loading && <p className="mu">Turashakisha...</p>}
+          {loading && <p className="mu">Turashakisha...</p>}
 
-        {/* ─── OVERVIEW ─── */}
-        {!loading && section === 'overview' && stats && (
-          <>
-            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: 14, marginBottom: 20 }}>
-              <StatCard icon="users" label="Total users" value={stats.total_users} />
-              <StatCard icon="health" label="Approved professionals" value={stats.approved_pros} sub={`${stats.pending_pros} pending`} />
-              <StatCard icon="calendar" label="Total bookings" value={stats.total_bookings} sub={`${stats.pending_bookings} pending review`} />
-              <StatCard icon="check-circle" label="Completed bookings" value={stats.completed_bookings} />
-              <StatCard icon="wallet" label="Total revenue" value={`${Number(stats.total_revenue || 0).toLocaleString()} RWF`} />
-              <StatCard icon="bar-chart" label="Platform fee" value={`${Number(stats.platform_fee || 0).toLocaleString()} RWF`} />
-              <StatCard icon="chat" label="Pending chat requests" value={stats.pending_chat_reqs} sub={`${stats.active_convs} active`} />
-              <StatCard icon="moto" label="Drivers" value={stats.drivers} />
-            </div>
-
-            <div className="card" style={{ padding: 20 }}>
-              <h3 style={{ marginBottom: 16, fontSize: 15 }}>User breakdown</h3>
-              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: 14 }}>
-                <MiniStat label="Mothers" value={stats.mothers} color="#EC4899" />
-                <MiniStat label="Girls" value={stats.girls} color="#F59E0B" />
-                <MiniStat label="Husbands" value={stats.husbands} color="#3B82F6" />
+          {/* OVERVIEW */}
+          {!loading && section === 'overview' && stats && (
+            <>
+              <div className="portal-grid-4" style={{ marginBottom: 20 }}>
+                <StatCard icon="users" label="Total users" value={stats.total_users} />
+                <StatCard icon="health" label="Approved professionals" value={stats.approved_pros} sub={`${stats.pending_pros} pending`} />
+                <StatCard icon="calendar" label="Total bookings" value={stats.total_bookings} sub={`${stats.pending_bookings} pending review`} />
+                <StatCard icon="check-circle" label="Completed bookings" value={stats.completed_bookings} />
+                <StatCard icon="wallet" label="Total revenue" value={`${Number(stats.total_revenue || 0).toLocaleString()} RWF`} />
+                <StatCard icon="bar-chart" label="Platform fee" value={`${Number(stats.platform_fee || 0).toLocaleString()} RWF`} />
+                <StatCard icon="chat" label="Pending chat requests" value={stats.pending_chat_reqs} sub={`${stats.active_convs} active`} />
+                <StatCard icon="moto" label="Drivers" value={stats.drivers} />
               </div>
-            </div>
-          </>
-        )}
 
-        {/* ─── USERS ─── */}
-        {!loading && section === 'users' && (
-          <div className="card" style={{ padding: 0, overflow: 'hidden' }}>
-            <table style={{ width: '100%', borderCollapse: 'collapse' }}>
-              <thead>
-                <tr style={{ background: 'var(--surface-2)' }}>
-                  <th style={thStyle}>Name</th>
-                  <th style={thStyle}>Email</th>
-                  <th style={thStyle}>Role</th>
-                  <th style={thStyle}>Registered</th>
-                </tr>
-              </thead>
-              <tbody>
-                {filteredUsers.map(u => (
-                  <tr key={u.id} style={{ borderTop: '1px solid var(--border)' }}>
-                    <td style={tdStyle}><b>{u.display_name}</b></td>
-                    <td style={tdStyle}>{u.email}</td>
-                    <td style={tdStyle}>
-                      <select
-                        value={u.role}
-                        onChange={e => changeUserRole(u.id, e.target.value)}
-                        style={{
-                          margin: 0, padding: '6px 10px', fontSize: 12, fontWeight: 700,
-                          borderRadius: 8, width: 'auto', background: 'var(--surface-2)',
-                        }}
-                      >
-                        {ALL_ROLES.map(r => (
-                          <option key={r} value={r}>{ROLE_LABELS[r] || r}</option>
-                        ))}
-                      </select>
-                    </td>
-                    <td style={tdStyle}>{new Date(u.created_at).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' })}</td>
+              <div className="card" style={{ padding: 20 }}>
+                <h3 style={{ marginBottom: 16, fontSize: 15 }}>User breakdown</h3>
+                <div className="portal-grid-3">
+                  <MiniStat label="Mothers" value={stats.mothers} color="#EC4899" />
+                  <MiniStat label="Girls" value={stats.girls} color="#F59E0B" />
+                  <MiniStat label="Husbands" value={stats.husbands} color="#3B82F6" />
+                </div>
+              </div>
+            </>
+          )}
+
+          {/* USERS */}
+          {!loading && section === 'users' && (
+            <div className="portal-table-wrap">
+              <table>
+                <thead>
+                  <tr style={{ background: 'var(--surface-2)' }}>
+                    <th style={thStyle}>Name</th>
+                    <th style={thStyle}>Email</th>
+                    <th style={thStyle}>Role</th>
+                    <th style={thStyle}>Registered</th>
                   </tr>
+                </thead>
+                <tbody>
+                  {filteredUsers.map(u => (
+                    <tr key={u.id} style={{ borderTop: '1px solid var(--border)' }}>
+                      <td style={tdStyle}><b>{u.display_name}</b></td>
+                      <td style={tdStyle}>{u.email}</td>
+                      <td style={tdStyle}>
+                        <select
+                          value={u.role}
+                          onChange={e => changeUserRole(u.id, e.target.value)}
+                          style={{
+                            margin: 0, padding: '6px 10px', fontSize: 12, fontWeight: 700,
+                            borderRadius: 8, width: 'auto', background: 'var(--surface-2)',
+                          }}
+                        >
+                          {ALL_ROLES.map(r => (
+                            <option key={r} value={r}>{ROLE_LABELS[r] || r}</option>
+                          ))}
+                        </select>
+                      </td>
+                      <td style={tdStyle}>{new Date(u.created_at).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' })}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+              {filteredUsers.length === 0 && <p className="mu" style={{ padding: 24, textAlign: 'center' }}>Nta bakoresha babonetse.</p>}
+            </div>
+          )}
+
+          {/* PROFESSIONALS */}
+          {!loading && section === 'professionals' && (
+            <>
+              <div style={{ display: 'flex', gap: 8, marginBottom: 16, flexWrap: 'wrap' }}>
+                {['pending', 'approved', 'rejected', 'suspended'].map(s => (
+                  <div key={s} className="chip" style={{ cursor: 'default' }}>
+                    {s} · {filteredPros.filter(p => p.status === s).length}
+                  </div>
                 ))}
-              </tbody>
-            </table>
-            {filteredUsers.length === 0 && <p className="mu" style={{ padding: 24, textAlign: 'center' }}>Nta bakoresha babonetse.</p>}
-          </div>
-        )}
+              </div>
 
-        {/* ─── PROFESSIONALS ─── */}
-        {!loading && section === 'professionals' && (
-          <>
-            <div style={{ display: 'flex', gap: 8, marginBottom: 16, flexWrap: 'wrap' }}>
-              {['pending', 'approved', 'rejected', 'suspended'].map(s => (
-                <div key={s} className="chip" style={{ cursor: 'default' }}>
-                  {s} · {filteredPros.filter(p => p.status === s).length}
-                </div>
-              ))}
-            </div>
-
-            <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
-              {filteredPros.map(p => (
-                <div key={p.id} className="card" style={{ padding: 18, marginBottom: 0 }}>
-                  <div className="row" style={{ marginBottom: 8 }}>
-                    <div style={{ display: 'flex', alignItems: 'center', gap: 14 }}>
-                      <img src={p.photo_url || '/logo.png'} alt={p.name} style={{ width: 56, height: 56, borderRadius: '50%', objectFit: 'cover', background: 'var(--surface-2)' }} />
-                      <div>
-                        <b style={{ fontSize: 15, display: 'block' }}>{p.name}</b>
-                        <span className="mu" style={{ fontSize: 12 }}>{p.occupation} · {p.years_experience || 0} yrs · {p.phone}</span>
+              <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
+                {filteredPros.map(p => (
+                  <div key={p.id} className="card" style={{ padding: 18, marginBottom: 0 }}>
+                    <div className="row" style={{ marginBottom: 8, flexWrap: 'wrap', gap: 10 }}>
+                      <div style={{ display: 'flex', alignItems: 'center', gap: 14 }}>
+                        <img src={p.photo_url || '/logo.png'} alt={p.name} style={{ width: 56, height: 56, borderRadius: '50%', objectFit: 'cover', background: 'var(--surface-2)' }} />
+                        <div>
+                          <b style={{ fontSize: 15, display: 'block' }}>{p.name}</b>
+                          <span className="mu" style={{ fontSize: 12 }}>{p.occupation} · {p.years_experience || 0} yrs · {p.phone}</span>
+                        </div>
                       </div>
+                      <StatusPill status={p.status} />
                     </div>
-                    <StatusPill status={p.status} />
-                  </div>
 
-                  {p.bio && <p className="mu" style={{ fontSize: 13, marginBottom: 10 }}>{p.bio}</p>}
+                    {p.bio && <p className="mu" style={{ fontSize: 13, marginBottom: 10 }}>{p.bio}</p>}
 
-                  <div style={{ display: 'flex', gap: 8, alignItems: 'center', flexWrap: 'wrap', marginBottom: 10 }}>
-                    {p.license_number && (
-                      <span className="mu" style={{ fontSize: 12, background: 'var(--surface-2)', padding: '4px 10px', borderRadius: 8 }}>
-                        <b>License:</b> {p.license_number}
-                      </span>
-                    )}
-                    {p.license_document_url && (
-                      <span className="mu" style={{ fontSize: 12, background: 'var(--surface-2)', padding: '4px 10px', borderRadius: 8 }}>
-                        <Ico name="file-text" size={12} style={{ verticalAlign: 'middle', marginRight: 4 }} />
-                        Document: {p.license_document_url.split('/').pop()}
-                      </span>
-                    )}
-                  </div>
+                    <div style={{ display: 'flex', gap: 8, alignItems: 'center', flexWrap: 'wrap', marginBottom: 10 }}>
+                      {p.license_number && (
+                        <span className="mu" style={{ fontSize: 12, background: 'var(--surface-2)', padding: '4px 10px', borderRadius: 8 }}>
+                          <b>License:</b> {p.license_number}
+                        </span>
+                      )}
+                      {p.license_document_url && (
+                        <span className="mu" style={{ fontSize: 12, background: 'var(--surface-2)', padding: '4px 10px', borderRadius: 8 }}>
+                          <Ico name="file-text" size={12} style={{ verticalAlign: 'middle', marginRight: 4 }} />
+                          Document: {p.license_document_url.split('/').pop()}
+                        </span>
+                      )}
+                    </div>
 
-                  <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
-                    {p.status !== 'approved' && (
-                      <button className="btn sm" onClick={() => approvePro(p.id)} style={{ background: '#10B981', boxShadow: 'none' }}>
-                        <Ico name="check" size={14} /> Emeza
-                      </button>
-                    )}
-                    {p.status === 'pending' && (
-                      <button className="btn sm secondary" onClick={() => rejectPro(p.id)} style={{ color: 'var(--danger)' }}>
-                        <Ico name="x" size={14} /> Anga
-                      </button>
-                    )}
-                    {p.status === 'approved' && (
-                      <button className="btn sm secondary" onClick={() => suspendPro(p.id)} style={{ color: 'var(--warning)' }}>
-                        <Ico name="pause" size={14} /> Hagarika
-                      </button>
-                    )}
-                    <button className="btn sm secondary" onClick={() => deletePro(p.id, p.name, p.user_id)} style={{ color: 'var(--danger)' }}>
-                      <Ico name="trash" size={14} /> Siba
-                    </button>
-                  </div>
-                </div>
-              ))}
-              {filteredPros.length === 0 && (
-                <div className="card" style={{ textAlign: 'center', padding: 32 }}>
-                  <p className="mu">Nta baganga babonetse.</p>
-                </div>
-              )}
-            </div>
-          </>
-        )}
-
-        {/* ─── BOOKINGS ─── */}
-        {!loading && section === 'bookings' && (
-          <>
-            {pendingBookings.length > 0 && (
-              <>
-                <h3 style={{ marginBottom: 12, color: '#D97706', fontSize: 15 }}>Bitegereje kwemezwa ({pendingBookings.length})</h3>
-                <div style={{ display: 'flex', flexDirection: 'column', gap: 12, marginBottom: 24 }}>
-                  {pendingBookings.map(b => (
-                    <div key={b.id} className="card" style={{ padding: 18, marginBottom: 0, borderLeft: '4px solid #F59E0B' }}>
-                      <div className="row" style={{ marginBottom: 8 }}>
-                        <b style={{ fontSize: 15 }}>{b.service_name || 'Serivisi'}</b>
-                        <span className="mu" style={{ fontSize: 12 }}>{b.patient_name}</span>
-                      </div>
-                      <p className="mu" style={{ fontSize: 13, marginBottom: 8 }}>{b.patient_phone} · {b.patient_location}</p>
-                      <div style={{ display: 'flex', gap: 10, fontSize: 13, marginBottom: 12, flexWrap: 'wrap' }}>
-                        <span><Ico name="calendar" size={13} style={{ verticalAlign: 'middle', color: 'var(--brand-purple)' }} /> {b.booking_date}</span>
-                        <span><Ico name="clock" size={13} style={{ verticalAlign: 'middle', color: 'var(--brand-purple)' }} /> {(b.booking_time || '').slice(0, 5)}</span>
-                        <span><Ico name="wallet" size={13} style={{ verticalAlign: 'middle', color: 'var(--brand-purple)' }} /> {Number(b.subtotal_rwf || 0).toLocaleString()} RWF</span>
-                      </div>
-                      <div style={{ display: 'flex', gap: 8 }}>
-                        <button className="btn sm" onClick={() => approveBooking(b.id)} style={{ background: '#10B981', boxShadow: 'none' }}>
-                          <Ico name="check" size={14} /> Emeza & Ohereza
+                    <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
+                      {p.status !== 'approved' && (
+                        <button className="btn sm" onClick={() => approvePro(p.id)} style={{ background: '#10B981', boxShadow: 'none' }}>
+                          <Ico name="check" size={14} /> Emeza
                         </button>
-                        <button className="btn sm secondary" onClick={() => rejectBooking(b.id)} style={{ color: 'var(--danger)' }}>
+                      )}
+                      {p.status === 'pending' && (
+                        <button className="btn sm secondary" onClick={() => rejectPro(p.id)} style={{ color: 'var(--danger)' }}>
                           <Ico name="x" size={14} /> Anga
                         </button>
-                      </div>
+                      )}
+                      {p.status === 'approved' && (
+                        <button className="btn sm secondary" onClick={() => suspendPro(p.id)} style={{ color: 'var(--warning)' }}>
+                          <Ico name="pause" size={14} /> Hagarika
+                        </button>
+                      )}
+                      <button className="btn sm secondary" onClick={() => deletePro(p.id, p.name, p.user_id)} style={{ color: 'var(--danger)' }}>
+                        <Ico name="trash" size={14} /> Siba
+                      </button>
                     </div>
-                  ))}
-                </div>
-              </>
-            )}
-
-            <h3 style={{ marginBottom: 12, fontSize: 15 }}>Byose ({filteredBookings.length})</h3>
-            <div className="card" style={{ padding: 0, overflow: 'auto' }}>
-              <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: 13 }}>
-                <thead>
-                  <tr style={{ background: 'var(--surface-2)' }}>
-                    <th style={thStyle}>Service</th>
-                    <th style={thStyle}>Patient</th>
-                    <th style={thStyle}>Date</th>
-                    <th style={thStyle}>Amount</th>
-                    <th style={thStyle}>Admin</th>
-                    <th style={thStyle}>Status</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {filteredBookings.slice(0, 100).map(b => (
-                    <tr key={b.id} style={{ borderTop: '1px solid var(--border)' }}>
-                      <td style={tdStyle}>{b.service_name || '—'}</td>
-                      <td style={tdStyle}>{b.patient_name}</td>
-                      <td style={tdStyle}>{b.booking_date}</td>
-                      <td style={tdStyle}>{Number(b.subtotal_rwf || 0).toLocaleString()} RWF</td>
-                      <td style={tdStyle}><AdminBadge status={b.admin_status || 'pending_review'} /></td>
-                      <td style={tdStyle}><BookingStatusBadge status={b.status} /></td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-          </>
-        )}
-
-        {/* ─── CHATS ─── */}
-        {!loading && section === 'chats' && (
-          <>
-            <h3 style={{ marginBottom: 12, fontSize: 15 }}>Bitegereje kwemezwa ({pendingChats.length})</h3>
-            <div style={{ display: 'flex', flexDirection: 'column', gap: 12, marginBottom: 24 }}>
-              {pendingChats.map(c => {
-                const pro = pros.find(p => p.id === c.professional_id)
-                const user = users.find(u => u.id === c.patient_id)
-                return (
-                  <div key={c.id} className="card" style={{ padding: 16, marginBottom: 0, borderLeft: '4px solid #8B5CF6' }}>
-                    <div className="row" style={{ marginBottom: 8 }}>
-                      <b style={{ fontSize: 14 }}>{user?.display_name || 'Umubyeyi'}</b>
-                      <span className="mu" style={{ fontSize: 11 }}>{new Date(c.created_at).toLocaleString('en-GB')}</span>
-                    </div>
-                    <p className="mu" style={{ fontSize: 12, marginBottom: 8 }}>→ {pro?.name || 'Umuganga'}</p>
-                    {c.message && <p style={{ fontSize: 13, padding: 10, background: 'var(--surface-2)', borderRadius: 8 }}>{c.message}</p>}
                   </div>
-                )
-              })}
-              {pendingChats.length === 0 && <p className="mu" style={{ padding: 16 }}>Nta bisabwa bishya bya chat.</p>}
-            </div>
-
-            <h3 style={{ marginBottom: 12, fontSize: 15 }}>Byose ({chatReqs.length})</h3>
-            <div className="card" style={{ padding: 0, overflow: 'auto' }}>
-              <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: 13 }}>
-                <thead>
-                  <tr style={{ background: 'var(--surface-2)' }}>
-                    <th style={thStyle}>Patient</th>
-                    <th style={thStyle}>Professional</th>
-                    <th style={thStyle}>Status</th>
-                    <th style={thStyle}>Date</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {chatReqs.slice(0, 60).map(c => (
-                    <tr key={c.id} style={{ borderTop: '1px solid var(--border)' }}>
-                      <td style={tdStyle}>{users.find(u => u.id === c.patient_id)?.display_name || c.patient_id.slice(0, 8)}</td>
-                      <td style={tdStyle}>{pros.find(p => p.id === c.professional_id)?.name || c.professional_id.slice(0, 8)}</td>
-                      <td style={tdStyle}><AdminBadge status={c.status} /></td>
-                      <td style={tdStyle}>{new Date(c.created_at).toLocaleDateString('en-GB')}</td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-          </>
-        )}
-
-        {/* ─── TRANSPORT ─── */}
-        {!loading && section === 'transport' && (
-          <>
-            <div className="card" style={{ padding: 20, marginBottom: 20 }}>
-              <h3 style={{ marginBottom: 12, fontSize: 15 }}>Shyiraho umushoferi ku cyifuzo</h3>
-              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 10, marginBottom: 10 }}>
-                <div>
-                  <label>Icyifuzo</label>
-                  <select value={assignReqId} onChange={e => setAssignReqId(e.target.value)} style={{ margin: 0 }}>
-                    <option value="">Hitamo icyifuzo...</option>
-                    {pendingTransport.map(t => (
-                      <option key={t.id} value={t.id}>{t.pickup_location} → {t.destination}</option>
-                    ))}
-                  </select>
-                </div>
-                <div>
-                  <label>Moto driver</label>
-                  <select value={assignDriverId} onChange={e => setAssignDriverId(e.target.value)} style={{ margin: 0 }}>
-                    <option value="">Hitamo...</option>
-                    {drivers.map(d => (
-                      <option key={d.id} value={d.id}>{d.display_name} ({d.email})</option>
-                    ))}
-                  </select>
-                </div>
-              </div>
-              <button className="btn" onClick={assignDriver} disabled={assigning}>
-                <Ico name="check" size={16} /> {assigning ? 'Turashyiraho...' : 'Ohereza'}
-              </button>
-            </div>
-
-            <h3 style={{ marginBottom: 12, fontSize: 15 }}>Ibikorwa byose ({transport.length})</h3>
-            <div className="card" style={{ padding: 0, overflow: 'auto' }}>
-              <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: 13 }}>
-                <thead>
-                  <tr style={{ background: 'var(--surface-2)' }}>
-                    <th style={thStyle}>Pickup</th>
-                    <th style={thStyle}>Destination</th>
-                    <th style={thStyle}>Status</th>
-                    <th style={thStyle}>Price</th>
-                    <th style={thStyle}>Date</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {transport.map(t => (
-                    <tr key={t.id} style={{ borderTop: '1px solid var(--border)' }}>
-                      <td style={tdStyle}>{t.pickup_location}</td>
-                      <td style={tdStyle}>{t.destination}</td>
-                      <td style={tdStyle}><BookingStatusBadge status={t.status} /></td>
-                      <td style={tdStyle}>{t.price_rwf ? `${t.price_rwf.toLocaleString()} RWF` : '—'}</td>
-                      <td style={tdStyle}>{new Date(t.created_at).toLocaleDateString('en-GB')}</td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-              {transport.length === 0 && <p className="mu" style={{ padding: 24, textAlign: 'center' }}>Nta bikorwa birahari.</p>}
-            </div>
-          </>
-        )}
-
-        {/* ─── CONTENT CMS ─── */}
-        {!loading && section === 'content' && (
-          <>
-            <div className="card" style={{ padding: 20, marginBottom: 20 }}>
-              <h3 style={{ marginBottom: 12, fontSize: 15 }}>Ongeraho ingingo nshya</h3>
-              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 10, marginBottom: 10 }}>
-                <div>
-                  <label>Icyiciro</label>
-                  <select value={newContent.category_id} onChange={e => setNewContent({ ...newContent, category_id: e.target.value })} style={{ margin: 0 }}>
-                    {cats.map(c => <option key={c.id} value={c.id}>{c.name_rw}</option>)}
-                    <option value="general">General</option>
-                  </select>
-                </div>
-                <div>
-                  <label>Media</label>
-                  <select value={newContent.media_type} onChange={e => setNewContent({ ...newContent, media_type: e.target.value })} style={{ margin: 0 }}>
-                    <option value="none">Nta media</option>
-                    <option value="image">Ifoto</option>
-                    <option value="video">Video</option>
-                  </select>
-                </div>
-              </div>
-              <label>Izina (Kinyarwanda)</label>
-              <input value={newContent.title_rw} onChange={e => setNewContent({ ...newContent, title_rw: e.target.value })} placeholder="Urugero: Kunywa amazi ahagije" />
-              <label>Ibisobanuro</label>
-              <textarea value={newContent.body_rw} onChange={e => setNewContent({ ...newContent, body_rw: e.target.value })} rows={4} style={{ resize: 'vertical', minHeight: 90 }} />
-              {newContent.media_type !== 'none' && (
-                <>
-                  <label>Media URL</label>
-                  <input value={newContent.media_url} onChange={e => setNewContent({ ...newContent, media_url: e.target.value })} placeholder="https://..." />
-                </>
-              )}
-              <div style={{ display: 'flex', gap: 16, alignItems: 'center', marginBottom: 12 }}>
-                <label style={{ display: 'flex', alignItems: 'center', gap: 8, margin: 0, cursor: 'pointer' }}>
-                  <input type="checkbox" checked={newContent.clinical_review} onChange={e => setNewContent({ ...newContent, clinical_review: e.target.checked })} style={{ width: 16, height: 16, margin: 0 }} />
-                  Byemejwe n'umuganga
-                </label>
-                <select value={newContent.status} onChange={e => setNewContent({ ...newContent, status: e.target.value })} style={{ margin: 0, width: 'auto' }}>
-                  <option value="published">Publish</option>
-                  <option value="draft">Draft</option>
-                </select>
-              </div>
-              <button className="btn" onClick={createContent} disabled={creatingContent}>
-                <Ico name="plus" size={16} /> {creatingContent ? 'Turashyiraho...' : 'Ongeraho'}
-              </button>
-            </div>
-
-            <div className="row" style={{ marginBottom: 12 }}>
-              <h3 style={{ margin: 0, fontSize: 15 }}>
-                Inyigisho ({content.length})
-              </h3>
-              <div style={{ display: 'flex', gap: 6 }}>
-                {(['published', 'draft', 'all'] as const).map(f => {
-                  const count = f === 'all' ? content.length : content.filter(c => c.status === f).length
-                  return (
-                    <button
-                      key={f}
-                      onClick={() => setContentFilter(f)}
-                      className={`chip ${contentFilter === f ? 'on' : ''}`}
-                      style={{ padding: '6px 12px', fontSize: 12, cursor: 'pointer' }}
-                    >
-                      {f === 'published' ? 'Zatangajwe' : f === 'draft' ? 'Draft' : 'Byose'} ({count})
-                    </button>
-                  )
-                })}
-              </div>
-            </div>
-
-            {(() => {
-              const filtered = contentFilter === 'all'
-                ? content
-                : content.filter(c => c.status === contentFilter)
-
-              if (filtered.length === 0) {
-                return (
+                ))}
+                {filteredPros.length === 0 && (
                   <div className="card" style={{ textAlign: 'center', padding: 32 }}>
-                    <Ico name="file-text" size={36} style={{ color: 'var(--text-muted)', margin: '0 auto 12px' }} />
-                    <p className="mu">
-                      {contentFilter === 'published'
-                        ? "Nta nyigisho zatangajwe. Kanda 'Publish' kuri draft cyangwa ongeraho nshya."
-                        : contentFilter === 'draft'
-                        ? 'Nta draft iriho.'
-                        : "Nta nyigisho zirandikwa. Ongeraho nshya hejuru."}
-                    </p>
+                    <p className="mu">Nta baganga babonetse.</p>
                   </div>
-                )
-              }
+                )}
+              </div>
+            </>
+          )}
 
-              return (
-                <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
-                  {filtered.map(c => {
-                    const cat = cats.find(x => x.id === c.category_id)
-                    return (
-                      <div key={c.id} className="card" style={{ padding: 16, marginBottom: 0 }}>
-                        <div className="row" style={{ marginBottom: 8, alignItems: 'flex-start' }}>
-                          <div style={{ flex: 1, minWidth: 0 }}>
-                            <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 4, flexWrap: 'wrap' }}>
-                              {cat && (
-                                <span style={{
-                                  fontSize: 10, fontWeight: 700,
-                                  padding: '2px 8px', borderRadius: 999,
-                                  background: `${cat.color}20`, color: cat.color,
-                                }}>
-                                  {cat.name_rw}
-                                </span>
-                              )}
-                              <AdminBadge status={c.status} />
-                              {c.clinical_review && (
-                                <span style={{
-                                  fontSize: 10, fontWeight: 700, color: 'var(--success)',
-                                  display: 'inline-flex', alignItems: 'center', gap: 3,
-                                }}>
-                                  <Ico name="shield-check" size={11} /> Byemejwe
-                                </span>
-                              )}
-                            </div>
-                            <b style={{ fontSize: 14, display: 'block', marginBottom: 4 }}>{c.title_rw}</b>
-                            {c.body_rw && (
-                              <p className="mu" style={{ fontSize: 12, lineHeight: 1.5 }}>
-                                {c.body_rw.slice(0, 140)}{c.body_rw.length > 140 ? '...' : ''}
-                              </p>
-                            )}
-                          </div>
+          {/* BOOKINGS */}
+          {!loading && section === 'bookings' && (
+            <>
+              {pendingBookings.length > 0 && (
+                <>
+                  <h3 style={{ marginBottom: 12, color: '#D97706', fontSize: 15 }}>Bitegereje kwemezwa ({pendingBookings.length})</h3>
+                  <div style={{ display: 'flex', flexDirection: 'column', gap: 12, marginBottom: 24 }}>
+                    {pendingBookings.map(b => (
+                      <div key={b.id} className="card" style={{ padding: 18, marginBottom: 0, borderLeft: '4px solid #F59E0B' }}>
+                        <div className="row" style={{ marginBottom: 8, flexWrap: 'wrap' }}>
+                          <b style={{ fontSize: 15 }}>{b.service_name || 'Serivisi'}</b>
+                          <span className="mu" style={{ fontSize: 12 }}>{b.patient_name}</span>
                         </div>
-
-                        <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
-                          {c.status === 'published' ? (
-                            <button
-                              className="btn sm secondary"
-                              onClick={() => updateContentStatus(c.id, 'draft')}
-                              style={{ fontSize: 12 }}
-                            >
-                              <Ico name="pause" size={13} /> Unpublish
-                            </button>
-                          ) : (
-                            <button
-                              className="btn sm"
-                              onClick={() => updateContentStatus(c.id, 'published')}
-                              style={{ background: '#10B981', boxShadow: 'none', fontSize: 12 }}
-                            >
-                              <Ico name="check" size={13} /> Publish
-                            </button>
-                          )}
-                          <button
-                            className="btn sm secondary"
-                            onClick={() => deleteContent(c.id)}
-                            style={{ color: 'var(--danger)', fontSize: 12 }}
-                          >
-                            <Ico name="trash" size={13} /> Siba
+                        <p className="mu" style={{ fontSize: 13, marginBottom: 8 }}>{b.patient_phone} · {b.patient_location}</p>
+                        <div style={{ display: 'flex', gap: 10, fontSize: 13, marginBottom: 12, flexWrap: 'wrap' }}>
+                          <span><Ico name="calendar" size={13} style={{ verticalAlign: 'middle', color: 'var(--brand-purple)' }} /> {b.booking_date}</span>
+                          <span><Ico name="clock" size={13} style={{ verticalAlign: 'middle', color: 'var(--brand-purple)' }} /> {(b.booking_time || '').slice(0, 5)}</span>
+                          <span><Ico name="wallet" size={13} style={{ verticalAlign: 'middle', color: 'var(--brand-purple)' }} /> {Number(b.subtotal_rwf || 0).toLocaleString()} RWF</span>
+                        </div>
+                        <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
+                          <button className="btn sm" onClick={() => approveBooking(b.id)} style={{ background: '#10B981', boxShadow: 'none' }}>
+                            <Ico name="check" size={14} /> Emeza & Ohereza
+                          </button>
+                          <button className="btn sm secondary" onClick={() => rejectBooking(b.id)} style={{ color: 'var(--danger)' }}>
+                            <Ico name="x" size={14} /> Anga
                           </button>
                         </div>
                       </div>
+                    ))}
+                  </div>
+                </>
+              )}
+
+              <h3 style={{ marginBottom: 12, fontSize: 15 }}>Byose ({filteredBookings.length})</h3>
+              <div className="portal-table-wrap">
+                <table>
+                  <thead>
+                    <tr style={{ background: 'var(--surface-2)' }}>
+                      <th style={thStyle}>Service</th>
+                      <th style={thStyle}>Patient</th>
+                      <th style={thStyle}>Date</th>
+                      <th style={thStyle}>Amount</th>
+                      <th style={thStyle}>Admin</th>
+                      <th style={thStyle}>Status</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {filteredBookings.slice(0, 100).map(b => (
+                      <tr key={b.id} style={{ borderTop: '1px solid var(--border)' }}>
+                        <td style={tdStyle}>{b.service_name || '—'}</td>
+                        <td style={tdStyle}>{b.patient_name}</td>
+                        <td style={tdStyle}>{b.booking_date}</td>
+                        <td style={tdStyle}>{Number(b.subtotal_rwf || 0).toLocaleString()} RWF</td>
+                        <td style={tdStyle}><AdminBadge status={b.admin_status || 'pending_review'} /></td>
+                        <td style={tdStyle}><BookingStatusBadge status={b.status} /></td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            </>
+          )}
+
+          {/* CHATS */}
+          {!loading && section === 'chats' && (
+            <>
+              <h3 style={{ marginBottom: 12, fontSize: 15 }}>Bitegereje kwemezwa ({pendingChats.length})</h3>
+              <div style={{ display: 'flex', flexDirection: 'column', gap: 12, marginBottom: 24 }}>
+                {pendingChats.map(c => {
+                  const pro = pros.find(p => p.id === c.professional_id)
+                  const user = users.find(u => u.id === c.patient_id)
+                  return (
+                    <div key={c.id} className="card" style={{ padding: 16, marginBottom: 0, borderLeft: '4px solid #8B5CF6' }}>
+                      <div className="row" style={{ marginBottom: 8, flexWrap: 'wrap' }}>
+                        <b style={{ fontSize: 14 }}>{user?.display_name || 'Umubyeyi'}</b>
+                        <span className="mu" style={{ fontSize: 11 }}>{new Date(c.created_at).toLocaleString('en-GB')}</span>
+                      </div>
+                      <p className="mu" style={{ fontSize: 12, marginBottom: 8 }}>→ {pro?.name || 'Umuganga'}</p>
+                      {c.message && <p style={{ fontSize: 13, padding: 10, background: 'var(--surface-2)', borderRadius: 8 }}>{c.message}</p>}
+                    </div>
+                  )
+                })}
+                {pendingChats.length === 0 && <p className="mu" style={{ padding: 16 }}>Nta bisabwa bishya bya chat.</p>}
+              </div>
+
+              <h3 style={{ marginBottom: 12, fontSize: 15 }}>Byose ({chatReqs.length})</h3>
+              <div className="portal-table-wrap">
+                <table>
+                  <thead>
+                    <tr style={{ background: 'var(--surface-2)' }}>
+                      <th style={thStyle}>Patient</th>
+                      <th style={thStyle}>Professional</th>
+                      <th style={thStyle}>Status</th>
+                      <th style={thStyle}>Date</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {chatReqs.slice(0, 60).map(c => (
+                      <tr key={c.id} style={{ borderTop: '1px solid var(--border)' }}>
+                        <td style={tdStyle}>{users.find(u => u.id === c.patient_id)?.display_name || c.patient_id.slice(0, 8)}</td>
+                        <td style={tdStyle}>{pros.find(p => p.id === c.professional_id)?.name || c.professional_id.slice(0, 8)}</td>
+                        <td style={tdStyle}><AdminBadge status={c.status} /></td>
+                        <td style={tdStyle}>{new Date(c.created_at).toLocaleDateString('en-GB')}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            </>
+          )}
+
+          {/* TRANSPORT */}
+          {!loading && section === 'transport' && (
+            <>
+              <div className="card" style={{ padding: 20, marginBottom: 20 }}>
+                <h3 style={{ marginBottom: 12, fontSize: 15 }}>Shyiraho umushoferi ku cyifuzo</h3>
+                <div className="portal-grid-2" style={{ marginBottom: 10 }}>
+                  <div>
+                    <label>Icyifuzo</label>
+                    <select value={assignReqId} onChange={e => setAssignReqId(e.target.value)} style={{ margin: 0 }}>
+                      <option value="">Hitamo icyifuzo...</option>
+                      {pendingTransport.map(t => (
+                        <option key={t.id} value={t.id}>{t.pickup_location} → {t.destination}</option>
+                      ))}
+                    </select>
+                  </div>
+                  <div>
+                    <label>Moto driver</label>
+                    <select value={assignDriverId} onChange={e => setAssignDriverId(e.target.value)} style={{ margin: 0 }}>
+                      <option value="">Hitamo...</option>
+                      {drivers.map(d => (
+                        <option key={d.id} value={d.id}>{d.display_name} ({d.email})</option>
+                      ))}
+                    </select>
+                  </div>
+                </div>
+                <button className="btn" onClick={assignDriver} disabled={assigning}>
+                  <Ico name="check" size={16} /> {assigning ? 'Turashyiraho...' : 'Ohereza'}
+                </button>
+              </div>
+
+              <h3 style={{ marginBottom: 12, fontSize: 15 }}>Ibikorwa byose ({transport.length})</h3>
+              <div className="portal-table-wrap">
+                <table>
+                  <thead>
+                    <tr style={{ background: 'var(--surface-2)' }}>
+                      <th style={thStyle}>Pickup</th>
+                      <th style={thStyle}>Destination</th>
+                      <th style={thStyle}>Status</th>
+                      <th style={thStyle}>Price</th>
+                      <th style={thStyle}>Date</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {transport.map(t => (
+                      <tr key={t.id} style={{ borderTop: '1px solid var(--border)' }}>
+                        <td style={tdStyle}>{t.pickup_location}</td>
+                        <td style={tdStyle}>{t.destination}</td>
+                        <td style={tdStyle}><BookingStatusBadge status={t.status} /></td>
+                        <td style={tdStyle}>{t.price_rwf ? `${t.price_rwf.toLocaleString()} RWF` : '—'}</td>
+                        <td style={tdStyle}>{new Date(t.created_at).toLocaleDateString('en-GB')}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+                {transport.length === 0 && <p className="mu" style={{ padding: 24, textAlign: 'center' }}>Nta bikorwa birahari.</p>}
+              </div>
+            </>
+          )}
+
+          {/* CONTENT CMS */}
+          {!loading && section === 'content' && (
+            <>
+              <div className="card" style={{ padding: 20, marginBottom: 20 }}>
+                <h3 style={{ marginBottom: 12, fontSize: 15 }}>Ongeraho ingingo nshya</h3>
+                <div className="portal-grid-2" style={{ marginBottom: 10 }}>
+                  <div>
+                    <label>Icyiciro</label>
+                    <select value={newContent.category_id} onChange={e => setNewContent({ ...newContent, category_id: e.target.value })} style={{ margin: 0 }}>
+                      {cats.map(c => <option key={c.id} value={c.id}>{c.name_rw}</option>)}
+                      <option value="general">General</option>
+                    </select>
+                  </div>
+                  <div>
+                    <label>Media</label>
+                    <select value={newContent.media_type} onChange={e => setNewContent({ ...newContent, media_type: e.target.value })} style={{ margin: 0 }}>
+                      <option value="none">Nta media</option>
+                      <option value="image">Ifoto</option>
+                      <option value="video">Video</option>
+                    </select>
+                  </div>
+                </div>
+                <label>Izina (Kinyarwanda)</label>
+                <input value={newContent.title_rw} onChange={e => setNewContent({ ...newContent, title_rw: e.target.value })} placeholder="Urugero: Kunywa amazi ahagije" />
+                <label>Ibisobanuro</label>
+                <textarea value={newContent.body_rw} onChange={e => setNewContent({ ...newContent, body_rw: e.target.value })} rows={4} style={{ resize: 'vertical', minHeight: 90 }} />
+                {newContent.media_type !== 'none' && (
+                  <>
+                    <label>Media URL</label>
+                    <input value={newContent.media_url} onChange={e => setNewContent({ ...newContent, media_url: e.target.value })} placeholder="https://..." />
+                  </>
+                )}
+                <div style={{ display: 'flex', gap: 16, alignItems: 'center', marginBottom: 12, flexWrap: 'wrap' }}>
+                  <label style={{ display: 'flex', alignItems: 'center', gap: 8, margin: 0, cursor: 'pointer' }}>
+                    <input type="checkbox" checked={newContent.clinical_review} onChange={e => setNewContent({ ...newContent, clinical_review: e.target.checked })} style={{ width: 16, height: 16, margin: 0 }} />
+                    Byemejwe n'umuganga
+                  </label>
+                  <select value={newContent.status} onChange={e => setNewContent({ ...newContent, status: e.target.value })} style={{ margin: 0, width: 'auto' }}>
+                    <option value="published">Publish</option>
+                    <option value="draft">Draft</option>
+                  </select>
+                </div>
+                <button className="btn" onClick={createContent} disabled={creatingContent}>
+                  <Ico name="plus" size={16} /> {creatingContent ? 'Turashyiraho...' : 'Ongeraho'}
+                </button>
+              </div>
+
+              <div className="row" style={{ marginBottom: 12, flexWrap: 'wrap', gap: 8 }}>
+                <h3 style={{ margin: 0, fontSize: 15 }}>Inyigisho ({content.length})</h3>
+                <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
+                  {(['published', 'draft', 'all'] as const).map(f => {
+                    const count = f === 'all' ? content.length : content.filter(c => c.status === f).length
+                    return (
+                      <button
+                        key={f}
+                        onClick={() => setContentFilter(f)}
+                        className={`chip ${contentFilter === f ? 'on' : ''}`}
+                        style={{ padding: '6px 12px', fontSize: 12, cursor: 'pointer' }}
+                      >
+                        {f === 'published' ? 'Zatangajwe' : f === 'draft' ? 'Draft' : 'Byose'} ({count})
+                      </button>
                     )
                   })}
                 </div>
-              )
-            })()}
-
-            <div className="card" style={{ padding: 20, marginTop: 16 }}>
-              <h3 style={{ marginBottom: 12, fontSize: 15 }}>Tangaza ubutumwa (Announcement)</h3>
-              <label>Izina</label>
-              <input value={newAnn.title} onChange={e => setNewAnn({ ...newAnn, title: e.target.value })} placeholder="Urugero: Ubutumwa bw'ubukangurambaga" />
-              <label>Ubutumwa</label>
-              <textarea value={newAnn.body} onChange={e => setNewAnn({ ...newAnn, body: e.target.value })} rows={3} style={{ resize: 'vertical', minHeight: 80 }} />
-              <div style={{ display: 'flex', gap: 10, alignItems: 'center', marginBottom: 12 }}>
-                <label style={{ margin: 0 }}>Severity</label>
-                <select value={newAnn.severity} onChange={e => setNewAnn({ ...newAnn, severity: e.target.value })} style={{ margin: 0, width: 'auto' }}>
-                  <option value="info">Info</option>
-                  <option value="warning">Warning</option>
-                  <option value="emergency">Emergency</option>
-                </select>
               </div>
-              <button className="btn" onClick={createAnnouncement} disabled={creatingAnn}>
-                <Ico name="megaphone" size={16} /> {creatingAnn ? 'Turashyiraho...' : 'Tangaza'}
-              </button>
-            </div>
 
-            {announcements.length > 0 && (
-              <>
-                <h3 style={{ margin: '20px 0 12px', fontSize: 15 }}>Ubutumwa bwatangajwe ({announcements.length})</h3>
-                <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
-                  {announcements.map(a => (
-                    <div key={a.id} className="card" style={{ padding: 14, marginBottom: 0 }}>
-                      <div className="row">
-                        <b style={{ fontSize: 14 }}>{a.title}</b>
-                        <AdminBadge status={a.severity} />
-                      </div>
-                      <p className="mu" style={{ fontSize: 12, marginTop: 4 }}>{a.body}</p>
+              {(() => {
+                const filtered = contentFilter === 'all' ? content : content.filter(c => c.status === contentFilter)
+                if (filtered.length === 0) {
+                  return (
+                    <div className="card" style={{ textAlign: 'center', padding: 32 }}>
+                      <Ico name="file-text" size={36} style={{ color: 'var(--text-muted)', margin: '0 auto 12px' }} />
+                      <p className="mu">
+                        {contentFilter === 'published'
+                          ? "Nta nyigisho zatangajwe. Kanda 'Publish' kuri draft cyangwa ongeraho nshya."
+                          : contentFilter === 'draft'
+                          ? 'Nta draft iriho.'
+                          : 'Nta nyigisho zirandikwa. Ongeraho nshya hejuru.'}
+                      </p>
                     </div>
-                  ))}
-                </div>
-              </>
-            )}
-          </>
-        )}
+                  )
+                }
+                return (
+                  <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
+                    {filtered.map(c => {
+                      const cat = cats.find(x => x.id === c.category_id)
+                      return (
+                        <div key={c.id} className="card" style={{ padding: 16, marginBottom: 0 }}>
+                          <div className="row" style={{ marginBottom: 8, alignItems: 'flex-start', gap: 8, flexWrap: 'wrap' }}>
+                            <div style={{ flex: 1, minWidth: 0 }}>
+                              <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 4, flexWrap: 'wrap' }}>
+                                {cat && (
+                                  <span style={{
+                                    fontSize: 10, fontWeight: 700,
+                                    padding: '2px 8px', borderRadius: 999,
+                                    background: `${cat.color}20`, color: cat.color,
+                                  }}>
+                                    {cat.name_rw}
+                                  </span>
+                                )}
+                                <AdminBadge status={c.status} />
+                                {c.clinical_review && (
+                                  <span style={{ fontSize: 10, fontWeight: 700, color: 'var(--success)', display: 'inline-flex', alignItems: 'center', gap: 3 }}>
+                                    <Ico name="shield-check" size={11} /> Byemejwe
+                                  </span>
+                                )}
+                              </div>
+                              <b style={{ fontSize: 14, display: 'block', marginBottom: 4 }}>{c.title_rw}</b>
+                              {c.body_rw && (
+                                <p className="mu" style={{ fontSize: 12, lineHeight: 1.5 }}>
+                                  {c.body_rw.slice(0, 140)}{c.body_rw.length > 140 ? '...' : ''}
+                                </p>
+                              )}
+                            </div>
+                          </div>
 
-        {/* ─── SERVICES ─── */}
-        {!loading && section === 'services' && (
-          <>
-            <h3 style={{ marginBottom: 12, fontSize: 15 }}>Service Categories ({cats.length})</h3>
-            <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
-              {cats.map(c => (
-                <div key={c.id} className="card" style={{ padding: 16, marginBottom: 0 }}>
-                  <div className="row">
-                    <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
-                      <div style={{ width: 40, height: 40, borderRadius: 10, background: c.color, color: '#fff', display: 'grid', placeItems: 'center' }}>
-                        <Ico name={c.icon} size={20} />
-                      </div>
-                      <div>
-                        <b style={{ fontSize: 14 }}>{c.name_rw}</b>
-                        <p className="mu" style={{ fontSize: 12 }}>{c.description_rw}</p>
-                      </div>
-                    </div>
-                    <button
-                      className="btn sm secondary"
-                      onClick={() => toggleCategory(c.id, c.is_active)}
-                      style={{ color: c.is_active ? 'var(--danger)' : 'var(--success)' }}
-                    >
-                      {c.is_active ? 'Hagarika' : 'Komeza'}
-                    </button>
+                          <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
+                            {c.status === 'published' ? (
+                              <button className="btn sm secondary" onClick={() => updateContentStatus(c.id, 'draft')} style={{ fontSize: 12 }}>
+                                <Ico name="pause" size={13} /> Unpublish
+                              </button>
+                            ) : (
+                              <button className="btn sm" onClick={() => updateContentStatus(c.id, 'published')} style={{ background: '#10B981', boxShadow: 'none', fontSize: 12 }}>
+                                <Ico name="check" size={13} /> Publish
+                              </button>
+                            )}
+                            <button className="btn sm secondary" onClick={() => deleteContent(c.id)} style={{ color: 'var(--danger)', fontSize: 12 }}>
+                              <Ico name="trash" size={13} /> Siba
+                            </button>
+                          </div>
+                        </div>
+                      )
+                    })}
                   </div>
+                )
+              })()}
+
+              <div className="card" style={{ padding: 20, marginTop: 16 }}>
+                <h3 style={{ marginBottom: 12, fontSize: 15 }}>Tangaza ubutumwa (Announcement)</h3>
+                <label>Izina</label>
+                <input value={newAnn.title} onChange={e => setNewAnn({ ...newAnn, title: e.target.value })} placeholder="Urugero: Ubutumwa bw'ubukangurambaga" />
+                <label>Ubutumwa</label>
+                <textarea value={newAnn.body} onChange={e => setNewAnn({ ...newAnn, body: e.target.value })} rows={3} style={{ resize: 'vertical', minHeight: 80 }} />
+                <div style={{ display: 'flex', gap: 10, alignItems: 'center', marginBottom: 12, flexWrap: 'wrap' }}>
+                  <label style={{ margin: 0 }}>Severity</label>
+                  <select value={newAnn.severity} onChange={e => setNewAnn({ ...newAnn, severity: e.target.value })} style={{ margin: 0, width: 'auto' }}>
+                    <option value="info">Info</option>
+                    <option value="warning">Warning</option>
+                    <option value="emergency">Emergency</option>
+                  </select>
                 </div>
-              ))}
-            </div>
-          </>
-        )}
+                <button className="btn" onClick={createAnnouncement} disabled={creatingAnn}>
+                  <Ico name="megaphone" size={16} /> {creatingAnn ? 'Turashyiraho...' : 'Tangaza'}
+                </button>
+              </div>
 
-        {/* ─── RECIPES ─── */}
-        {!loading && section === 'recipes' && <AdminRecipes />}
+              {announcements.length > 0 && (
+                <>
+                  <h3 style={{ margin: '20px 0 12px', fontSize: 15 }}>Ubutumwa bwatangajwe ({announcements.length})</h3>
+                  <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
+                    {announcements.map(a => (
+                      <div key={a.id} className="card" style={{ padding: 14, marginBottom: 0 }}>
+                        <div className="row" style={{ flexWrap: 'wrap', gap: 8 }}>
+                          <b style={{ fontSize: 14 }}>{a.title}</b>
+                          <AdminBadge status={a.severity} />
+                        </div>
+                        <p className="mu" style={{ fontSize: 12, marginTop: 4 }}>{a.body}</p>
+                      </div>
+                    ))}
+                  </div>
+                </>
+              )}
+            </>
+          )}
 
-        {/* ─── FINANCE ─── */}
-        {!loading && section === 'finance' && stats && (
-          <>
-            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: 14, marginBottom: 20 }}>
-              <StatCard icon="wallet" label="Total transaction value" value={`${Number(stats.total_revenue || 0).toLocaleString()} RWF`} />
-              <StatCard icon="bar-chart" label="HekaMama commission" value={`${Number(stats.platform_fee || 0).toLocaleString()} RWF`} />
-              <StatCard icon="users" label="Provider earnings" value={`${Number(stats.provider_payouts || 0).toLocaleString()} RWF`} />
-              <StatCard icon="calendar" label="Completed bookings" value={stats.completed_bookings} />
-            </div>
+          {/* SERVICES */}
+          {!loading && section === 'services' && (
+            <>
+              <h3 style={{ marginBottom: 12, fontSize: 15 }}>Service Categories ({cats.length})</h3>
+              <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
+                {cats.map(c => (
+                  <div key={c.id} className="card" style={{ padding: 16, marginBottom: 0 }}>
+                    <div className="row" style={{ flexWrap: 'wrap', gap: 10 }}>
+                      <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
+                        <div style={{ width: 40, height: 40, borderRadius: 10, background: c.color, color: '#fff', display: 'grid', placeItems: 'center', flexShrink: 0 }}>
+                          <Ico name={c.icon} size={20} />
+                        </div>
+                        <div>
+                          <b style={{ fontSize: 14 }}>{c.name_rw}</b>
+                          <p className="mu" style={{ fontSize: 12 }}>{c.description_rw}</p>
+                        </div>
+                      </div>
+                      <button
+                        className="btn sm secondary"
+                        onClick={() => toggleCategory(c.id, c.is_active)}
+                        style={{ color: c.is_active ? 'var(--danger)' : 'var(--success)' }}
+                      >
+                        {c.is_active ? 'Hagarika' : 'Komeza'}
+                      </button>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </>
+          )}
 
-            <div className="card" style={{ padding: 20, maxWidth: 560 }}>
-              <h3 style={{ marginBottom: 12, fontSize: 15 }}>Commission rate</h3>
-              <label>Commission (%)</label>
-              <input type="number" min={0} max={50} step={0.5} value={commission} onChange={e => setCommission(Number(e.target.value))} />
-              <button className="btn" onClick={saveCommission} disabled={savingCommission}>
-                <Ico name="check-circle" size={16} /> {savingCommission ? 'Turabika...' : 'Bika'}
-              </button>
-            </div>
+          {/* RECIPES */}
+          {!loading && section === 'recipes' && <AdminRecipes />}
 
-            <h3 style={{ margin: '20px 0 12px', fontSize: 15 }}>Completed payouts</h3>
-            <div className="card" style={{ padding: 0, overflow: 'auto' }}>
-              <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: 13 }}>
+          {/* FINANCE */}
+          {!loading && section === 'finance' && stats && (
+            <>
+              <div className="portal-grid-4" style={{ marginBottom: 20 }}>
+                <StatCard icon="wallet" label="Total transaction value" value={`${Number(stats.total_revenue || 0).toLocaleString()} RWF`} />
+                <StatCard icon="bar-chart" label="HekaMama commission" value={`${Number(stats.platform_fee || 0).toLocaleString()} RWF`} />
+                <StatCard icon="users" label="Provider earnings" value={`${Number(stats.provider_payouts || 0).toLocaleString()} RWF`} />
+                <StatCard icon="calendar" label="Completed bookings" value={stats.completed_bookings} />
+              </div>
+
+              <div className="card" style={{ padding: 20, maxWidth: 560 }}>
+                <h3 style={{ marginBottom: 12, fontSize: 15 }}>Commission rate</h3>
+                <label>Commission (%)</label>
+                <input type="number" min={0} max={50} step={0.5} value={commission} onChange={e => setCommission(Number(e.target.value))} />
+                <button className="btn" onClick={saveCommission} disabled={savingCommission}>
+                  <Ico name="check-circle" size={16} /> {savingCommission ? 'Turabika...' : 'Bika'}
+                </button>
+              </div>
+
+              <h3 style={{ margin: '20px 0 12px', fontSize: 15 }}>Completed payouts</h3>
+              <div className="portal-table-wrap">
+                <table>
+                  <thead>
+                    <tr style={{ background: 'var(--surface-2)' }}>
+                      <th style={thStyle}>Service</th>
+                      <th style={thStyle}>Patient</th>
+                      <th style={thStyle}>Subtotal</th>
+                      <th style={thStyle}>Commission</th>
+                      <th style={thStyle}>Payout</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {bookings.filter(b => b.status === 'completed').slice(0, 50).map(b => (
+                      <tr key={b.id} style={{ borderTop: '1px solid var(--border)' }}>
+                        <td style={tdStyle}>{b.service_name || '—'}</td>
+                        <td style={tdStyle}>{b.patient_name}</td>
+                        <td style={tdStyle}>{Number(b.subtotal_rwf || 0).toLocaleString()} RWF</td>
+                        <td style={tdStyle}>{Number(b.platform_fee_rwf || 0).toLocaleString()} RWF</td>
+                        <td style={tdStyle}><b style={{ color: '#166534' }}>{Number(b.provider_payout_rwf || 0).toLocaleString()} RWF</b></td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            </>
+          )}
+
+          {/* AUDIT LOGS */}
+          {!loading && section === 'audit' && (
+            <div className="portal-table-wrap">
+              <table>
                 <thead>
                   <tr style={{ background: 'var(--surface-2)' }}>
-                    <th style={thStyle}>Service</th>
-                    <th style={thStyle}>Patient</th>
-                    <th style={thStyle}>Subtotal</th>
-                    <th style={thStyle}>Commission</th>
-                    <th style={thStyle}>Payout</th>
+                    <th style={thStyle}>When</th>
+                    <th style={thStyle}>Actor</th>
+                    <th style={thStyle}>Action</th>
+                    <th style={thStyle}>Target</th>
                   </tr>
                 </thead>
                 <tbody>
-                  {bookings.filter(b => b.status === 'completed').slice(0, 50).map(b => (
-                    <tr key={b.id} style={{ borderTop: '1px solid var(--border)' }}>
-                      <td style={tdStyle}>{b.service_name || '—'}</td>
-                      <td style={tdStyle}>{b.patient_name}</td>
-                      <td style={tdStyle}>{Number(b.subtotal_rwf || 0).toLocaleString()} RWF</td>
-                      <td style={tdStyle}>{Number(b.platform_fee_rwf || 0).toLocaleString()} RWF</td>
-                      <td style={tdStyle}><b style={{ color: '#166534' }}>{Number(b.provider_payout_rwf || 0).toLocaleString()} RWF</b></td>
+                  {audit.map(a => (
+                    <tr key={a.id} style={{ borderTop: '1px solid var(--border)' }}>
+                      <td style={tdStyle}>{new Date(a.created_at).toLocaleString('en-GB')}</td>
+                      <td style={tdStyle}>{a.actor_email || '—'}</td>
+                      <td style={tdStyle}><b>{a.action}</b></td>
+                      <td style={tdStyle}>{a.target_type} {a.target_id?.slice(0, 8)}</td>
                     </tr>
                   ))}
                 </tbody>
               </table>
+              {audit.length === 0 && <p className="mu" style={{ padding: 24, textAlign: 'center' }}>Nta logs zirabikwa.</p>}
             </div>
-          </>
-        )}
+          )}
 
-        {/* ─── AUDIT LOGS ─── */}
-        {!loading && section === 'audit' && (
-          <div className="card" style={{ padding: 0, overflow: 'auto' }}>
-            <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: 13 }}>
-              <thead>
-                <tr style={{ background: 'var(--surface-2)' }}>
-                  <th style={thStyle}>When</th>
-                  <th style={thStyle}>Actor</th>
-                  <th style={thStyle}>Action</th>
-                  <th style={thStyle}>Target</th>
-                </tr>
-              </thead>
-              <tbody>
-                {audit.map(a => (
-                  <tr key={a.id} style={{ borderTop: '1px solid var(--border)' }}>
-                    <td style={tdStyle}>{new Date(a.created_at).toLocaleString('en-GB')}</td>
-                    <td style={tdStyle}>{a.actor_email || '—'}</td>
-                    <td style={tdStyle}><b>{a.action}</b></td>
-                    <td style={tdStyle}>{a.target_type} {a.target_id?.slice(0, 8)}</td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-            {audit.length === 0 && <p className="mu" style={{ padding: 24, textAlign: 'center' }}>Nta logs zirabikwa.</p>}
-          </div>
-        )}
+          {/* SETTINGS */}
+          {!loading && section === 'settings' && (
+            <>
+              <div className="card" style={{ padding: 24, maxWidth: 560 }}>
+                <h3 style={{ marginBottom: 16, fontSize: 15 }}>Platform commission</h3>
+                <p className="mu" style={{ marginBottom: 16 }}>Komisiyo HekaMama ifata kuri buri booking yarangiye.</p>
+                <label>Commission (%)</label>
+                <input type="number" min={0} max={50} step={0.5} value={commission} onChange={e => setCommission(Number(e.target.value))} />
+                <button className="btn" onClick={saveCommission} disabled={savingCommission}>
+                  {savingCommission ? 'Turabika...' : <><Ico name="check-circle" size={16} /> Bika</>}
+                </button>
+              </div>
 
-        {/* ─── SETTINGS ─── */}
-        {!loading && section === 'settings' && (
-          <>
-            <div className="card" style={{ padding: 24, maxWidth: 560 }}>
-              <h3 style={{ marginBottom: 16, fontSize: 15 }}>Platform commission</h3>
-              <p className="mu" style={{ marginBottom: 16 }}>Komisiyo HekaMama ifata kuri buri booking yarangiye.</p>
-              <label>Commission (%)</label>
-              <input type="number" min={0} max={50} step={0.5} value={commission} onChange={e => setCommission(Number(e.target.value))} />
-              <button className="btn" onClick={saveCommission} disabled={savingCommission}>
-                {savingCommission ? 'Turabika...' : <><Ico name="check-circle" size={16} /> Bika</>}
-              </button>
-            </div>
-
-            <div className="card" style={{ padding: 24, maxWidth: 560 }}>
-              <h3 style={{ marginBottom: 12, fontSize: 15 }}>Info</h3>
-              <p className="mu" style={{ fontSize: 13 }}>Admin email: imheritier9@gmail.com</p>
-              <p className="mu" style={{ fontSize: 13, marginTop: 8 }}>Use Content CMS for articles & announcements, Services for categories, Finance for commission & payouts.</p>
-            </div>
-          </>
-        )}
-      </main>
+              <div className="card" style={{ padding: 24, maxWidth: 560 }}>
+                <h3 style={{ marginBottom: 12, fontSize: 15 }}>Info</h3>
+                <p className="mu" style={{ fontSize: 13 }}>Admin email: imheritier9@gmail.com</p>
+                <p className="mu" style={{ fontSize: 13, marginTop: 8 }}>
+                  Use Content CMS for articles & announcements, Services for categories, Finance for commission & payouts.
+                </p>
+              </div>
+            </>
+          )}
+        </main>
+      </div>
     </div>
   )
 }
 
-// ─── Small components ───
 function StatCard({ icon, label, value, sub }: { icon: string; label: string; value: number | string; sub?: string }) {
   return (
     <div className="card" style={{ padding: 18, marginBottom: 0 }}>

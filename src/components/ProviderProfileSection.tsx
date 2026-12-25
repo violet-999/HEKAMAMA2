@@ -22,7 +22,6 @@ export default function ProviderProfileSection({ userId, onPhotoUpdated }: Props
 
   const [proId, setProId] = useState<string | null>(null)
   const [proStatus, setProStatus] = useState<string>('pending')
-
   const [photoUrl, setPhotoUrl] = useState<string | null>(null)
   const [uploadingPhoto, setUploadingPhoto] = useState(false)
 
@@ -83,7 +82,6 @@ export default function ProviderProfileSection({ userId, onPhotoUpdated }: Props
     })()
   }, [userId])
 
-  // ─── PHOTO UPLOAD ───
   const uploadPhoto = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0]
     if (!file || !proId) return
@@ -122,7 +120,6 @@ export default function ProviderProfileSection({ userId, onPhotoUpdated }: Props
     }
   }
 
-  // ─── SAVE BASIC ───
   const saveBasic = async () => {
     if (!proId) return
     setSaving(true); setMsg(''); setError('')
@@ -141,7 +138,6 @@ export default function ProviderProfileSection({ userId, onPhotoUpdated }: Props
     else setMsg('Amakuru yabitswe!')
   }
 
-  // ─── LICENSE UPLOAD ───
   const uploadLicense = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0]
     if (!file || !proId) return
@@ -165,7 +161,6 @@ export default function ProviderProfileSection({ userId, onPhotoUpdated }: Props
     }
   }
 
-  // ─── COVERAGE ───
   const addLocation = async () => {
     if (!proId || !newLoc.district.trim()) return
     const { data, error } = await supabase.from('provider_locations').insert({
@@ -186,7 +181,6 @@ export default function ProviderProfileSection({ userId, onPhotoUpdated }: Props
     setCoverage(prev => prev.filter(l => l.id !== id))
   }
 
-  // ─── SERVICES ───
   const addService = async () => {
     if (!proId) return
     if (proStatus !== 'approved') {
@@ -240,6 +234,7 @@ export default function ProviderProfileSection({ userId, onPhotoUpdated }: Props
 
   const SectionHeader = ({ id, title, icon }: { id: string; title: string; icon: string }) => (
     <button
+      type="button"
       onClick={() => setExpanded(expanded === id ? '' : id)}
       style={{
         width: '100%', background: 'transparent', border: 0, padding: '12px 0',
@@ -256,14 +251,13 @@ export default function ProviderProfileSection({ userId, onPhotoUpdated }: Props
 
   return (
     <div className="card" style={{ padding: 20 }}>
-      {/* ─── AVATAR + HEADER ─── */}
       <div style={{ display: 'flex', alignItems: 'center', gap: 16, marginBottom: 20 }}>
         <div style={{ position: 'relative', flexShrink: 0 }}>
           <img
             src={photoUrl || '/logo.png'}
             alt="Profile"
             style={{
-              width: 88, height: 88, borderRadius: '50%', objectFit: 'cover',
+              width: 84, height: 84, borderRadius: '50%', objectFit: 'cover',
               border: '3px solid var(--border)', background: 'var(--surface-2)', display: 'block',
             }}
           />
@@ -279,14 +273,7 @@ export default function ProviderProfileSection({ userId, onPhotoUpdated }: Props
             title="Hindura ifoto"
           >
             <Ico name="camera" size={13} />
-            <input
-              ref={photoRef}
-              type="file"
-              accept="image/*"
-              onChange={uploadPhoto}
-              style={{ display: 'none' }}
-              disabled={uploadingPhoto}
-            />
+            <input ref={photoRef} type="file" accept="image/*" onChange={uploadPhoto} style={{ display: 'none' }} disabled={uploadingPhoto} />
           </label>
         </div>
         <div style={{ minWidth: 0 }}>
@@ -319,13 +306,7 @@ export default function ProviderProfileSection({ userId, onPhotoUpdated }: Props
       {expanded === 'basic' && (
         <div style={{ paddingTop: 16 }}>
           <label>Inyandiko igufasha (Bio)</label>
-          <textarea
-            value={bio}
-            onChange={e => setBio(e.target.value)}
-            placeholder="Vuga kuri wowe, uburambe bwawe, uko ukorana n'ababyeyi..."
-            rows={3}
-            style={{ resize: 'vertical', minHeight: 80 }}
-          />
+          <textarea value={bio} onChange={e => setBio(e.target.value)} placeholder="Vuga kuri wowe, uburambe bwawe, uko ukorana n'ababyeyi..." rows={3} style={{ resize: 'vertical', minHeight: 80 }} />
 
           <label>Imyaka y'uburambe</label>
           <input type="number" min={0} max={60} value={years} onChange={e => setYears(Number(e.target.value))} />
@@ -333,12 +314,7 @@ export default function ProviderProfileSection({ userId, onPhotoUpdated }: Props
           <label>Indimi uvuga</label>
           <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8, marginBottom: 12 }}>
             {LANGS.map(l => (
-              <button
-                key={l}
-                type="button"
-                onClick={() => setLanguages(prev => prev.includes(l) ? prev.filter(x => x !== l) : [...prev, l])}
-                className={`chip ${languages.includes(l) ? 'on' : ''}`}
-              >
+              <button key={l} type="button" onClick={() => setLanguages(prev => prev.includes(l) ? prev.filter(x => x !== l) : [...prev, l])} className={`chip ${languages.includes(l) ? 'on' : ''}`}>
                 {languages.includes(l) && <Ico name="check" size={12} />}
                 {l}
               </button>
@@ -368,18 +344,13 @@ export default function ProviderProfileSection({ userId, onPhotoUpdated }: Props
           <label>Iminsi ukorera</label>
           <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8, marginBottom: 12 }}>
             {DAY_SHORT.map(d => (
-              <button
-                key={d}
-                type="button"
-                onClick={() => setAvailDays(prev => prev.includes(d) ? prev.filter(x => x !== d) : [...prev, d])}
-                className={`chip ${availDays.includes(d) ? 'on' : ''}`}
-              >
+              <button key={d} type="button" onClick={() => setAvailDays(prev => prev.includes(d) ? prev.filter(x => x !== d) : [...prev, d])} className={`chip ${availDays.includes(d) ? 'on' : ''}`}>
                 {DAY_RW[d]}
               </button>
             ))}
           </div>
 
-          <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 8 }}>
+          <div className="portal-grid-2">
             <div>
               <label>Gutangira</label>
               <input type="time" value={availStart} onChange={e => setAvailStart(e.target.value)} style={{ margin: 0 }} />
@@ -398,7 +369,7 @@ export default function ProviderProfileSection({ userId, onPhotoUpdated }: Props
           <div style={{ display: 'flex', flexDirection: 'column', gap: 8, marginBottom: 16 }}>
             {coverage.map(l => (
               <div key={l.id} style={{ display: 'flex', alignItems: 'center', gap: 10, padding: 10, background: 'var(--surface-2)', borderRadius: 8 }}>
-                <Ico name="location" size={16} style={{ color: 'var(--brand-purple)' }} />
+                <Ico name="location" size={16} style={{ color: 'var(--brand-purple)', flexShrink: 0 }} />
                 <span style={{ flex: 1, fontSize: 13, fontWeight: 600 }}>
                   {l.province}, {l.district}{l.sector ? `, ${l.sector}` : ''}
                 </span>
@@ -414,7 +385,7 @@ export default function ProviderProfileSection({ userId, onPhotoUpdated }: Props
             )}
           </div>
 
-          <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 8, marginBottom: 8 }}>
+          <div className="portal-grid-2" style={{ marginBottom: 8 }}>
             <select value={newLoc.province} onChange={e => setNewLoc({ ...newLoc, province: e.target.value })} style={{ margin: 0 }}>
               {PROVINCES.map(p => <option key={p} value={p}>{p}</option>)}
             </select>
@@ -466,7 +437,7 @@ export default function ProviderProfileSection({ userId, onPhotoUpdated }: Props
               <label>Ibisobanuro</label>
               <textarea value={newSvc.description} onChange={e => setNewSvc({ ...newSvc, description: e.target.value })} rows={2} style={{ minHeight: 60, resize: 'vertical' }} />
 
-              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 8 }}>
+              <div className="portal-grid-2">
                 <div>
                   <label>Igihe (min)</label>
                   <input type="number" value={newSvc.duration} onChange={e => setNewSvc({ ...newSvc, duration: e.target.value })} style={{ margin: 0 }} />
@@ -477,14 +448,8 @@ export default function ProviderProfileSection({ userId, onPhotoUpdated }: Props
                 </div>
               </div>
 
-              <label>Ibirimo (umurongo umwe kuri kimwe)</label>
-              <textarea
-                value={newSvc.items}
-                onChange={e => setNewSvc({ ...newSvc, items: e.target.value })}
-                rows={3}
-                placeholder="Kubara umuvuduko w'amaraso&#10;Kuganira ku mirire&#10;Gupima ibiro"
-                style={{ minHeight: 80, resize: 'vertical' }}
-              />
+              <label style={{ marginTop: 12 }}>Ibirimo (umurongo umwe kuri kimwe)</label>
+              <textarea value={newSvc.items} onChange={e => setNewSvc({ ...newSvc, items: e.target.value })} rows={3} style={{ minHeight: 80, resize: 'vertical' }} />
 
               <button type="button" className="btn" onClick={addService} disabled={addingSvc}>
                 <Ico name="plus" size={16} /> {addingSvc ? 'Turashyiraho...' : 'Ongeraho serivisi'}
