@@ -36,16 +36,34 @@
   color: var(--hm-text-light);
 }
 
-.hm-landing-root * {
+.hm-landing-root,
+.hm-landing-root *,
+.hm-landing-root *::before,
+.hm-landing-root *::after {
   box-sizing: border-box;
+}
+
+/* Keep the component reset intentional instead of resetting every nested element. */
+.hm-landing-root h1,
+.hm-landing-root h2,
+.hm-landing-root h3,
+.hm-landing-root h4,
+.hm-landing-root h5,
+.hm-landing-root p,
+.hm-landing-root figure {
   margin: 0;
-  padding: 0;
+}
+
+.hm-landing-root button,
+.hm-landing-root input,
+.hm-landing-root textarea,
+.hm-landing-root select {
+  font: inherit;
 }
 
 .hm-landing-root button {
   font-family: var(--hm-font-body);
   border: none;
-  outline: none;
   cursor: pointer;
 }
 
@@ -249,11 +267,11 @@
   position: relative;
   z-index: 10;
   display: grid;
-  grid-template-columns: 1.1fr 0.9fr;
+  grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr);
   align-items: center;
-  min-height: 85vh;
-  padding: 60px 64px 80px;
-  gap: 40px;
+  min-height: min(85vh, 850px);
+  padding: clamp(40px, 5vw, 76px);
+  gap: clamp(24px, 4vw, 56px);
 }
 
 .hm-hero-left {
@@ -284,7 +302,7 @@
 
 .hm-hero-title {
   font-family: var(--hm-font-heading);
-  font-size: clamp(3.5rem, 6vw, 5.5rem);
+  font-size: clamp(2.75rem, 5.3vw, 5.25rem);
   font-weight: 300;
   line-height: 1.05;
   letter-spacing: -2.5px;
@@ -292,8 +310,10 @@
 }
 
 .hm-text-gradient {
+  display: inline;
   color: #7b9acc;
-  background: linear-gradient(135deg, #ffffff 20%, #7b9acc 100%);
+  background-image: linear-gradient(135deg, #ffffff 20%, #7b9acc 100%);
+  background-repeat: no-repeat;
   -webkit-background-clip: text;
   background-clip: text;
   -webkit-text-fill-color: transparent;
@@ -301,7 +321,8 @@
 
 .hm-landing-root[data-theme='light'] .hm-text-gradient {
   color: #4a90e2;
-  background: linear-gradient(135deg, #101d46 20%, #4a90e2 100%);
+  background-image: linear-gradient(135deg, #101d46 20%, #4a90e2 100%);
+  background-repeat: no-repeat;
   -webkit-background-clip: text;
   background-clip: text;
   -webkit-text-fill-color: transparent;
@@ -367,6 +388,10 @@
   background: rgba(255, 255, 255, 0.05);
 }
 
+.hm-landing-root[data-theme='light'] .hm-btn-hero-outline:hover {
+  background: rgba(16, 29, 70, 0.05);
+}
+
 .hm-trusted {
   display: flex;
   align-items: center;
@@ -407,10 +432,18 @@
   letter-spacing: 1px;
 }
 
+.hm-landing-root[data-theme='light'] .hm-trusted-text a {
+  color: var(--hm-text-muted-light);
+}
+
+.hm-landing-root[data-theme='light'] .hm-line {
+  background: var(--hm-text-muted-light);
+}
+
 /* HERO IMAGE */
 .hm-hero-right {
   position: relative;
-  height: 680px;
+  height: clamp(460px, 48vw, 680px);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -459,14 +492,14 @@
 
 .hm-widget-preg {
   top: 8%;
-  left: -4%;
+  left: 0;
   width: 230px;
   animation-delay: 0s;
 }
 
 .hm-widget-ai {
   bottom: 12%;
-  right: -4%;
+  right: 0;
   width: 260px;
   animation-delay: 4s;
 }
@@ -875,7 +908,6 @@
   padding: 14px 16px;
   color: #fff;
   flex: 1;
-  outline: none;
   font-size: 14px;
 }
 
@@ -1087,5 +1119,261 @@
   .hm-footer-bottom {
     flex-direction: column;
     text-align: center;
+  }
+}
+
+/* ============================================================
+   HekaMama landing page: final responsive and accessibility fixes
+   These rules intentionally preserve the existing visual identity.
+   ============================================================ */
+
+.hm-landing-root :where(a, button, input, textarea, select, [tabindex]):focus-visible {
+  outline: 3px solid var(--hm-blue);
+  outline-offset: 4px;
+}
+
+.hm-landing-root button:disabled {
+  cursor: not-allowed;
+  opacity: 0.6;
+}
+
+.hm-hero-title,
+.hm-hero-desc,
+.hm-section-title,
+.hm-section-desc {
+  overflow-wrap: anywhere;
+}
+
+.hm-hero-title {
+  max-width: 100%;
+  text-wrap: balance;
+}
+
+.hm-text-gradient {
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+}
+
+.hm-hero-left,
+.hm-hero-right,
+.hm-image-wrapper {
+  min-width: 0;
+}
+
+.hm-hero-img {
+  max-width: 100%;
+}
+
+.hm-section,
+.hm-cta {
+  padding-inline: clamp(24px, 5vw, 64px);
+}
+
+.hm-services-grid {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr));
+}
+
+.hm-service-card {
+  min-width: 0;
+}
+
+.hm-landing-root a,
+.hm-landing-root button {
+  -webkit-tap-highlight-color: transparent;
+}
+
+@media (max-width: 1200px) {
+  .hm-nav-wrapper {
+    padding-inline: clamp(20px, 3vw, 40px);
+  }
+
+  .hm-hero {
+    gap: 28px;
+    padding-inline: clamp(32px, 4vw, 52px);
+  }
+
+  .hm-widget-preg {
+    left: 0;
+  }
+
+  .hm-widget-ai {
+    right: 0;
+  }
+}
+
+@media (max-width: 1024px) {
+  .hm-hero {
+    grid-template-columns: minmax(0, 1fr);
+    min-height: auto;
+    padding: 48px clamp(28px, 6vw, 64px) 64px;
+  }
+
+  .hm-hero-left {
+    max-width: 720px;
+  }
+
+  .hm-hero-right {
+    width: min(100%, 720px);
+    height: clamp(420px, 65vw, 560px);
+    margin: 24px auto 0;
+  }
+
+  .hm-hero-img {
+    width: min(78%, 460px);
+    height: 94%;
+  }
+
+  .hm-section {
+    padding-block: 76px;
+  }
+}
+
+@media (max-width: 768px) {
+  .hm-landing-root {
+    padding: 0;
+  }
+
+  .hm-main-container {
+    border-radius: 0;
+  }
+
+  .hm-nav-wrapper {
+    padding: 14px 16px;
+  }
+
+  .hm-navbar {
+    min-width: 0;
+  }
+
+  .hm-hero {
+    padding: 36px 24px 48px;
+    gap: 12px;
+  }
+
+  .hm-hero-title {
+    font-size: clamp(2.35rem, 9vw, 3.4rem);
+    line-height: 1.08;
+    letter-spacing: -1.4px;
+  }
+
+  .hm-hero-desc {
+    font-size: 15px;
+    margin-bottom: 28px;
+  }
+
+  .hm-hero-btns {
+    flex-direction: column;
+    width: 100%;
+    margin-bottom: 36px;
+  }
+
+  .hm-btn-hero-primary,
+  .hm-btn-hero-outline {
+    justify-content: center;
+    width: 100%;
+  }
+
+  .hm-hero-right {
+    height: clamp(340px, 105vw, 480px);
+    margin-top: 12px;
+  }
+
+  .hm-hero-img {
+    width: 88%;
+    height: 92%;
+    border-radius: 24px;
+  }
+
+  /* Keep the visual widgets available on phones, but compact and inside the image. */
+  .hm-widget {
+    display: block;
+    padding: 12px;
+    border-radius: 16px;
+    max-width: 46%;
+    animation: none;
+  }
+
+  .hm-widget-preg {
+    top: 5%;
+    left: 0;
+    width: 190px;
+  }
+
+  .hm-widget-ai {
+    right: 0;
+    bottom: 5%;
+    width: 200px;
+  }
+
+  .hm-widget-header {
+    font-size: 10px;
+    margin-bottom: 9px;
+  }
+
+  .hm-widget-num {
+    font-size: 28px;
+    margin-bottom: 10px;
+  }
+
+  .hm-section,
+  .hm-cta {
+    padding: 56px 22px;
+  }
+
+  .hm-section-title,
+  .hm-cta h2 {
+    font-size: clamp(1.8rem, 7vw, 2.5rem);
+  }
+
+  .hm-service-card {
+    padding: 28px;
+  }
+
+  .hm-cta-box {
+    padding: 48px 24px;
+  }
+}
+
+@media (max-width: 420px) {
+  .hm-logo span {
+    font-size: 16px;
+  }
+
+  .hm-btn-nav-primary {
+    padding: 8px 10px;
+    font-size: 12px;
+  }
+
+  .hm-theme-switch-track {
+    width: 34px;
+  }
+
+  .hm-hero {
+    padding-inline: 18px;
+  }
+
+  .hm-hero-title {
+    font-size: clamp(2.1rem, 10vw, 2.7rem);
+  }
+
+  .hm-widget {
+    max-width: 49%;
+    padding: 10px;
+  }
+
+  .hm-widget-preg,
+  .hm-widget-ai {
+    width: 176px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hm-landing-root *,
+  .hm-landing-root *::before,
+  .hm-landing-root *::after {
+    scroll-behavior: auto !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
   }
 }
